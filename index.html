@@ -464,7 +464,7 @@ function App() {
 function Header() {
   const { page, setPage, driveStatus } = useApp();
   const titles = {
-    dashboard: '', players: 'Players', 'round-setup': 'Round Setup',
+    dashboard: 'League Dashboard', players: 'Players', 'round-setup': 'Round Setup',
     teams: 'Team Builder', scores: 'Score Entry', results: 'Results',
     handicaps: 'Handicaps', courses: 'Course Management',
     finalize: 'Finalize Round', 'tee-defaults': 'Tee Defaults',
@@ -493,7 +493,7 @@ function Header() {
           }, driveStatus === 'saving' ? 'Syncing\u2026' : driveStatus === 'saved' ? '\u2713 Saved' : 'Sync error'),
           h('button', {
             onClick: () => setPage('settings'),
-            className: 'text-hdr-txt/50 hover:text-hdr-txt transition-colors text-lg'
+            className: 'blitz-header-settings text-hdr-txt/50 hover:text-hdr-txt transition-colors text-lg'
           }, '\u2699'),
         ),
       ),
@@ -589,7 +589,7 @@ function AppStatus({online,pending,driveStatus}) {
  const standalone=window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
  return h('div',{className:'blitz-status'},h('span',null,online?'● Online':'● Offline'),h('span',null,ready?'Offline ready':'Offline cache preparing'),h('span',null,driveStatus==='error'?'Drive sync error':pending?'Local changes pending':GoogleDrive.isConnected()?'Drive connected':'Local mode'),!standalone&&h('button',{onClick:async()=>{if(install){await install.prompt();window.blitzInstall=null;setInstall(null);}else alert('Chrome/Edge: open browser menu and select Install app or Add to home screen. iPhone: Safari Share → Add to Home Screen.');}},'Install app'));
 }
-function DesktopNav(){const {page,setPage}=useApp();return h('aside',{className:'blitz-sidebar'},[['dashboard','Home'],['round-setup','Round setup'],['teams','Teams'],['scores','Score entry'],['results','Results'],['players','Players'],['handicaps','Handicaps'],['leaderboard','Leaderboard'],['history','Round history'],['courses','Courses'],['settings','Settings']].map(([id,label])=>h('button',{key:id,className:page===id?'selected':'',onClick:()=>setPage(id)},label)));}
+function DesktopNav(){const {page,setPage}=useApp();return h('aside',{className:'blitz-sidebar','aria-label':'League navigation'},[['dashboard','Home'],['round-setup','Round setup'],['teams','Teams'],['scores','Score entry'],['results','Results'],['players','Players'],['handicaps','Handicaps'],['leaderboard','Leaderboard'],['history','Round history'],['add-round','Add manual round'],['courses','Courses'],['settings','Settings']].map(([id,label])=>h('button',{key:id,className:page===id?'selected':'',onClick:()=>setPage(id)},label)));}
 function Dashboard() {
   const { state, setPage, notify } = useApp();
   const activePlayers = state.players.filter(p => p.active).length;
@@ -598,7 +598,7 @@ function Dashboard() {
 
   return h('div', { className: 'max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
     // Hero
-    h('div', { className: 'grad-accent rounded-2xl p-6 text-white shadow-md relative overflow-hidden' },
+    h('div', { className: 'blitz-dashboard-hero grad-accent rounded-2xl p-6 text-white shadow-md relative overflow-hidden' },
       h('div', { className: 'relative z-10' },
         h('div', { className: 'flex items-end justify-between' },
           h('div', null,
@@ -661,7 +661,8 @@ function Dashboard() {
       ),
       h('div', { className: 'mt-3 flex gap-2' },
         h('span', { className: 'text-xs text-txt-m self-center' }, `${cr.participants.filter(p => p.present && p.type !== 'DRAW_PLACEHOLDER').length} players · ${cr.teams.length} teams`),
-        h(Btn, { variant: 'primary', onClick: () => setPage(cr.status === 'SCORES_IN_PROGRESS' ? 'scores' : cr.status === 'TEAMS_ASSIGNED' ? 'teams' : 'round-setup') }, 'Resume Round'),
+        h(Btn, { variant: 'primary', onClick: () => setPage(cr.status === 'SCORES_IN_PROGRESS' ? 'scores' : cr.status === 'TEAMS_ASSIGNED' ? 'scores' : cr.status === 'FINALIZED' ? 'results' : 'round-setup') }, 'Resume Round'),
+        h(Btn, {variant:'secondary', onClick:()=>setPage('snapshot')}, 'Round snapshot'),
       )
     ) : h(Card, null,
       h('div', { className: 'text-center py-4' },
@@ -671,10 +672,10 @@ function Dashboard() {
     ),
 
     // ═══ TWO-COLUMN: Quick Links (left) + Leaderboard (right) ═══
-    h('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-4' },
+    h('div', { className: 'blitz-dashboard-content' },
 
       // LEFT: Quick links stacked
-      h('div', { className: 'lg:col-span-1 space-y-2' },
+      h('div', { className: 'blitz-dashboard-links space-y-2' },
         [
           { label: 'Players', page: 'players', icon: '\u{1F464}', desc: `${activePlayers} active` },
           { label: 'Handicaps', page: 'handicaps', icon: '\u{1F4CA}', desc: 'Review indexes' },
@@ -696,7 +697,7 @@ function Dashboard() {
       ),
 
       // RIGHT: Season Leaderboard
-      h('div', { className: 'lg:col-span-2' },
+      h('div', { className: 'blitz-dashboard-leaderboard' },
         (() => {
           const archives = state.roundArchives || [];
           const thisYear = new Date().getFullYear();
@@ -1584,7 +1585,7 @@ function ScoreEntryPage() {
       [...teamMembers, ...cr.participants.filter(p=>p.present && p.tagger)].filter(p=>p.type!=='DRAW_PLACEHOLDER').map(p=>{ const val=getScore(p.playerId,activeHole); const par=holes.find(x=>x.holeNumber===activeHole)?.par || 4; return h('div',{key:p.playerId,className:'blitz-player-score'},h('div',null,h('strong',null,p.playerName),h('small',null,p.tagger?'Individual':`Net: ${val==null?'—':val-(strokeCache[p.playerId]?.[activeHole]||0)}`)),h('div',{className:'blitz-stepper'},h(Btn,{variant:'secondary',onClick:()=>setScore(p.playerId,activeHole, String(Math.max(1,(val??par)-1)))},'−'),h('input',{type:'number',inputMode:'numeric',min:1,max:15,'aria-label':`${p.playerName} hole ${activeHole}`,value:val??'',onChange:e=>setScore(p.playerId,activeHole,e.target.value)}),h(Btn,{variant:'secondary',onClick:()=>setScore(p.playerId,activeHole,String(Math.min(15,(val??par)+1)))},'+'),h(Btn,{variant:'ghost',onClick:()=>setScore(p.playerId,activeHole,String(par))},'Par'))); }),
       h(Btn,{className:'w-full',onClick:()=>activeHole<18?setActiveHole(n=>n+1):setPage('results')},activeHole<18?'Next hole →':'Review results →')),
     // Full 18-hole scorecard
-    !mobileMode && h(Card, { className: 'overflow-x-auto p-4' },
+    !mobileMode && h(Card, { className: 'blitz-scorecard overflow-x-auto p-4' },
       h('table', { style: { borderCollapse: 'separate', borderSpacing: '3px 5px', minWidth: '1100px', width: '100%' } },
         h('thead', null,
           h('tr', null,
@@ -1679,7 +1680,7 @@ function ScoreEntryPage() {
     !mobileMode && (() => {
       const taggerPlayers = cr.participants.filter(p => p.present && (p.tagger || (p.type !== 'DRAW_PLACEHOLDER' && p.courseHandicap == null && !p.teamNo)));
       if (taggerPlayers.length === 0) return null;
-      return h(Card, { className: 'overflow-x-auto p-4 mt-4 border-2 border-wrn/30' },
+      return h(Card, { className: 'blitz-scorecard overflow-x-auto p-4 mt-4 border-2 border-wrn/30' },
         h('div', { className: 'font-bold text-sm mb-3' }, `Taggers / Individuals (${taggerPlayers.length})`),
         h('table', { style: { borderCollapse: 'separate', borderSpacing: '3px 5px', minWidth: '1100px', width: '100%' } },
           h('thead', null,

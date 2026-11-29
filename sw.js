@@ -1,4 +1,4 @@
-const CACHE='blitz-shell-v2-1';
+const CACHE='blitz-shell-v2-2';
 const LOCAL=['./','./index.html','./utilities.css','./blitz.css','./logo.png','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const CDN=['https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js','https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(LOCAL);for(const url of CDN){const r=await fetch(url,{mode:'cors'});if(!r.ok)throw Error('Dependency unavailable');await c.put(url,r);}})()));
