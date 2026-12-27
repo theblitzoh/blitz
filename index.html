@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.8.2">
+<link rel="stylesheet" href="./utilities.css?v=2.8.3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -85,6 +85,24 @@ button.discard-round:hover,button.discard-round.blitz-pointer-hover,button.disca
 .health-detail[open] summary span:first-child:before{content:"▾ "}
 .health-detail ul{list-style:disc;padding:6px 0 8px 22px;font-size:.85rem;overflow-wrap:anywhere}
 @media(max-width:600px){.health-facts{grid-template-columns:1fr}.round-card-actions button.discard-round{margin-left:0}.health-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* v2.8.3 integrity review and correction history */
+.integrity-filters{display:grid;grid-template-columns:minmax(130px,1fr) minmax(180px,1.6fr) minmax(180px,1.5fr);gap:12px}
+.integrity-list{display:grid;gap:6px}
+.integrity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;border:1px solid #dbe7e2;border-radius:10px;background:#fff;padding:11px 12px;min-width:0}
+.integrity-row>div{min-width:0;overflow-wrap:anywhere}.integrity-row>.health-pill{flex-shrink:0}
+.integrity-row:hover,.integrity-row.selected,.integrity-row:focus-visible{background:#e4f4eb;border-color:#87bba6}
+.integrity-editor{border:2px solid #8ebea9;background:#f5faf7;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px;overflow-wrap:anywhere}
+.integrity-editor:focus{outline:2px solid #2b7c65;outline-offset:2px}
+.integrity-peer,.integrity-preview{border:1px solid #dbe7e2;border-radius:10px;padding:12px;background:#fff}
+.integrity-preview{display:grid;gap:10px;background:#e7f4eb;border-color:#a0cbb5}
+.integrity-raw summary{cursor:pointer;font-size:.85rem;color:#126a55;font-weight:600;padding:4px 0}
+.integrity-raw pre{font-size:.75rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#f1f6f3;border:1px solid #dbe7e2;padding:10px;border-radius:8px}
+.integrity-reason{display:grid;gap:4px;color:#365e55;font-size:.85rem;font-weight:600}
+.integrity-reason textarea{width:100%;border:1px solid #b9d4ca;border-radius:8px;padding:10px;background:white;color:#14343b;resize:vertical;font-weight:400}
+.record-facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@media(max-width:760px){.integrity-filters{grid-template-columns:1fr}.integrity-row{padding:9px}.integrity-row>.health-pill{font-size:.7rem}.integrity-editor{padding:10px}.record-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 </style>
 
@@ -472,7 +490,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.8.3';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1157,17 +1175,20 @@ function RestoreDiscardedRound(){
 }
 
 // Read-only diagnostics. Explicit IDs only: same-day historical rounds are never assumed duplicates.
-function inspectLeagueData(state){
+function inspectLeagueData(state,includeRecords=false){
   const groups=new Map(), limit=12;
+  let target=null;
   function flag(key,title,tone,detail){
     if(!groups.has(key))groups.set(key,{key,title,tone,count:0,samples:[]});
     const g=groups.get(key);g.count++;if(g.samples.length<limit)g.samples.push(detail);
+    if(includeRecords){if(!g.items)g.items=[];g.items.push({key,title,tone,detail,target:target&&{...target},number:g.count});}
   }
   const players=Array.isArray(state.players)?state.players:[],courses=Array.isArray(state.courses)?state.courses:[],records=Array.isArray(state.handicapRounds)?state.handicapRounds:[],archives=Array.isArray(state.roundArchives)?state.roundArchives:[];
   const pids=new Set(),cids=new Set(),rids=new Set(),pairs=new Set(),linked=new Map();
   const name=id=>playersById.get(id)||'Player '+(id??'unknown');
   const playersById=new Map();
   for(const [i,p] of players.entries()){
+    target={collection:'players',index:i};
     const id=explicitId(p?.playerId),label=p?.playerName||p?.displayName||'Player row '+(i+1);
     if(id===null)flag('player-id','Player records without an ID','review',label);
     else if(pids.has(id))flag('dup-player','Duplicate player IDs','review',label+' · ID '+id);
@@ -1175,15 +1196,18 @@ function inspectLeagueData(state){
     if(!p?.playerName&&!p?.displayName)flag('player-name','Player names missing','review','Player ID '+(id??'unknown'));
   }
   for(const [i,c] of courses.entries()){
+    target={collection:'courses',index:i};
     const id=explicitId(c?.courseId),label=c?.courseName||'Course row '+(i+1);
     if(id===null)flag('course-id','Course records without an ID','review',label);
     else if(cids.has(id))flag('dup-course','Duplicate course IDs','review',label+' · ID '+id);
     else cids.add(id);
   }
   for(const [i,r] of records.entries()){
+    target={collection:'handicapRounds',index:i};
     const pid=explicitId(r?.playerId),rid=explicitId(r?.roundId),cid=explicitId(r?.courseId),label=name(pid)+' · '+(r?.playDate||'No date')+' · record '+(i+1);
     if(pid===null||!pids.has(pid))flag('score-player','Handicap records with missing player references','review',label);
     if(cid!==null&&!cids.has(cid))flag('score-course','Handicap records referencing an unknown course','review',label+' · '+cid);
+    if(cid===null)flag('score-course-missing','Handicap records without a course ID','info',label);
     if(!seasonDate(r?.playDate))flag('score-date','Invalid or missing handicap dates','review',label);
     if(rid===null)flag('legacy-score','Handicap records without an explicit round ID','info',label);
     else if(pid!==null){
@@ -1193,8 +1217,10 @@ function inspectLeagueData(state){
     const gross=analyticsNumber(r?.totalGross??r?.totalScore);
     if(gross===null||gross<=0)flag('gross','Missing or invalid gross totals','review',label);
     if(analyticsNumber(r?.differential)===null)flag('diff','Missing or invalid handicap differentials','review',label);
+    else if(typeof r.differential!=='number')flag('diff-type','Handicap differentials stored as text','review',label);
   }
   for(const [i,a] of archives.entries()){
+    target={collection:'roundArchives',index:i};
     const rid=explicitId(a?.roundId),cid=explicitId(a?.courseId),label=(a?.courseName||'Archived round')+' · '+(a?.roundDate||'No date')+' · archive '+(i+1);
     if(rid===null)flag('legacy-archive','Archived rounds without an explicit ID','info',label);
     else if(rids.has(rid))flag('dup-archive','Duplicate archived round IDs','review',label+' · '+rid);
@@ -1228,6 +1254,7 @@ function inspectLeagueData(state){
     }
     if(a&&archiveLedgerStatus(a).text==='Skins need review')flag('old-skins','Historical skins payout needs review','review',label);
   }
+  target=null;
   if(state.currentRound){
     const block=discardBlock(state,state.currentRound);
     if(block)flag('current-link','Current round requires special handling','info',block);
@@ -1235,6 +1262,204 @@ function inspectLeagueData(state){
   const checks=[...groups.values()].sort((a,b)=>Number(b.tone==='review')-Number(a.tone==='review'));
   return {checks,review:checks.filter(g=>g.tone==='review').reduce((n,g)=>n+g.count,0),info:checks.filter(g=>g.tone==='info').reduce((n,g)=>n+g.count,0),players:players.length,records:records.length,archives:archives.length};
 }
+// Integrity review: changes are explicit, narrow, and saved atomically with an audit entry.
+const INTEGRITY_COLLECTIONS={players:'Player records',courses:'Course records',handicapRounds:'Handicap records',roundArchives:'Finalized rounds'};
+const INTEGRITY_DUPLICATES={'dup-player':'players','dup-course':'courses','dup-score':'handicapRounds','dup-archive':'roundArchives'};
+function integrityJournal(state){return Array.isArray(state.integrityCorrections)?state.integrityCorrections:[];}
+function integrityKey(collection,row){
+  if(!row)return null;
+  if(collection==='players')return explicitId(row.playerId);
+  if(collection==='courses')return explicitId(row.courseId);
+  const id=explicitId(row.roundId);
+  if(collection==='roundArchives')return id;
+  return id!==null&&explicitId(row.playerId)!==null?JSON.stringify([id,explicitId(row.playerId)]):null;
+}
+function integrityPeers(state,collection,row){
+  const key=integrityKey(collection,row);
+  return key===null?[]:(state[collection]||[]).map((value,index)=>({value,index})).filter(x=>integrityKey(collection,x.value)===key);
+}
+function integrityLinked(state,row){
+  const rid=explicitId(row?.roundId);
+  return rid!==null&&(state.roundArchives||[]).some(a=>explicitId(a?.roundId)===rid);
+}
+function integrityOptions(state,item,row){
+  const c=item.target?.collection;
+  if(!c||!row)return {message:'No individual record can be changed for this notice.'};
+  if(state.currentRound)return {message:'Finish or discard the current round before making historical corrections.'};
+  if(INTEGRITY_DUPLICATES[item.key]===c){
+    const peers=integrityPeers(state,c,row);
+    if(peers.some(p=>p.index!==item.target.index&&sameBackupState(row,p.value)))return {type:'remove',label:'Remove this exact duplicate',message:'Only this row is removed. An identical record remains. Linked records and payouts are not rewritten.'};
+    return {message:'Records sharing this ID differ. Compare the saved records and verify the original source; automatic merging or deletion is blocked.'};
+  }
+  if(c!=='handicapRounds')return {message:c==='roundArchives'?'Archived rounds are protected. Investigate the record and use Round History for controlled reopening when appropriate.':'This field is protected from direct editing in integrity review.'};
+  if(integrityLinked(state,row))return {message:'This handicap row belongs to a finalized round. Correct the original round through Round History, when appropriate, rather than changing only its handicap record.'};
+  if(integrityPeers(state,c,row).length>1)return {message:'Resolve duplicate player / round IDs before editing this record.'};
+  if(item.key==='score-date')return {type:'date',label:'Confirmed play date',message:'Use the original round date from the source scorecard.'};
+  if(item.key==='score-player'){
+    if(row.playerRowId!=null)return {message:'This record carries a saved participant row ID. Verify its source before changing the player link.'};
+    const counts=new Map();
+    for(const p of state.players||[]){const k=explicitId(p?.playerId);if(k!==null)counts.set(k,(counts.get(k)||0)+1);}
+    const choices=(state.players||[]).filter(p=>counts.get(explicitId(p?.playerId))===1).map(p=>({id:String(p.playerId),label:(p.displayName||p.playerName||'Player')+' · ID '+p.playerId}));
+    return {type:'player',label:'Correct player',choices,message:'Select the player confirmed by the original scorecard, not by guesswork.'};
+  }
+  if(item.key==='score-course'||item.key==='score-course-missing'){
+    const counts=new Map();
+    for(const p of state.courses||[]){const k=explicitId(p?.courseId);if(k!==null)counts.set(k,(counts.get(k)||0)+1);}
+    const norm=v=>String(v||'').trim().toLowerCase();
+    const choices=(state.courses||[]).filter(p=>counts.get(explicitId(p?.courseId))===1&&(!norm(row.courseName)||norm(p.courseName)===norm(row.courseName))).map(p=>({id:String(p.courseId),label:(p.courseName||'Course')+' · '+p.courseId}));
+    return {type:'course',label:'Matching course',choices,message:'Only uniquely identified courses matching the saved course name (if present) are available. Historical rating, slope and tee are retained.'};
+  }
+  if(item.key==='gross'){
+    const holes=Array.isArray(row.holeScores)?row.holeScores:null, valid=n=>Number.isInteger(analyticsNumber(n))&&analyticsNumber(n)>0;
+    const front=analyticsNumber(row.front9),back=analyticsNumber(row.back9);
+    const total=holes?.length===18&&holes.every(valid)?holes.reduce((sum,n)=>sum+Number(n),0):valid(front)&&valid(back)?front+back:null;
+    if(total!==null)return {type:'gross',label:'Recovered gross total',fixed:total,message:'Recovered from recorded hole scores or both nine-hole totals. Adjusted gross and differential are retained.'};
+    if((holes&&holes.length)||front!==null||back!==null)return {message:'Incomplete supporting score detail. Review the original scorecard; direct total repair is blocked to avoid conflicting totals.'};
+    return {type:'gross',label:'Confirmed gross total',message:'Enter the original total from the source record. Adjusted gross and differential are not inferred or changed.'};
+  }
+  if(item.key==='diff-type')return {type:'diff',label:'Normalize saved differential',fixed:analyticsNumber(row.differential),message:'Convert the existing numeric text to a number without changing its value.'};
+  if(item.key==='diff'){
+    const ags=analyticsNumber(row.escAgs),rating=analyticsNumber(row.rating??row.courseRating),slope=analyticsNumber(row.slope??row.slopeRating);
+    const computed=ags!==null&&ags>0&&rating!==null&&rating>0&&slope!==null&&slope>0?BlitzEngine.calculateDifferential(ags,rating,slope):null;
+    return {type:'diff',label:computed===null?'Confirmed differential':'Recovered differential',...(computed!==null?{fixed:computed}:{}),message:computed===null?'Enter only a differential confirmed from the original record; no rating or slope is assumed.':'Calculated using the saved adjusted gross, rating and slope with the existing league formula.'};
+  }
+  return {message:'Coverage notices do not necessarily indicate an error. No direct correction is available.'};
+}
+function integrityProposal(state,item,row,value,reason){
+  const {collection:c,index:i}=item.target||{};
+  const list=state[c];
+  if(!Object.hasOwn(INTEGRITY_COLLECTIONS,c)||!Array.isArray(list)||list[i]!==row)return {error:'The selected record has changed. Reopen it from the review list.'};
+  if(!String(reason||'').trim())return {error:'Enter the source or reason for this correction.'};
+  const option=integrityOptions(state,item,row);
+  if(!option.type)return {error:option.message};
+  // Recheck that the selected issue still exists before modifying data.
+  const group=inspectLeagueData(state,true).checks.find(g=>g.key===item.key);
+  if(!group?.items.some(f=>f.target?.collection===c&&f.target?.index===i))return {error:'This flag is no longer present. Refresh the review.'};
+  if(option.type==='remove')return {after:null,option};
+  const raw=option.fixed!==undefined?option.fixed:value;
+  let after={...row};
+  if(option.type==='date'){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(raw)||!seasonDate(raw)||raw>backupDate())return {error:'Enter a valid play date that is not in the future.'};
+    after.playDate=raw;
+    if(Object.hasOwn(row,'isWinterRound'))after.isWinterRound=BlitzEngine.isWinterDate(new Date(raw+'T12:00:00'),(state.settings?.winterStart||DEFAULT_STATE.settings.winterStart),(state.settings?.winterEnd||DEFAULT_STATE.settings.winterEnd));
+  }else if(option.type==='player'||option.type==='course'){
+    if(!option.choices.some(x=>x.id===String(raw)))return {error:'Choose a valid, uniquely identified record.'};
+    if(option.type==='player'){
+      const p=state.players.find(p=>explicitId(p.playerId)===String(raw));
+      after.playerId=p.playerId;after.playerName=p.playerName||p.displayName||'';
+      if(integrityPeers(state,c,after).some(x=>x.index!==i))return {error:'This would create a duplicate player / round handicap record.'};
+    }else{
+      const p=state.courses.find(p=>explicitId(p.courseId)===String(raw));after.courseId=p.courseId;after.courseName=p.courseName||row.courseName||'';
+    }
+  }else if(option.type==='gross'||option.type==='diff'){
+    const n=analyticsNumber(raw);
+    if(n===null||!Number.isFinite(n))return {error:'Enter a valid numeric value.'};
+    if(option.type==='gross'){
+      if(!Number.isInteger(n)||n<1||n>999)return {error:'Enter a positive whole-number gross score (1–999).'};
+      if(Object.hasOwn(row,'totalScore')&&!Object.hasOwn(row,'totalGross'))after.totalScore=n;else{after.totalGross=n;if(Object.hasOwn(row,'totalScore'))after.totalScore=n;}
+    }else{
+      if(Math.abs(n)>999||(item.key!=='diff-type'&&Math.abs(n*10-Math.round(n*10))>1e-6))return {error:'Enter a differential to one decimal place.'};
+      after.differential=n;
+    }
+  }
+  return sameBackupState(row,after)?{error:'No changes to save.'}:{after,option};
+}
+function applyIntegrityCorrection(state,item,row,value,reason){
+  const result=integrityProposal(state,item,row,value,reason);
+  if(result.error)return result;
+  const {collection,index}=item.target, list=state[collection], next=list.slice();
+  if(result.after===null)next.splice(index,1);else next[index]=result.after;
+  const entry={id:uid(),at:new Date().toISOString(),version:APP_VERSION,collection,index,issue:item.key,label:item.title,detail:item.detail,reason:String(reason).trim().slice(0,500),before:row,after:result.after,postLength:next.length,postMatches:next.filter(r=>sameBackupState(r,result.after===null?row:result.after)).length};
+  return {state:{...state,[collection]:next,integrityCorrections:[...integrityJournal(state),entry]},entry};
+}
+function undoIntegrityCorrection(state,id){
+  const latest=[...integrityJournal(state)].reverse().find(e=>!e.undoneAt);
+  if(!latest||latest.id!==id)return {error:'Only the most recent outstanding correction can be undone.'};
+  if(state.currentRound)return {error:'Finish or discard the current round first.'};
+  const {collection:c,index:i,before,after}=latest;
+  if(!Object.hasOwn(INTEGRITY_COLLECTIONS,c)||!Array.isArray(state[c])||!before||!Number.isInteger(i)||i<0)return {error:'Invalid recovery entry.'};
+  const list=state[c];
+  if(list.length!==latest.postLength||list.filter(r=>sameBackupState(r,after===null?before:after)).length!==latest.postMatches)return {error:'The record collection has changed since this correction. Undo is blocked; inspect the saved before/after values.'};
+  if(after!==null&&(i>=list.length||!sameBackupState(list[i],after)))return {error:'The corrected record has changed since it was saved. Undo is blocked.'};
+  if(after===null&&(i>list.length||!list.some(r=>sameBackupState(r,before))))return {error:'The retained duplicate has changed. Undo is blocked.'};
+  if(c==='handicapRounds'&&after!==null&&(integrityLinked(state,before)||integrityLinked(state,after)))return {error:'This score is now linked to a finalized round. Undo is blocked.'};
+  const next=list.slice();if(after===null)next.splice(i,0,before);else next[i]=before;
+  return {state:{...state,[c]:next,integrityCorrections:integrityJournal(state).map(e=>e.id===id?{...e,undoneAt:new Date().toISOString()}:e)}};
+}
+function IntegrityRecordSummary({collection,row}){
+  if(!row)return h('p',{className:'text-sm text-txt-m'},'Record unavailable.');
+  const fields=collection==='handicapRounds'?[['Player ID',row.playerId],['Player',row.playerName],['Date',row.playDate],['Round ID',row.roundId],['Course',row.courseName||row.courseId],['Tee',row.tee||row.teeName],['Gross',row.totalGross??row.totalScore],['Adjusted gross',row.escAgs],['Rating',row.rating??row.courseRating],['Slope',row.slope??row.slopeRating],['Differential',row.differential]]:collection==='roundArchives'?[['Round ID',row.roundId],['Date',row.roundDate],['Course',row.courseName||row.courseId],['Players',(row.participants||[]).length],['Hole scores',(row.scores||[]).length],['Handicap records',row.archivedHandicapCount],['Finalized',row.finalizedAt]]:collection==='players'?[['Player ID',row.playerId],['Name',row.displayName||row.playerName],['Active',row.active==null?'—':row.active?'Yes':'No']]:[['Course ID',row.courseId],['Name',row.courseName]];
+  return h('dl',{className:'health-facts record-facts'},...fields.map(([label,val])=>h('div',{key:label},h('dt',null,label),h('dd',null,val==null||val===''?'—':String(val)))));
+}
+function IntegrityRaw({row,title='Saved record fields'}){
+  return h('details',{className:'integrity-raw'},h('summary',null,title),h('pre',null,JSON.stringify(row,null,2)));
+}
+function IntegrityReview({audit}){
+  const {state}=useApp();
+  const [tone,setTone]=useState('review'),[group,setGroup]=useState('all'),[query,setQuery]=useState(''),[page,setPage]=useState(0),[selected,setSelected]=useState(null);
+  const groups=audit.checks.filter(g=>tone==='all'||g.tone===tone), currentGroup=groups.some(g=>g.key===group)?group:'all';
+  const term=query.trim().toLowerCase();
+  const items=useMemo(()=>groups.filter(g=>currentGroup==='all'||g.key===currentGroup).flatMap(g=>g.items||[]).filter(f=>!term||[f.detail,f.title, f.target&&JSON.stringify(state[f.target.collection]?.[f.target.index])].join(' ').toLowerCase().includes(term)),[audit,tone,currentGroup,term,state]);
+  const size=20,pages=Math.max(1,Math.ceil(items.length/size)),shown=Math.min(page,pages-1);
+  const choose=f=>{setSelected({item:f,row:f.target?state[f.target.collection]?.[f.target.index]:null});};
+  return h('div',{className:'space-y-3'},
+    h('p',{className:'text-sm text-txt-m'},'Flags can overlap. Inspect the original data before correcting it; coverage notices may be legitimate. Corrections require a reason and are saved with a recovery entry.'),
+    state.currentRound&&h('div',{className:'health-alert'},'A round is active. Record investigation is available; corrections are paused until the round is finished or discarded.'),
+    h('div',{className:'integrity-filters'},h(Select,{label:'Flag type','aria-label':'Flag type',value:tone,onChange:e=>{setTone(e.target.value);setGroup('all');setPage(0);setSelected(null);},options:[{value:'review',label:'Needs review'},{value:'info',label:'Coverage notices'},{value:'all',label:'All flags'}]}),
+      h(Select,{label:'Check','aria-label':'Check category',value:currentGroup,onChange:e=>{setGroup(e.target.value);setPage(0);setSelected(null);},options:[{value:'all',label:'All checks'},...groups.map(g=>({value:g.key,label:g.title+' ('+g.count.toLocaleString()+')'}))]}),
+      h(Input,{label:'Search records','aria-label':'Search flagged records',type:'search',placeholder:'Name, date, ID or course',value:query,onChange:e=>{setQuery(e.target.value);setPage(0);setSelected(null);}})),
+    h('div',{className:'home-round-empty'},h('span',{className:'text-sm text-txt-m',role:'status'},items.length?((shown*size+1)+'–'+Math.min(items.length,(shown+1)*size)+' of '+items.length.toLocaleString()+' flags'):'No matching flags'),h(Btn,{variant:'secondary',onClick:()=>{setTone('review');setGroup('all');setQuery('');setPage(0);setSelected(null);}},'Reset filters')),
+    selected&&h(IntegrityRecordEditor,{key:selected.item.key+'|'+selected.item.number,item:selected.item,row:selected.row,onClose:()=>setSelected(null)}),
+    h('div',{className:'integrity-list'},...items.slice(shown*size,(shown+1)*size).map(f=>h('button',{key:f.key+'|'+f.number,type:'button',className:'integrity-row'+(selected?.item===f?' selected':''),onClick:()=>choose(f),'aria-pressed':selected?.item===f},h('div',null,h('strong',null,f.title),h('div',{className:'text-sm text-txt-m'},f.detail)),h('span',{className:'health-pill '+(f.tone==='review'?'health-review':'')},'Inspect ›')))),
+    pages>1&&h('div',{className:'home-round-empty'},h(Btn,{variant:'secondary',disabled:shown===0,onClick:()=>{setPage(shown-1);setSelected(null);}},'Previous'),h('span',{className:'text-sm'},'Page '+(shown+1)+' of '+pages),h(Btn,{variant:'secondary',disabled:shown===pages-1,onClick:()=>{setPage(shown+1);setSelected(null);}},'Next')));
+}
+function IntegrityRecordEditor({item,row,onClose}){
+  const {state,setState,notify,setPage}=useApp();
+  const c=item.target?.collection, stale=!!c&&state[c]?.[item.target.index]!==row;
+  const option=stale?{message:'This record has changed. Close and reopen it.'}:integrityOptions(state,item,row);
+  const [value,setValue]=useState(''),[reason,setReason]=useState(''),[preview,setPreview]=useState(null),[error,setError]=useState('');
+  const ref=useRef(null);
+  useEffect(()=>{ref.current?.scrollIntoView({block:'nearest',behavior:'smooth'});ref.current?.focus({preventScroll:true});},[]);
+  const change=fn=>e=>{fn(e.target.value);setPreview(null);setError('');};
+  function review(){const p=integrityProposal(state,item,row,value,reason);setError(p.error||'');setPreview(p.error?null:p);}
+  function commit(){
+    if(!preview||!confirm('Apply this correction? The original record and reason will be preserved in Correction History. This may change historical statistics or handicap calculations.'))return;
+    let failure='';
+    const saved=setState(s=>{const result=applyIntegrityCorrection(s,item,row,value,reason);if(result.error){failure=result.error;return s;}if(!sameBackupState(result.entry.after,preview.after)){failure='The proposed correction changed. Review it again.';return s;}return result.state;});
+    if(saved){notify('Correction saved and recorded in history.','success');onClose();}else{setError(failure||'Local save failed. No correction was committed.');setPreview(null);}
+  }
+  const peers=c&&row&&INTEGRITY_DUPLICATES[item.key]===c?integrityPeers(state,c,row).filter(p=>p.index!==item.target.index):[];
+  const input=option.type&&option.type!=='remove'&&(option.choices?h(Select,{label:option.label,'aria-label':option.label,value,onChange:change(setValue),options:[{value:'',label:'Select verified record'},...option.choices.map(x=>({value:x.id,label:x.label}))]}):h(Input,{label:option.label,'aria-label':option.label,type:option.type==='date'?'date':'number',step:option.type==='gross'?1:'0.1',value:option.fixed!==undefined?String(option.fixed):value,disabled:option.fixed!==undefined,onChange:change(setValue)}));
+  return h('section',{className:'integrity-editor',ref,tabIndex:-1},
+    h('div',{className:'home-round-empty'},h('div',null,h('h3',{className:'font-semibold'},item.title),h('p',{className:'text-sm text-txt-m'},item.detail)),h(Btn,{variant:'secondary',onClick:onClose},'Close')),
+    row&&h(IntegrityRecordSummary,{collection:c,row}),row&&h(IntegrityRaw,{row}),
+    peers.length>0&&h('div',{className:'space-y-2'},h('h4',{className:'font-semibold'},'Other records with this ID ('+peers.length+')'),...peers.slice(0,20).map(p=>h('div',{key:p.index,className:'integrity-peer'},h('strong',null,'Row '+(p.index+1)+' · '+(sameBackupState(p.value,row)?'Exact match':'Different values')),h(IntegrityRecordSummary,{collection:c,row:p.value}),h(IntegrityRaw,{row:p.value}))),peers.length>20&&h('p',{className:'text-sm text-txt-m'},'Showing first 20 matching rows; inspect the others through the review queue.')),
+    h('p',{className:'text-sm text-txt-m'},option.message),
+    option.type&&!stale&&h('div',{className:'space-y-3'},input,h('label',{className:'integrity-reason'},'Source or correction reason',h('textarea',{rows:2,maxLength:500,value:reason,onChange:change(setReason),placeholder:'e.g. Verified against original scorecard'})),h(Btn,{variant:'secondary',onClick:review,disabled:!reason.trim()||!!(option.choices&&!value)},option.type==='remove'?'Preview duplicate removal':'Preview correction'),
+      preview&&h('div',{className:'integrity-preview'},h('h4',{className:'font-semibold'},'Confirm proposed change'),preview.after===null?h('p',null,'Remove this row only; an identical copy remains.'):h('dl',{className:'health-facts'},...Object.keys(preview.after).filter(k=>!sameBackupState(row[k],preview.after[k])).map(k=>h('div',{key:k},h('dt',null,k),h('dd',null,String(row[k]??'—')+' → '+String(preview.after[k]??'—'))))),h('p',{className:'text-sm text-txt-m'},'The correction and original data will be saved together. Calculations may change as a result of corrected inputs.'),h(Btn,{onClick:commit},'Apply correction'))),
+    error&&h('div',{role:'alert',className:'health-alert'},error),
+    c==='roundArchives'&&h(Btn,{variant:'secondary',onClick:()=>setPage('history')},'Open Round History'));
+}
+function IntegrityHistory(){
+  const {state,setState,notify}=useApp();
+  const [page,setPage]=useState(0),[error,setError]=useState('');
+  const all=[...integrityJournal(state)].reverse(),latest=all.find(e=>!e.undoneAt),size=10,pages=Math.max(1,Math.ceil(all.length/size)),shown=Math.min(page,pages-1);
+  function undo(e){
+    if(!confirm('Undo this correction? The original record will be restored, and the correction will remain in history marked as undone.'))return;
+    let failure='';const saved=setState(s=>{const r=undoIntegrityCorrection(s,e.id);if(r.error){failure=r.error;return s;}return r.state;});
+    if(saved){setError('');notify('Correction undone.','success');}else setError(failure||'Local save failed; undo was not committed.');
+  }
+  function exportLog(){
+    const url=URL.createObjectURL(new Blob([JSON.stringify(integrityJournal(state),null,2)],{type:'application/json'})),a=document.createElement('a');
+    a.href=url;a.download='blitz-correction-history-'+backupDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  return h('div',{className:'space-y-3'},h('div',{className:'home-round-empty'},h('p',{className:'text-sm text-txt-m'},'Corrections are stored with the league data and included in normal backups. Undo is limited to the latest outstanding correction and is blocked if its record has changed.'),all.length>0&&h(Btn,{variant:'secondary',onClick:exportLog},'Export history')),
+    error&&h('div',{className:'health-alert',role:'alert'},error),
+    !all.length&&h('p',{className:'text-sm text-txt-m'},'No corrections have been made.'),
+    ...all.slice(shown*size,(shown+1)*size).map(e=>h('div',{className:'integrity-peer space-y-2',key:e.id},h('div',{className:'home-round-empty'},h('strong',null,e.label||e.issue),h('span',{className:'health-pill'},e.undoneAt?'Undone':'Applied')),h('div',{className:'text-sm text-txt-m'},new Date(e.at).toLocaleString()+' · '+(e.detail||INTEGRITY_COLLECTIONS[e.collection]||'')),h('p',null,e.reason),e.undoneAt&&h('p',{className:'text-xs text-txt-m'},'Undone '+new Date(e.undoneAt).toLocaleString()),h(IntegrityRaw,{row:e.before,title:'Original record'}),h(IntegrityRaw,{row:e.after,title:e.after===null?'Removed exact duplicate':'Corrected record'}),e===latest&&h(Btn,{variant:'secondary',disabled:!!state.currentRound,onClick:()=>undo(e)},'Undo latest correction'))),
+    pages>1&&h('div',{className:'home-round-empty'},h(Btn,{variant:'secondary',disabled:shown===0,onClick:()=>setPage(shown-1)},'Previous'),h('span',null,'Page '+(shown+1)+' of '+pages),h(Btn,{variant:'secondary',disabled:shown===pages-1,onClick:()=>setPage(shown+1)},'Next')));
+}
+
 function DataHealthLink(){
   const {state,setPage,backupPending}=useApp();
   const health=useMemo(()=>inspectLeagueData(state),[state.players,state.courses,state.handicapRounds,state.roundArchives,state.currentRound]);
@@ -1242,8 +1467,8 @@ function DataHealthLink(){
 }
 function DataHealthPage(){
   const {state,setPage,online,driveStatus,runBackup,lastBackup,lastSnapshot,dailyCheck,backupPending,backupError,storageError}=useApp();
-  const audit=useMemo(()=>inspectLeagueData(state),[state]);
-  const [filter,setFilter]=useState('all');
+  const audit=useMemo(()=>inspectLeagueData(state,true),[state.players,state.courses,state.handicapRounds,state.roundArchives,state.currentRound]);
+  const [view,setView]=useState('review');
   const fmt=value=>value?new Date(value).toLocaleString():'Not verified on this device';
   const connected=GoogleDrive.isConnected();
   const status=storageError?'Local save failed':backupError?'Needs attention':backupPending?'Local changes awaiting backup':!connected?'Drive disconnected':!online?'Offline':driveStatus==='saving'?'Checking / backing up':driveStatus==='saved'?'Master verified':'Awaiting verification';
@@ -1261,10 +1486,8 @@ function DataHealthPage(){
       h('div',{className:'flex flex-wrap gap-2'},h(Btn,{disabled:!online||!connected||driveStatus==='saving',onClick:()=>runBackup(true,true)},'Back up now'),h(Btn,{variant:'secondary',onClick:exportLocal},'Export local backup'),h(Btn,{variant:'secondary',onClick:()=>setPage('settings')},'Drive settings'))),
     h(Card,{className:'space-y-3'},h('h3',{className:'font-semibold'},'Record integrity'),
       h('div',{className:'health-metrics'},stat(audit.players,'Players'),stat(audit.records,'Handicap records'),stat(audit.archives,'Finalized events'),stat(audit.review,'Review flags'),stat(audit.info,'Coverage notices')),
-      h('p',{className:'text-sm text-txt-m'},'Read-only checks. One record may have multiple flags; historical gaps may be legitimate. No record is changed or deleted.'),
-      h('div',{className:'flex flex-wrap gap-2'},...['all','review','info'].map(k=>h(Btn,{key:k,variant:filter===k?'primary':'secondary',onClick:()=>setFilter(k),'aria-pressed':filter===k},k==='all'?'All checks':k==='review'?'Needs review':'Coverage notices'))),
-      ...audit.checks.filter(g=>filter==='all'||g.tone===filter).map(g=>h('details',{key:g.key,className:'health-detail'},h('summary',null,h('span',null,g.title),h('span',{className:'health-pill '+(g.tone==='review'?'health-review':'')},g.count.toLocaleString())),h('ul',null,...g.samples.map((sample,i)=>h('li',{key:i},sample))),g.count>g.samples.length&&h('p',{className:'text-xs text-txt-m'},'Showing '+g.samples.length+' of '+g.count.toLocaleString()+' flags.'))),
-      !audit.checks.some(g=>filter==='all'||g.tone===filter)&&h('p',{className:'text-sm text-txt-m'},'No flags in this category.')),
+      h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:view==='review'?'primary':'secondary',onClick:()=>setView('review'),'aria-pressed':view==='review'},'Review records'),h(Btn,{variant:view==='log'?'primary':'secondary',onClick:()=>setView('log'),'aria-pressed':view==='log'},'Correction history ('+integrityJournal(state).length+')')),
+      view==='review'?h(IntegrityReview,{audit}):h(IntegrityHistory)),
     h(Btn,{variant:'secondary',onClick:()=>setPage('dashboard')},'Back to Home'));
 }
 
@@ -5287,13 +5510,15 @@ function HistoryPage() {
   const visible=filterRoundArchives(archives,query,year,course);
   function undoFinalize(ar) {
     if(state.currentRound||ar.roundId==null)return;
+    if((state.roundArchives||[]).filter(a=>explicitId(a.roundId)===explicitId(ar.roundId)).length!==1){notify('Duplicate round ID. Review Data & Backup Health before reopening.','error');return;}
     if(!confirm('This will reopen the round for editing and remove it from the archives. Its handicap records will be removed until you finalize it again. Continue?'))return;
     if(!setState(s=>s.currentRound?s:({...s,currentRound:{...ar,status:'SCORES_IN_PROGRESS'},roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)})))return;
     notify('Round reopened for editing','success');setPage('results');
   }
   function deleteArchive(ar){
+    if(ar.roundId!=null&&(state.roundArchives||[]).filter(a=>explicitId(a.roundId)===explicitId(ar.roundId)).length!==1){notify('Duplicate round ID. Review Data & Backup Health before deleting.','error');return;}
     if(ar.roundId==null||!confirm('Delete this archived round ('+ar.courseName+' - '+ar.roundDate+')? This also removes its saved handicap records. This cannot be undone.'))return;
-    setState(s=>({...s,roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)}));
+    if(!setState(s=>({...s,roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)})))return;
     setExpanded(null);notify('Archived round deleted','success');
   }
   return h('div',{className:'history-page max-w-[1400px] mx-auto px-6 py-4 space-y-3'},
