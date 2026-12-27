@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.5.9">
+<link rel="stylesheet" href="./utilities.css?v=2.6.0">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -170,6 +170,20 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .handicap-tables{grid-template-columns:minmax(0,1fr);gap:12px}.handicap-record-card,.handicap-course-card{width:100%;max-width:none}.handicap-scroll{max-height:none;overflow-x:auto}.handicap-table{table-layout:fixed;width:100%}.handicap-history-table{min-width:775px}.handicap-history-table th:nth-child(1),.handicap-history-table td:nth-child(1){width:105px}.handicap-history-table th:nth-child(2),.handicap-history-table td:nth-child(2){width:auto;min-width:0;white-space:normal}.handicap-history-table th:nth-child(3),.handicap-history-table td:nth-child(3){width:83px}.handicap-history-table th:nth-child(n+4),.handicap-history-table td:nth-child(n+4){width:78px}.handicap-course-table{min-width:355px}.handicap-course-table th:nth-child(n+2),.handicap-course-table td:nth-child(n+2){width:65px;text-align:right}.handicap-course-table th:first-child,.handicap-course-table td:first-child{width:auto;text-align:left}.course-group{border:1px solid #cbdcd5;border-radius:8px;margin-top:8px;overflow:hidden}.course-group summary{background:#edf4f0;padding:9px 12px;font-weight:700;cursor:pointer}.course-group .handicap-scroll{border:0;border-radius:0}@media(min-width:1550px){.handicap-tables{grid-template-columns:minmax(0,2fr) minmax(355px,1fr)}}
 .players-toolbar{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}.players-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.players-table-wrap{overflow-x:auto;border:1px solid #cbdcd5;border-radius:9px}.players-table{width:100%;min-width:660px;table-layout:fixed;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.players-table th{background:#0c3640;color:white;text-align:left;font-size:12px}.players-table th,.players-table td{padding:7px 10px;border-bottom:1px solid #dce8e4}.players-table th:nth-child(2),.players-table td:nth-child(2),.players-table th:nth-child(4),.players-table td:nth-child(4){width:90px;text-align:right}.players-table th:nth-child(3){width:120px}.players-table th:nth-child(5){width:170px}.players-table th:nth-child(6){width:105px;text-align:center}.players-table td:last-child{text-align:center}.players-table tbody tr:nth-child(even){background:#edf4f0}.players-table tbody tr:hover{background:#e1f1e8}.player-link{font-weight:700;color:#12664d;text-align:left;overflow-wrap:anywhere}.player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.player-grid-card{padding:12px!important;min-width:0}.player-actions summary{list-style:none;cursor:pointer;padding:4px 10px;font-weight:700}.player-actions summary::-webkit-details-marker{display:none}.player-actions button{display:block;text-align:left;font-size:12px;color:#12664d;padding:5px 0;white-space:normal}.player-actions button:last-child{color:#9b3529}.player-mobile-list{display:none}@media(max-width:760px){.players-toolbar{grid-template-columns:1fr 1fr}.players-toolbar>div:first-child{grid-column:1/-1}.players-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.players-desktop-list{display:none}.player-mobile-list{display:block}.player-grid{grid-template-columns:1fr}}
 </style>
+<style>
+/* Hover feedback: light surfaces, strong contrast; current selections stay green. */
+@media (hover:hover) {
+  .blitz-sidebar section button:not(.selected):not(:disabled):hover,
+  .stats-table th:not(.sorted) button:hover { background:#d8eee4;color:#0c3640;border-radius:7px }
+  .blitz-bottom button:not([aria-current]):hover,
+  .blitz-main button:not(:disabled):is(.btn-secondary,.btn-ghost,.inactive-tab,.attendance-name,.player-link):hover,
+  .blitz-main button[aria-pressed="false"]:not(:disabled):hover,
+  .blitz-hole-grid button:not(.selected):hover,
+  .workflow-steps button:not(.current):not(:disabled):hover,
+  .profile-tabs button:not(.active):hover {background:#d8eee4;color:#104f40;box-shadow:inset 0 0 0 1px #a1cdb8;border-radius:7px}
+  .blitz-status button:hover {background:#d8eee4;color:#0c3640;box-shadow:inset 0 0 0 1px #a1cdb8}
+}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -178,7 +192,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.5.9';
+const APP_VERSION = '2.6.0';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -311,6 +325,24 @@ const BlitzEngine = (() => {
     return payouts;
   }
 
+  // Each unclaimed par-3 allocation moves to the next winning par 3, wrapping once.
+  // No winner anywhere: keep the pool unawarded, not in an endless carry loop.
+  function allocateProctoAwards(base, winners) {
+    const payouts = base.map(() => 0);
+    const destinations = base.map(() => null);
+    for (let i = 0; i < base.length; i++) {
+      for (let offset = 0; offset < base.length; offset++) {
+        const target = (i + offset) % base.length;
+        if (winners[target]) {
+          payouts[target] += base[i];
+          destinations[i] = target;
+          break;
+        }
+      }
+    }
+    return { payouts, destinations };
+  }
+
   // Game payout lookup
   function lookupGamePayout(schedule, formatName, teamCount, bucket, finishPos) {
     return schedule.find(s =>
@@ -372,20 +404,35 @@ const BlitzEngine = (() => {
     return results;
   }
 
-  // Skins per-skin value: round to nearest cent, kitty is leftover pennies
-  // A whole-dollar prize for each skin leaves the remaining dollars in the kitty.
-  function calculateSkinsPayouts(totalSkinsPool, totalSkinsWon) {
+  // Keep equal whole-dollar awards and kitty whenever possible. When the pool
+  // is smaller than the number of skins, apportion the cash by player instead.
+  function calculateSkinsPayouts(totalSkinsPool, skinCounts) {
     if (!Number.isSafeInteger(totalSkinsPool) || totalSkinsPool < 0) {
       throw new RangeError('Skins pool must be a nonnegative whole-dollar amount.');
     }
+    const entries = Object.entries(skinCounts).filter(([, count]) => count > 0);
+    const totalSkinsWon = entries.reduce((sum, [, count]) => sum + count, 0);
     const perSkin = totalSkinsWon ? Math.floor(totalSkinsPool / totalSkinsWon) : 0;
-    return { perSkin, kitty: totalSkinsPool - perSkin * totalSkinsWon };
+    const proportional = totalSkinsPool > 0 && totalSkinsWon > totalSkinsPool;
+    const byPlayer = Object.fromEntries(entries.map(([id, count]) => [id, count * perSkin]));
+    if (proportional) {
+      // Largest remainder apportionment; player ID is a stable tie-break.
+      const quotas = entries.map(([id, count]) => {
+        const numerator = totalSkinsPool * count;
+        byPlayer[id] = Math.floor(numerator / totalSkinsWon);
+        return { id, remainder: numerator % totalSkinsWon };
+      }).sort((a, b) => b.remainder - a.remainder || a.id.localeCompare(b.id, 'en', { numeric: true }));
+      const remaining = totalSkinsPool - Object.values(byPlayer).reduce((a, b) => a + b, 0);
+      for (let i = 0; i < remaining; i++) byPlayer[quotas[i].id]++;
+    }
+    const paid = Object.values(byPlayer).reduce((a, b) => a + b, 0);
+    return { perSkin: proportional ? null : perSkin, kitty: totalSkinsPool - paid, byPlayer, proportional, totalSkinsWon };
   }
 
   return {
     calculateHandicapIndex, calculateDifferential, calculateCourseHandicap,
     allocateStrokes, calculateNetScore, calculateTeamHoleScore,
-    determineSkinWinner, calculateProctoPayouts, lookupGamePayout,
+    determineSkinWinner, calculateProctoPayouts, allocateProctoAwards, lookupGamePayout,
     rankTeams, calculateTeamGameWinnings, calculateSkinsPayouts,
     isWinterDate
   };
@@ -652,6 +699,7 @@ function BottomNav() {
         const active = page === it.id;
         return h('button', {
           key: it.id, onClick: () => setPage(it.id),
+          'aria-current': active ? 'page' : undefined,
           className: `flex-1 py-3 flex flex-col items-center transition-colors ${active ? 'text-acc' : 'text-txt-m hover:text-acc'}`
         },
           h('svg', { className: 'w-7 h-7 mb-1', fill: 'none', viewBox: '0 0 24 24', stroke: 'currentColor', strokeWidth: active ? 2.5 : 2 },
@@ -680,7 +728,7 @@ function Btn({ children, onClick, variant = 'primary', className = '', disabled,
   };
   return h('button', {
     onClick, disabled,
-    className: `px-4 py-2 rounded-lg text-sm font-semibold transition-all ${styles[variant]} ${disabled ? 'opacity-40 cursor-not-allowed saturate-0' : ''} ${className}`,
+    className: `px-4 py-2 rounded-lg text-sm font-semibold transition-all btn-${variant} ${styles[variant]} ${disabled ? 'opacity-40 cursor-not-allowed saturate-0' : ''} ${className}`,
     ...rest
   }, children);
 }
@@ -1208,7 +1256,7 @@ function RoundSetupForm() {
             h('button', {
               onClick: () => toggleTagger(p.playerId),
               className: `text-xs px-2 py-0.5 rounded-full border ${
-                part.tagger ? 'bg-wrn-l text-wrn border-wrn' : 'border-bdr text-txt-m hover:border-wrn'}`
+                part.tagger ? 'bg-wrn-l text-wrn border-wrn' : 'inactive-tab border-bdr text-txt-m hover:border-wrn'}`
             }, part.tagger ? '✓ Tagger' : 'Tagger'),
           ),
         );
@@ -1565,7 +1613,7 @@ function ScoreEntryPage() {
         return h('button', {
           key: tn, onClick: () => setActiveTeam(tn),
           className: `px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-colors ${
-            activeTeam === tn ? 'bg-acc text-white shadow-md' : 'bg-white text-txt-m border-2 border-bdr hover:border-acc'}`
+            activeTeam === tn ? 'bg-acc text-white shadow-md' : 'inactive-tab bg-white text-txt-m border-2 border-bdr hover:border-acc'}`
         },
           `Team ${tn}`,
           run && (run.frontHoles + run.backHoles) > 0 && h('span', { className: 'ml-1.5 text-xs opacity-80' },
@@ -1968,7 +2016,11 @@ function calculateRoundResults(state, cr) {
   const totalSkinsWon = grossSkinsWon + netSkinsWon;
   const presentCount = presentPlayers.length;
   const skinsPool = presentCount * (cr.skinsFee || 0);
-  const skinsPayout = skinsFeeError ? null : BlitzEngine.calculateSkinsPayouts(skinsPool, totalSkinsWon);
+  const skinCounts = {};
+  skinsDetail.forEach(d => [d.grossWinner, d.netWinner].forEach(winner => {
+    if (winner) skinCounts[winner.playerId] = (skinCounts[winner.playerId] || 0) + 1;
+  }));
+  const skinsPayout = skinsFeeError ? null : BlitzEngine.calculateSkinsPayouts(skinsPool, skinCounts);
 
   // ─── PROCTO ───
   const par3Holes = holes.filter(h => h.par === 3);
@@ -1977,7 +2029,14 @@ function calculateRoundResults(state, cr) {
   const proctoResults = par3Holes.map(hole => (cr.proctoResults || []).find(pick =>
     pick.holeNo === hole.holeNumber && proctoPlayers.some(p => p.playerId === pick.playerId)
   )).filter(Boolean);
-  const proctoPayouts = BlitzEngine.calculateProctoPayouts(proctoPool, par3Holes.length);
+  const proctoBase = BlitzEngine.calculateProctoPayouts(proctoPool, par3Holes.length);
+  const proctoWinners = par3Holes.map(hole => proctoResults.find(r => r.holeNo === hole.holeNumber) || null);
+  const { payouts: proctoPayouts, destinations } = BlitzEngine.allocateProctoAwards(proctoBase, proctoWinners);
+  const proctoAwards = par3Holes.map((hole, i) => ({
+    holeNo: hole.holeNumber, baseAmount: proctoBase[i], amount: proctoPayouts[i],
+    winner: proctoWinners[i], carriedTo: destinations[i] != null && destinations[i] !== i ? par3Holes[destinations[i]].holeNumber : null,
+    carriedIn: proctoWinners[i] ? proctoPayouts[i] - proctoBase[i] : 0,
+  }));
 
   // ─── PER-PLAYER WINNINGS SUMMARY ───
   const playerWinnings = (() => {
@@ -1996,12 +2055,9 @@ function calculateRoundResults(state, cr) {
     });
 
     // Skins winnings
-    if (skinsPayout?.perSkin > 0) {
-      skinsDetail.forEach(d => {
-        if (d.grossWinner && pw[d.grossWinner.playerId]) pw[d.grossWinner.playerId].skins += skinsPayout.perSkin;
-        if (d.netWinner && pw[d.netWinner.playerId]) pw[d.netWinner.playerId].skins += skinsPayout.perSkin;
-      });
-    }
+    Object.entries(skinsPayout?.byPlayer || {}).forEach(([id, amount]) => {
+      if (pw[id]) pw[id].skins = amount;
+    });
 
     // Procto winnings
     par3Holes.forEach((hole, i) => {
@@ -2019,7 +2075,18 @@ function calculateRoundResults(state, cr) {
   const reconciliation = skinsPayout && reconcilePayouts({ game: gamePool, skins: skinsPool, procto: proctoPool }, playerWinnings);
   return { holes, fmt, presentPlayers, presentCount, teamNos, teamScores, payoutMode, gamePayouts, gameEligibleCount,
     gamePool, skinsPool, proctoPool, totalPool, skinsDetail, grossSkinsWon, netSkinsWon, totalSkinsWon,
-    skinsPayout, par3Holes, proctoPlayers, proctoResults, proctoPayouts, playerWinnings, strokeCache, reconciliation };
+    skinsPayout, par3Holes, proctoPlayers, proctoResults, proctoPayouts, proctoAwards, playerWinnings, strokeCache, reconciliation };
+}
+
+function skinsPayoutLabel(payout) {
+  return (payout.proportional ? 'Proportional whole-dollar payouts' : '$' + payout.perSkin + ' per skin') + ' · $' + payout.kitty + ' kitty';
+}
+
+function proctoCarryLabel(award) {
+  if (award.carriedTo != null) return 'Carries to hole ' + award.carriedTo;
+  if (award.carriedIn > 0) return '+$' + award.carriedIn + ' carried in';
+  if (!award.winner) return 'Unawarded';
+  return '';
 }
 
 function ResultsPage() {
@@ -2034,7 +2101,7 @@ function ResultsPage() {
 
   const { teamScores, payoutMode, gamePayouts, gameEligibleCount, presentCount,
     gamePool, skinsPool, proctoPool, totalPool, skinsDetail, grossSkinsWon, netSkinsWon, totalSkinsWon,
-    skinsPayout, par3Holes, proctoPlayers, proctoResults, proctoPayouts, playerWinnings, reconciliation } = calculateRoundResults(state, cr);
+    skinsPayout, par3Holes, proctoPlayers, proctoResults, proctoPayouts, proctoAwards, playerWinnings, reconciliation } = calculateRoundResults(state, cr);
 
   function setProctoWinner(holeNo, playerId) {
     setState(s => {
@@ -2077,14 +2144,14 @@ function ResultsPage() {
       tabs.map(t => h('button', {
         key: t.id, onClick: () => setTab(t.id),
         className: `px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-          tab === t.id ? 'bg-acc text-white' : 'bg-bg-alt text-txt-m border border-bdr'}`
+          tab === t.id ? 'bg-acc text-white' : 'inactive-tab bg-bg-alt text-txt-m border border-bdr'}`
       }, t.label))
     ),
 
     tab === 'summary' && h(Card, { className: 'space-y-3' },
       h('h3', { className: 'font-semibold' }, 'Round summary'),
       h('p', { className: 'text-sm' }, cr.roundDate, ' · ', cr.courseName, ' · ', cr.gameFormat),
-      h('p', { className: 'text-sm' }, totalSkinsWon + ' skins at $' + skinsPayout.perSkin + ' each · $' + skinsPayout.kitty + ' kitty'),
+      h('p', { className: 'text-sm' }, totalSkinsWon + ' skins · ' + skinsPayoutLabel(skinsPayout)),
       h('p', { className: 'text-sm' }, proctoResults.length + ' of ' + par3Holes.length + ' procto holes have winners'),
       h(PayoutReconciliation, { ledger: reconciliation }),
     ),
@@ -2146,8 +2213,7 @@ function ResultsPage() {
       h('div', { className: 'flex justify-between items-center mb-3' },
         h('h3', { className: 'font-semibold' }, 'Skins Detail'),
         h('div', { className: 'text-sm' },
-          h('span', { className: 'mono text-acc font-medium' }, `$${skinsPayout.perSkin}`),
-          h('span', { className: 'text-txt-m' }, '/skin'),
+          h('span', { className: 'mono text-acc font-medium' }, skinsPayout.proportional ? 'Proportional payouts' : `$${skinsPayout.perSkin}/skin`),
           skinsPayout.kitty > 0 && h('span', { className: 'text-wrn ml-2 text-xs' }, `$${skinsPayout.kitty} kitty`),
         ),
       ),
@@ -2192,6 +2258,7 @@ function ResultsPage() {
           ),
         ),
       ),
+      skinsPayout.proportional && h('p', { className: 'text-sm text-txt-m mt-3' }, 'More skins than dollars collected. The full pool is divided by each player’s share of skins won, in whole dollars.'),
       // Per-player skins winnings
       (() => {
         const skinsByPlayer = {};
@@ -2215,7 +2282,7 @@ function ResultsPage() {
             h('span', null, shortName(info.name)),
             h('span', { className: 'mono' },
               `${info.gross}G + ${info.net}N = `,
-              h('span', { className: 'text-acc font-medium' }, `$${(info.gross + info.net) * skinsPayout.perSkin}`),
+              h('span', { className: 'text-acc font-medium' }, `$${skinsPayout.byPlayer[pid] || 0}`),
             ),
           ))
         );
@@ -2225,7 +2292,7 @@ function ResultsPage() {
     // ═══ PROCTOS TAB ═══
     tab === 'proctos' && h(Card, null,
       h('h3', { className: 'font-semibold mb-3' }, 'Procto Entry'),
-      h('p', { className: 'text-sm text-txt-m mb-4' }, '$' + proctoPool.toFixed(2) + ' pool. Extra whole dollars go to the lowest-numbered par-3 holes in order.'),
+      h('p', { className: 'text-sm text-txt-m mb-4' }, '$' + proctoPool.toFixed(2) + ' pool. Unwon prizes roll forward to the next par-3 winner, wrapping to the first par 3. If nobody wins, the pool remains unawarded.'),
       par3Holes.length === 0
         ? h('div', { className: 'text-sm text-wrn py-4 text-center' }, 'No par-3 holes defined for this course')
         : h('table', { className: 'w-full text-sm' },
@@ -2240,9 +2307,12 @@ function ResultsPage() {
               par3Holes.map((hole, i) => {
                 const existing = proctoResults.find(r => r.holeNo === hole.holeNumber);
                 const payoutAmt = proctoPayouts[i] || 0;
+                const award = proctoAwards[i];
                 return h('tr', { key: hole.holeNumber, className: 'border-b border-bdr/40' },
                   h('td', { className: 'py-3 px-4 font-semibold' }, `Hole ${hole.holeNumber}`),
-                  h('td', { className: 'py-3 px-4 text-center mono font-bold text-acc' }, `$${payoutAmt.toFixed(2)}`),
+                  h('td', { className: 'py-3 px-4 text-center mono font-bold text-acc' }, `$${payoutAmt.toFixed(2)}`,
+                    h('div', { className: 'text-xs text-txt-m font-medium' }, 'Base $' + award.baseAmount),
+                    proctoCarryLabel(award) && h('div', { className: 'text-xs text-txt-m font-medium' }, proctoCarryLabel(award))),
                   h('td', { className: 'py-3 px-4' },
                     h('select', {
                       value: existing?.playerId || '',
@@ -2729,10 +2799,7 @@ function FinalizePage() {
       skinsDetail: outcome.skinsDetail,
       skinsPayout: outcome.skinsPayout,
       payoutReconciliation: outcome.reconciliation,
-      proctoAwards: outcome.par3Holes.map((hole, i) => ({
-        holeNo: hole.holeNumber, amount: outcome.proctoPayouts[i],
-        winner: outcome.proctoResults.find(pick => pick.holeNo === hole.holeNumber) || null,
-      })),
+      proctoAwards: outcome.proctoAwards,
     };
 
     // 2. Merge into handicap rounds (upsert by roundId + playerId)
@@ -3074,7 +3141,7 @@ function TeeDefaultsPage() {
         h('div', { className: 'flex gap-1' },
           courseTees.map(t => h('button', {
             key: t.teeName, onClick: () => bulkSet(t.teeName),
-            className: 'px-2 py-1 text-xs rounded border border-bdr hover:border-acc'
+            className: 'inactive-tab px-2 py-1 text-xs rounded border border-bdr hover:border-acc'
           }, t.teeName))
         ),
       ),
@@ -3205,7 +3272,7 @@ function SnapshotPage() {
   if (validateSkinsFee(cr.skinsFee)) return h(InvalidSkinsFee, { setPage });
   const { holes, fmt, presentCount, teamNos, teamScores, payoutMode, gamePayouts, gameEligibleCount,
     gamePool, skinsPool, proctoPool, totalPool, skinsDetail, totalSkinsWon, skinsPayout, par3Holes,
-    proctoResults, proctoPayouts, playerWinnings: pw, strokeCache, reconciliation } = calculateRoundResults(state, cr);
+    proctoResults, proctoPayouts, proctoAwards, playerWinnings: pw, strokeCache, reconciliation } = calculateRoundResults(state, cr);
   const skinsMap = Object.fromEntries(skinsDetail.map(skin => [skin.holeNo, skin]));
 
   function copySnapshot() {
@@ -3425,7 +3492,7 @@ function SnapshotPage() {
         ' Net Skin  ',
         h('span', { style: { display: 'inline-block', width: '12px', height: '12px', background: '#b8f0d8', marginRight: '3px', verticalAlign: 'middle', borderRadius: '2px' } }),
         ' Both  ',
-        h('span', null, `\u2022 $${skinsPayout.perSkin}/skin \u2022 ${totalSkinsWon} won \u2022 $${skinsPayout.kitty} kitty`),
+        h('span', null, `\u2022 ${totalSkinsWon} won \u2022 ${skinsPayoutLabel(skinsPayout)}`),
       ),
 
       // ═══ PROCTOS + TEAM STANDINGS SIDE BY SIDE ═══
@@ -3448,7 +3515,7 @@ function SnapshotPage() {
                     const pr = proctoResults.find(r => r.holeNo === hole.holeNumber);
                     return h('tr', { key: hole.holeNumber, style: { borderBottom: '1px solid #e4e9e7' } },
                       h('td', { style: { textAlign: 'center', fontWeight: '600' } }, hole.holeNumber),
-                      h('td', { style: { padding: '3px 8px' } }, pr ? shortName(pr.playerName) : '\u2014'),
+                      h('td', { style: { padding: '3px 8px' } }, pr ? shortName(pr.playerName) : '\u2014', proctoCarryLabel(proctoAwards[i]) && h('div', null, proctoCarryLabel(proctoAwards[i]))),
                       h('td', { style: { textAlign: 'center', fontFamily: 'monospace', fontWeight: '600' } }, `$${proctoPayouts[i] || 0}`),
                     );
                   }),
@@ -3745,7 +3812,13 @@ function HistoryPage() {
               );
             }),
             ar.payoutReconciliation && h(PayoutReconciliation, { ledger: ar.payoutReconciliation }),
-            ar.skinsPayout && h('p', { className: 'text-sm' }, '$' + ar.skinsPayout.perSkin + ' per skin · $' + ar.skinsPayout.kitty + ' kitty'),
+            ar.skinsPayout && h('p', { className: 'text-sm' }, skinsPayoutLabel(ar.skinsPayout)),
+            ar.skinsPayout && !ar.skinsPayout.proportional && ar.skinsPayout.perSkin === 0 &&
+              ar.skinsPayout.kitty > 0 && ar.skinsDetail?.some(d => d.grossWinner || d.netWinner) &&
+              h('p', { className: 'text-sm text-wrn' }, 'Archived skins were identified but not paid. If this round needs correction, reopen it, review the updated payouts and finalize again.'),
+            ar.proctoAwards?.some(a => a.baseAmount != null) && h('div', { className: 'text-sm space-y-1' },
+              h('div', { className: 'font-semibold' }, 'Procto payouts'),
+              ar.proctoAwards.map(a => h('div', { key: a.holeNo }, 'Hole ' + a.holeNo + ' · ' + (a.winner?.playerName || 'No winner') + ' · $' + a.amount + (proctoCarryLabel(a) ? ' · ' + proctoCarryLabel(a) : '')))),
             // Payout summary if available
             ar.playerWinnings && Object.keys(ar.playerWinnings).length > 0 && h('div', { className: 'mt-2 space-y-0.5' },
               h('div', { className: 'text-xs font-bold text-txt-m' }, 'Payouts:'),
