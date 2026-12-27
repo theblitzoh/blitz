@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.8.0">
+<link rel="stylesheet" href="./utilities.css?v=2.8.1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -261,7 +261,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 }
 </style>
 <style>
-/* v2.8.0 analytics */
+/* v2.8.1 analytics */
 .blitz-main>div.league-analytics{max-width:1200px!important;margin:0 auto!important}
 .league-filter-card{padding:12px!important}
 .league-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr)) repeat(2,minmax(120px,1fr)) auto;gap:10px;align-items:end}
@@ -299,7 +299,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 @media(max-width:900px){.league-filter-grid,.league-filter-grid:has(>div:nth-child(2):last-of-type){grid-template-columns:repeat(2,minmax(0,1fr))}.league-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.league-overview-grid{grid-template-columns:minmax(0,1fr)}.league-kpi strong{font-size:18px}.league-tabs button{padding:8px 10px;min-height:42px}.league-filter-grid input,.league-filter-grid select,.profile-analytics-filter select{font-size:16px!important}.profile-analytics-filter{padding:8px 10px}.league-analytics .stats-table th:nth-child(2),.league-analytics .stats-table td:nth-child(2){width:145px}.league-mini-row{min-height:44px}}
 
-/* v2.8.0 trend and comparison views */
+/* v2.8.1 trend and comparison views */
 .trend-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .trend-controls>div{min-width:0}.trend-controls select{width:100%;min-width:0}
 .trend-chart{margin-top:10px;padding:8px 4px;background:#f5f9f6;border:1px solid #dce8e2;border-radius:8px;min-width:0}
@@ -311,7 +311,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .comparison-table th:first-child{width:42%;text-align:left}.comparison-table thead th{background:#e1f1e8;color:#152e33;vertical-align:top}.comparison-table thead small{display:block;font-size:11px;color:#49656a;font-weight:400}.comparison-table tbody th{font-weight:600;color:#315b57}.comparison-table tbody tr:nth-child(even){background:#f0f5f2}
 @media(max-width:680px){.trend-controls select{font-size:16px!important}.comparison-table{font-size:12px}.comparison-table th,.comparison-table td{padding:8px 5px}.comparison-table th:first-child{width:40%}.trend-legend{gap:8px}}
 
-/* v2.8.0 course and hole analytics */
+/* v2.8.1 course and hole analytics */
 .hole-panel,.hole-panel>*{min-width:0}
 .hole-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hole-heading>div{max-width:180px;min-width:100px}
@@ -332,7 +332,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .hole-course-summary .hole-data-table th:first-child{width:23%}
 @media(max-width:680px){.hole-heading select{font-size:16px!important}.hole-data-table th,.hole-data-table td{padding:8px 6px}.hole-data-table{font-size:12px}}
 
-/* v2.8.0 season management */
+/* v2.8.1 season management */
 .blitz-main>div.season-page{max-width:1200px!important;margin:0 auto!important;padding:16px!important;min-width:0}
 .season-page .season-filter{margin-bottom:12px}
 .season-tool-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
@@ -364,6 +364,82 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
  .season-report-paper .season-table-scroll{overflow:visible!important}.season-report-paper .season-table{min-width:0!important;width:100%!important}
  .season-report-paper .season-table th,.season-report-paper .season-table td{font-size:8.5pt!important}
 }
+
+/* v2.8.1: compact, responsive navigation and consistent analytical tables */
+.blitz-shell>.blitz-topbar{z-index:30;overflow:visible;gap:8px;padding:8px 12px}
+.blitz-topbar h1{flex:1 1 160px;min-width:0;font-size:20px;line-height:1.2;overflow-wrap:normal}
+.blitz-topbar .blitz-status{flex:0 1 auto;max-width:100%;min-width:0;gap:6px;align-items:center;font-size:12px;justify-content:flex-end}
+.blitz-status .blitz-version{flex-shrink:0;padding:4px 7px;font-size:12px}
+.blitz-status .status-chip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid #cbdad4;background:#f4f8f5;color:#315b57;padding:4px 7px;border-radius:6px;font-weight:600}
+.blitz-status .status-chip.status-warn{color:#80530a;background:#fff1d8;border-color:#e9cb8f}
+.blitz-status .status-chip.status-good{color:#12664d}
+.blitz-status button{margin:0;min-height:32px;white-space:nowrap}
+.blitz-status .status-menu-toggle{font-size:13px;padding:6px 10px}
+.status-menu{position:relative;flex-shrink:0;min-width:0}
+.status-menu-panel{position:absolute;right:0;top:calc(100% + 7px);width:min(270px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:8px;background:white;border:1px solid #cbdad4;border-radius:10px;box-shadow:0 8px 24px #0c364024;z-index:50;display:grid;gap:5px}
+.blitz-status .status-menu-panel button{width:100%;background:#f0f5f2;color:#0c3640;text-align:left;padding:9px 10px;font-size:13px;white-space:normal}
+.status-menu-panel button:focus-visible{outline:2px solid #13795b;outline-offset:1px}.status-menu-panel p{padding:3px 8px;margin:0;color:#49656a;font-size:11px;line-height:1.4}
+.blitz-status .status-menu-panel button:hover{background:#d8f5e5;color:#0c3640}
+.status-menu-check{display:none}
+@media(max-width:1239px){.status-update-direct:not(.status-update-pending){display:none}.status-menu-check{display:block}}
+@media(max-width:999px){.blitz-shell>.blitz-topbar{padding:7px 10px;gap:5px}.blitz-topbar h1{font-size:18px;flex:1 1 120px}.blitz-topbar .blitz-status{flex:1 1 100%;justify-content:flex-start;gap:5px}.status-menu{margin-left:auto}.blitz-status .status-chip{font-size:11px;padding:4px 6px}.blitz-status .status-menu-toggle{min-height:36px}.status-menu-panel button{min-height:44px}}
+@media(max-width:420px){.blitz-topbar .status-cache-chip{display:none}.blitz-status .status-chip{padding:4px 5px}.blitz-status .status-update-pending{font-size:10px}}
+/* Fixed role-based columns; printable tables use percentages rather than desktop minima. */
+.season-page:not(.report-page) .season-table-scroll{max-height:58vh}.season-page:not(.report-page) .season-table thead th{position:sticky;top:0;z-index:2}
+.season-table-scroll,.stats-table-wrap,.handicap-scroll,.players-table-wrap,.analytics-scroll,.audit-scroll,.report-scroll,.hole-table-scroll{min-width:0;max-width:100%;overscroll-behavior-x:contain;scrollbar-width:thin}
+.season-table{font-size:13px;border-collapse:separate;border-spacing:0;table-layout:auto}
+.season-table th,.season-table td{padding:8px 10px;vertical-align:top;line-height:1.35;white-space:normal;overflow-wrap:normal;word-break:normal}
+.season-table .season-number{white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:right;font-variant-numeric:tabular-nums;min-width:74px}
+.season-table .season-text{text-align:left;overflow-wrap:anywhere}
+.season-table .season-missing{color:#70847f;font-weight:500}
+.season-table .season-missing:has(.trend-neutral){color:#70847f}
+.season-table .season-value{font-weight:750;color:#12664d;text-align:center;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.season-table .season-value.season-missing{color:#70847f}
+.season-table th.season-value{color:#fff}
+.season-table.season-award-table,.season-report-paper .season-award-table{table-layout:fixed;min-width:700px}
+.season-award-table col:nth-child(1){width:23%}
+.season-award-table col:nth-child(2){width:39%}
+.season-award-table col:nth-child(3){width:13%}
+.season-award-table col:nth-child(4){width:25%}
+.season-award-table td:nth-child(3),.season-award-table th:nth-child(3){min-width:88px}
+.season-award-table .season-leader-names{display:grid;gap:5px}
+.season-leader-names>div{min-width:0;break-inside:avoid}
+.season-leader-names strong{font-weight:650}
+.season-leader-names small{display:block;color:#49656a;font-size:11px;font-weight:400}
+.season-award-table td:last-child{color:#49656a;font-size:12px}
+.season-record-table td:nth-child(2),.season-record-table th:nth-child(2){min-width:94px}
+.season-table tbody tr:hover td,.report-table tbody tr:hover td,.audit-table tbody tr:hover td,.hole-data-table tbody tr:hover td,.players-table tbody tr:hover td,.data-table tbody tr:hover td{background:#e0f3e8}
+.season-table .trend-good,.season-table .trend-worse{font-weight:700}
+.stats-table th,.stats-table td{padding:7px 9px;line-height:1.35}
+.stats-table td:nth-child(n+3),.league-analytics .stats-table td:nth-child(n+3){white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.stats-table th:nth-child(n+3){min-width:76px}
+.stats-table td:nth-child(2),.stats-table th:nth-child(2){min-width:145px;white-space:normal;overflow-wrap:anywhere}
+.stats-table td:first-child,.stats-table th:first-child{width:36px;min-width:36px}
+.stats-table th button{line-height:1.25}
+.stats-table td.negative{color:#a34832}
+.stats-table td.stat-missing{color:#70847f}
+.league-kpi{padding:9px 11px}.league-kpi strong{font-size:21px;line-height:1.25}
+.season-filter .season-tool-row{margin-bottom:7px}
+.season-filter .league-tabs{margin-top:4px}
+.season-filter .league-tabs button{min-height:36px}
+.season-page .season-filter{position:sticky;top:0;z-index:10;background:white;box-shadow:0 3px 8px #0c36400e}
+.league-filter-card{position:sticky;top:0;z-index:8;box-shadow:0 2px 6px #0c36400d}
+@media(max-height:650px){.season-page .season-filter,.league-filter-card{position:static}}
+@media(max-width:680px){.season-table-scroll{max-width:100%}.season-table th,.season-table td{padding:8px 7px}.season-table .season-number{min-width:68px}.season-filter .league-tabs button{min-height:42px}.season-page .season-filter .season-tool-row{gap:5px}.season-page .season-filter .season-tool-row h2{font-size:14px}.season-filter .season-tool-row p{font-size:11px}.season-filter .season-selects{grid-template-columns:repeat(2,minmax(0,1fr))}.league-filter-card{position:static}.league-kpi strong{font-size:18px}}
+@media print{
+ .season-page .season-filter,.league-filter-card{position:static;box-shadow:none}
+ .season-report-paper .season-table{min-width:0!important;table-layout:auto}
+ .season-report-paper .season-award-table{table-layout:fixed!important;min-width:0!important}
+ .season-award-table col:nth-child(1){width:22%}.season-award-table col:nth-child(2){width:39%}.season-award-table col:nth-child(3){width:15%}.season-award-table col:nth-child(4){width:24%}
+ .season-report-paper .season-table .season-number,.season-report-paper .season-table .season-value{min-width:0!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+ .season-report-paper .season-table .season-text{overflow-wrap:anywhere!important}
+ .season-report-paper .season-leader-names{gap:3px}
+ .season-report-paper .season-leader-names small{font-size:7.5pt}
+ .season-report-paper .season-table td,.season-report-paper .season-table th{padding:4px 5px!important}
+ .season-report-paper .season-award-table tr{break-inside:auto;page-break-inside:auto}
+ .season-table-scroll{overflow:visible!important;max-height:none!important}
+ .season-table tbody tr:hover td,.report-table tbody tr:hover td{background:inherit}
+}
 </style>
 </head>
 <body>
@@ -373,7 +449,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.8.1';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -952,8 +1028,27 @@ function AppStatus({online,pending,driveStatus}) {
  useEffect(()=>{const f=()=>setInstall(window.blitzInstall||null); const r=()=>setReady(window.blitzOfflineReady||false); window.addEventListener('blitzinstall',f);window.addEventListener('blitzready',r);return()=>{window.removeEventListener('blitzinstall',f);window.removeEventListener('blitzready',r);};},[]);
  const [update,setUpdate]=useState(window.blitzWaiting||null);
  useEffect(()=>{const f=()=>setUpdate(window.blitzWaiting||null);window.addEventListener('blitzupdate',f);return()=>window.removeEventListener('blitzupdate',f);},[]);
- const standalone=window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
- return h('div',{className:'blitz-status'},h('span',{className:'blitz-version'},'v'+APP_VERSION),update?h('button',{onClick:()=>update.postMessage({type:'SKIP_WAITING'})},'Apply update'):h('button',{onClick:async()=>{try{const reg=await navigator.serviceWorker.getRegistration();if(!reg)throw Error('Offline worker unavailable');await reg.update();if(!reg.waiting&&!reg.installing)alert('No newer app update detected. Running v'+APP_VERSION);}catch(e){alert('Update check failed: '+e.message);}}},'Check update'),h('span',null,online?'● Online':'● Offline'),h('span',null,ready?'Offline ready':'Offline cache preparing'),h('button',{onClick:()=>setPage('settings'),title:'Open backup management'},!GoogleDrive.isConnected()?'Drive disconnected':driveStatus==='saving'?'Backing up…':driveStatus==='error'?'Backup needs attention':pending?'Backup pending':driveStatus==='saved'?'Backed up':'Drive not verified'),!standalone&&h('button',{onClick:async()=>{if(install){await install.prompt();window.blitzInstall=null;setInstall(null);}else alert('Chrome/Edge: open browser menu and select Install app or Add to home screen. iPhone: Safari Share → Add to Home Screen.');}},'Install app'));
+ const detectStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||!!navigator.standalone;
+ const [standalone,setStandalone]=useState(detectStandalone),[menu,setMenu]=useState(false),menuRef=useRef(null),toggleRef=useRef(null);
+ useEffect(()=>{const modes=[window.matchMedia('(display-mode: standalone)'),window.matchMedia('(display-mode: window-controls-overlay)')];const sync=()=>setStandalone(detectStandalone());const installed=()=>{setStandalone(true);window.blitzInstall=null;setInstall(null);};modes.forEach(m=>m.addEventListener?.('change',sync));window.addEventListener('appinstalled',installed);return()=>{modes.forEach(m=>m.removeEventListener?.('change',sync));window.removeEventListener('appinstalled',installed);};},[]);
+ useEffect(()=>{if(!menu)return;const outside=e=>{if(!menuRef.current?.contains(e.target))setMenu(false);};const escape=e=>{if(e.key==='Escape'){setMenu(false);toggleRef.current?.focus();}};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};},[menu]);
+ const checkUpdate=async()=>{setMenu(false);try{const reg=await navigator.serviceWorker.getRegistration();if(!reg)throw Error('Offline worker unavailable');await reg.update();if(!reg.waiting&&!reg.installing)alert('No newer app update detected. Running v'+APP_VERSION);}catch(e){alert('Update check failed: '+e.message);}};
+ const installApp=async()=>{setMenu(false);if(install){await install.prompt();window.blitzInstall=null;setInstall(null);}else alert('Chrome/Edge: open browser menu and select Install app or Add to home screen. iPhone: Safari Share → Add to Home Screen.');};
+ const drive=!GoogleDrive.isConnected()?'Drive disconnected':driveStatus==='saving'?'Backing up…':driveStatus==='error'?'Backup needs attention':pending?'Backup pending':driveStatus==='saved'?'Backed up':'Drive not verified';
+ const settings=()=>{setMenu(false);setPage('settings');};
+ const driveShort=drive==='Drive disconnected'?'Drive off':drive==='Backup needs attention'?'Backup issue':drive==='Drive not verified'?'Drive check':drive;
+ return h('div',{className:'blitz-status'},
+  h('span',{className:'blitz-version'},'v'+APP_VERSION),
+  h('span',{className:'status-chip '+(online?'status-good':'status-warn'),title:online?'Internet connected':'Working offline'},online?'● Online':'● Offline'),
+  h('span',{className:'status-chip status-cache-chip '+(ready?'status-good':'status-warn'),title:ready?'Offline cache ready':'Offline cache preparing'},ready?'Offline ready':'Cache preparing'),
+  h('button',{onClick:settings,title:drive+' · Open backup management','aria-label':drive+' · Open backup management'},driveShort),
+  update?h('button',{className:'status-update-direct status-update-pending',onClick:()=>update.postMessage({type:'SKIP_WAITING'})},'Apply update'):h('button',{className:'status-update-direct',onClick:checkUpdate},'Check update'),
+  h('div',{className:'status-menu',ref:menuRef},h('button',{className:'status-menu-toggle',ref:toggleRef,'aria-expanded':menu,'aria-controls':'blitz-status-menu',onClick:()=>setMenu(v=>!v)},'More ▾'),
+   menu&&h('div',{id:'blitz-status-menu',className:'status-menu-panel'},
+    h('p',null,drive+' · '+(ready?'Offline ready':'Offline cache preparing')),
+    !update&&h('button',{className:'status-menu-check',onClick:checkUpdate},'Check for update'),
+    h('button',{onClick:settings},'Backup & settings'),
+    !standalone&&h('button',{onClick:installApp},'Install app'))));
 }
 function DesktopNav(){const {page,setPage}=useApp();
  const groups=[['ROUND',[['dashboard','Home'],['round-setup','Round setup'],['teams','Teams'],['scores','Score entry'],['results','Results']]],['LEAGUE',[['players','Players'],['handicaps','Handicaps'],['leaderboard','Leaderboard'],['season','Season center'],['history','Round history'],['courses','Courses'],['settings','Settings']]]];
@@ -1082,6 +1177,7 @@ function PlayerTrends({detail,state,tab}) {
 }
 
 function useBlitzPref(key,fallback,allowed){const [v,set]=useState(()=>{try{const x=localStorage.getItem(key);return x!==null&&(!allowed||allowed.includes(x))?x:fallback;}catch{return fallback;}});useEffect(()=>{try{localStorage.setItem(key,v);}catch{}},[key,v]);return [v,set];}
+function useBlitzNumberPref(key,fallback,allowed){const [v,set]=useBlitzPref(key,String(fallback),allowed.map(String));return [Number(v),n=>set(String(n))];}
 function PlayersPage(){
  const {state,setState,notify,setProfile}=useApp();const [search,setSearch]=useState(''),[showAdd,setShowAdd]=useState(false);
  const [status,setStatus]=useBlitzPref('blitz_players_status','active',['active','all','established','qualifying','review','inactive']);const [sort,setSort]=useBlitzPref('blitz_players_sort','name',['name','rounds','recent','index']);const [layout,setLayout]=useBlitzPref('blitz_players_layout','list',['list','cards']);
@@ -3934,7 +4030,7 @@ function FinancialHistoryIndicator({player}) {
 }
 function StatsTable({columns,rows,display,sort,descending,onSort,onPlayer}) {
   const ascending=['avg','best','avgDiff','sd','remaining'].includes(sort)!==Boolean(descending);
-  return h('div',{className:'stats-table-wrap'},h('table',{className:'stats-table'},h('thead',null,h('tr',null,h('th',{scope:'col'},'#'),h('th',{scope:'col'},'Player'),...columns.map(([k,label])=>h('th',{key:k,scope:'col',className:k===sort?'sorted':'','aria-sort':k===sort?(ascending?'ascending':'descending'):'none'},onSort?h('button',{onClick:()=>onSort(k)},label+(k===sort?(ascending?' ↑':' ↓'):'')):label)))),h('tbody',null,...rows.map((p,i)=>h('tr',{key:p.id},h('td',{className:i<3?'rank-top':''},i+1),h('td',null,h('button',{onClick:()=>onPlayer(p)},p.name)),...columns.map(([k])=>h('td',{key:k,className:(k===sort?'sorted ':'')+(k==='net'&&typeof p.net==='number'&&p.net<0?'negative':'')},display(p,k),k==='net'&&h(FinancialHistoryIndicator,{player:p}))))))));
+  return h('div',{className:'stats-table-wrap',tabIndex:0,role:'region','aria-label':'Player statistics table'},h('table',{className:'stats-table'},h('thead',null,h('tr',null,h('th',{scope:'col'},'#'),h('th',{scope:'col'},'Player'),...columns.map(([k,label])=>h('th',{key:k,scope:'col',className:k===sort?'sorted':'','aria-sort':k===sort?(ascending?'ascending':'descending'):'none'},onSort?h('button',{onClick:()=>onSort(k)},label+(k===sort?(ascending?' ↑':' ↓'):'')):label)))),h('tbody',null,...rows.map((p,i)=>h('tr',{key:p.id},h('td',{className:i<3?'rank-top':''},i+1),h('td',null,h('button',{onClick:()=>onPlayer(p)},p.name)),...columns.map(([k])=>h('td',{key:k,className:(k===sort?'sorted ':'')+(k==='net'&&typeof p.net==='number'&&p.net<0?'negative ':'')+(display(p,k)==='—'?'stat-missing':'') ,title:display(p,k)==='—'?'No recorded value available':undefined},display(p,k),k==='net'&&h(FinancialHistoryIndicator,{player:p}))))))));
 }
 function HomeInsights(){
  const {state,setPage,setProfile}=useApp();
@@ -3963,7 +4059,7 @@ function PlayerEventHistory({detail}){
         ...['cash','entry','net'].map(k=>h('td',{key:k},analyticsFormat(e[k],k==='cash'?'won':k==='entry'?'spent':'net')))))))));
 }
 function PlayerProfileDrawer({request,onClose}){
-  const {state}=useApp(),[tab,setTab]=useState('Overview'),ref=useRef(null);
+  const {state}=useApp(),[tab,setTab]=useBlitzPref('blitz_profile_tab','Overview',['Overview','Scoring','Handicap','Competition','Winnings','Events','Courses','Holes']),ref=useRef(null);
   const [yearPref,setYear]=useState(request.year||'all'),[coursePref,setCourse]=useState(request.course||'all');
   const years=useMemo(()=>analyticsYears(state),[state.handicapRounds,state.roundArchives]),courses=useMemo(()=>analyticsCourseOptions(state),[state.courses,state.handicapRounds,state.roundArchives]);
   const year=years.includes(yearPref)?yearPref:'all',course=courses.some(c=>c.value===coursePref)?coursePref:'all';
@@ -4057,7 +4153,7 @@ function TrendPlot({series,n=5,label='Score',rolling=true}){
     h('small',{className:'audit-note'},'Last '+pts.length+' of '+series.length+' dated records · spacing represents rounds, not elapsed time. Same-day order follows saved records.'));
 }
 function PlayerTrendPanel({detail}){
-  const [metric,setMetric]=useState('diff'),[n,setN]=useState(5),s=trendStats(detail,metric,n);
+  const [metric,setMetric]=useBlitzPref('blitz_player_trend_metric','diff',['diff','gross']),[n,setN]=useBlitzNumberPref('blitz_player_trend_window',5,TREND_WINDOWS),s=trendStats(detail,metric,n);
   const excluded=(metric==='gross'?detail.gross.length:detail.diff.length)-s.series.length;
   return h('section',{className:'trend-panel'},h('h3',null,'Performance trend'),h(TrendControls,{metric,setMetric,n,setN}),
     h(AnalyticsTiles,{items:[['Recent average',trendFmt(s.recentAvg),s.recent.length+' / '+n+' scores'],['Prior average',trendFmt(s.priorAvg),s.prior.length+' / '+n+' scores'],['Change',trendDelta(s.delta),s.delta==null?(s.tied?'Same-day boundary tie':'Two complete windows needed'):s.delta<-.05?'Improving':s.delta>.05?'Higher scoring':'Stable'],['Recent consistency (SD)',trendFmt(s.sd),'Lower is more consistent'],['Recent range',trendFmt(s.range),'Highest − lowest']]}),
@@ -4065,7 +4161,7 @@ function PlayerTrendPanel({detail}){
     h(TrendPlot,{series:s.series,n,label:metric==='gross'?'Gross score':'Differential'}));
 }
 function LeagueTrends({data,onPlayer}){
-  const [metric,setMetric]=useState('diff'),[n,setN]=useState(5);
+  const [metric,setMetric]=useBlitzPref('blitz_league_trend_metric','diff',['diff','gross']),[n,setN]=useBlitzNumberPref('blitz_league_trend_window',5,TREND_WINDOWS);
   const rows=data.players.map(p=>({...p,trend:trendStats(p,metric,n)}));
   const eligible=rows.filter(p=>p.trend.delta!==null),consistent=rows.filter(p=>p.trend.sd!==null);
   const rank=(title,list,field,note)=>h(Card,{className:'league-leader-card'},h('h3',null,title),h('p',{className:'audit-note'},note),
@@ -4077,7 +4173,7 @@ function LeagueTrends({data,onPlayer}){
     h('div',{className:'league-overview-grid'},rank('Most improved',eligible.filter(p=>p.trend.delta<-.05).sort(by('delta',1)),'delta','Largest reduction in average score.'),rank('Higher recent scoring',eligible.filter(p=>p.trend.delta>.05).sort(by('delta',-1)),'delta','Players whose recent average increased.'),rank('Most consistent',consistent.sort(by('sd',1)),'sd','Lowest population standard deviation of the latest '+n+' scores.')));
 }
 function PlayerComparison({data,onPlayer}){
-  const [aPref,setA]=useState(''),[bPref,setB]=useState(''),[metric,setMetric]=useState('diff'),[n,setN]=useState(5);
+  const [aPref,setA]=useBlitzPref('blitz_compare_a',''),[bPref,setB]=useBlitzPref('blitz_compare_b',''),[metric,setMetric]=useBlitzPref('blitz_compare_metric','diff',['diff','gross']),[n,setN]=useBlitzNumberPref('blitz_compare_window',5,TREND_WINDOWS);
   const players=data.players.filter(p=>p.records.length||p.events).sort((a,b)=>a.name.localeCompare(b.name));
   const a=players.find(p=>p.id===aPref)||players[0],b=players.find(p=>p.id===bPref&&p.id!==a?.id)||players.find(p=>p.id!==a?.id);
   if(!a||!b)return h(Card,null,h('h2',{className:'font-bold'},'Player comparison'),h('p',{className:'stats-empty'},'At least two players with scores or events in these filters are needed.'));
@@ -4243,7 +4339,7 @@ function HoleDataTable({labels,rows,wide=false}){
     h('tbody',null,...rows.map((row,i)=>h('tr',{key:i},h('th',{scope:'row'},row[0]),...row.slice(1).map((v,j)=>h('td',{key:j},v)))))));
 }
 function CourseAnalyticsPanel({state,year,course,playerId=null,onCourse}){
-  const [minimum,setMinimum]=useState(5),[historyHole,setHistoryHole]=useState(1);
+  const [minimum,setMinimum]=useBlitzNumberPref('blitz_hole_min',5,[1,3,5,10,20]),[historyHole,setHistoryHole]=useBlitzNumberPref('blitz_history_hole',1,HOLE_NUMBERS);
   const groups=useMemo(()=>buildCourseAnalytics(state,year,course,playerId),[state,year,course,playerId]);
   const profile=playerId!==null;
   const go=g=>h('button',{className:'player-link',onClick:()=>onCourse(g.key)},g.name);
@@ -4385,9 +4481,16 @@ function seasonMetricRows(a,b){
   });
 }
 function SeasonTable({headers,rows,print=false,wide=false}){
-  return h('div',{className:'report-scroll season-table-scroll',tabIndex:0,role:'region','aria-label':headers.join(', ')},h('table',{className:'report-table season-table'+(wide?' season-wide':'')+(print?' season-print-table':'')},
-    h('thead',null,h('tr',null,...headers.map(s=>h('th',{key:s,scope:'col'},s)))),
-    h('tbody',null,...rows.map((r,i)=>h('tr',{key:i},...r.map((v,j)=>h('td',{key:j},v)))))));
+  const award=headers[0]==='Award'&&headers[2]==='Value',record=headers[0]==='Record'&&headers[1]==='Value';
+  const isValue=j=>award&&j===2||record&&j===1;
+  const isText=j=>j===0||award&&j!==2||record&&j!==1||headers[j]==='Achievement'||headers[0]==='Player'&&headers[j]==='Value';
+  const colClass=j=>isValue(j)?'season-value':isText(j)?'season-text':'season-number';
+  const scoreChange=(r,j)=>{if(headers[j]!=='Change'||!(r[0]==='Average gross'||r[0]==='Average differential'||headers[0]==='Player')||typeof r[j]!=='string'||r[j]==='—')return '';const n=Number(r[j].replace('−','-'));return Number.isFinite(n)?' '+trendTone(n):'';};
+  const cls='report-table season-table'+(wide?' season-wide':'')+(print?' season-print-table':'')+(award?' season-award-table':'')+(record?' season-record-table':'');
+  return h('div',{className:'report-scroll season-table-scroll',tabIndex:0,role:'region','aria-label':headers.join(', ')},h('table',{className:cls},
+    award&&h('colgroup',null,...headers.map((_,i)=>h('col',{key:i}))),
+    h('thead',null,h('tr',null,...headers.map((v,j)=>h('th',{key:j,scope:'col',className:colClass(j)},v)))),
+    h('tbody',null,...rows.map((r,i)=>h('tr',{key:i},...r.map((v,j)=>h('td',{key:j,className:colClass(j)+(v==='—'?' season-missing':'')+scoreChange(r,j),title:v==='—'?'No recorded value available':undefined},v)))))));
 }
 function SeasonKpis({data}){
   const s=data.summary,has=data.hasData;
@@ -4410,12 +4513,14 @@ function seasonPlayerChanges(data,comparison){
   }).filter(r=>r.n||r.m).sort((a,b)=>(a.change===null?Infinity:a.change)-(b.change===null?Infinity:b.change)||a.name.localeCompare(b.name));
 }
 function SeasonStandings({data,comparison,onPlayer}){
-  const [search,setSearch]=useState(''),[sort,setSort]=useState('events'),[descending,setDescending]=useState(false),[view,setView]=useState('scoring');
+  const [search,setSearch]=useState(''),[sortPref,setSort]=useBlitzPref('blitz_season_sort','events'),[descPref,setDesc]=useBlitzPref('blitz_season_desc','0',['0','1']),[view,setView]=useBlitzPref('blitz_season_standings_view','scoring',['scoring','prizes','cash','change']);
+  const descending=descPref==='1',setDescending=v=>setDesc(v?'1':'0');
   const views={
     scoring:[['events','Events'],['grossCount','Gross scores'],['avg','Avg gross'],['best','Best gross'],['diffCount','Diff scores'],['avgDiff','Avg diff']],
     prizes:[['events','Events'],['skinCoverage','Skin events'],['grossSkins','Gross skins'],['netSkins','Net skins'],['skins','Total skins'],['proctoCoverage','Procto events'],['proctos','Proctos']],
     cash:[['events','Events'],['financial','Cash records'],['won','Cash won'],['spent','Fees'],['net','Net'],['netPerEvent','Net / event']]
   };
+  const sort=(views[view]||[]).some(([k])=>k===sortPref)?sortPref:view==='prizes'?'skins':view==='cash'?'net':'events';
   const rows=analyticsRank(data.active.filter(p=>p.name.toLowerCase().includes(search.trim().toLowerCase())),sort,descending);
   const changes=seasonPlayerChanges(data,comparison).filter(p=>p.name.toLowerCase().includes(search.trim().toLowerCase()));
   return h(Card,null,h('div',{className:'season-tool-row'},h('h3',{className:'font-bold'},'Annual player standings'),h(Input,{label:'Find player','aria-label':'Find player',placeholder:'Search players',value:search,onChange:e=>setSearch(e.target.value)})),
@@ -4449,7 +4554,7 @@ function SeasonReport({data,comparison,awards,milestones,excluded}){
     excluded&&(excluded.invalidDates||excluded.duplicates)?h('p',{className:'report-note'},excluded.invalidDates+' undated/invalid-date records and '+excluded.duplicates+' explicitly identified duplicate records excluded across history.'):null,
     h('section',{className:'report-section'},h('h3',null,'Season summary'),h(SeasonKpis,{data})),
     h('section',{className:'report-section'},h('h3',null,'Year comparison'),h(SeasonTable,{print:true,headers:['Metric',data.year,comparison.year,'Change'],rows:seasonMetricRows(data,comparison)})),
-    h('section',{className:'report-section'},h('h3',null,'Season leaders'),h(SeasonTable,{print:true,headers:['Award','Leader(s)','Value','Basis'],rows:awards.map(a=>[a.title,a.winners.map(p=>p.name+' ('+p.sample+')').join('; ')||'—',seasonAwardValue(a),a.note])})),
+    h('section',{className:'report-section'},h('h3',null,'Season leaders'),h(SeasonTable,{print:true,headers:['Award','Leader(s)','Value','Basis'],rows:awards.map(a=>[a.title,a.winners.length?h('div',{className:'season-leader-names'},...a.winners.map((p,i)=>h('div',{key:i},h('strong',null,p.name),h('small',null,p.sample)))):'—',seasonAwardValue(a),a.note])})),
     h('section',{className:'report-section'},h('h3',null,'Player scoring and participation'),h(SeasonTable,{print:true,headers:['Player','Events','Gross n','Avg gross','Best gross','Diff n','Avg diff'],rows:rows.map(p=>[p.name,p.events,f(p,'grossCount'),f(p,'avg'),f(p,'best'),f(p,'diffCount'),f(p,'avgDiff')])})),
     h('section',{className:'report-section'},h('h3',null,'Player differential comparison'),h(SeasonTable,{print:true,headers:['Player',data.year+' n',data.year+' avg',comparison.year+' n',comparison.year+' avg','Change'],rows:seasonPlayerChanges(data,comparison).map(r=>[r.name,r.n,analyticsFormat(r.avg,'avgDiff'),r.m,analyticsFormat(r.prior,'avgDiff'),trendDelta(r.change)])}),h('p',{className:'report-note'},'Change requires five differentials in each year. Negative change is improvement.')),
     h('section',{className:'report-section'},h('h3',null,'Recorded prizes and cash'),h(SeasonTable,{print:true,headers:['Player','Skin n','Skins','Procto n','Proctos','Cash n','Cash won','Fees','Net'],rows:rows.map(p=>[p.name,p.skinCoverage,f(p,'skins'),p.proctoCoverage,f(p,'proctos'),p.financial,f(p,'won'),f(p,'spent'),f(p,'net')])}),h('p',{className:'report-note'},s.financialAppearances+' of '+s.appearances+' appearances have matched cash and fee data. Skin n and Procto n are eligible recorded events. Dash = unavailable.')),
@@ -4460,7 +4565,7 @@ function SeasonPage(){
   const {state,setProfile}=useApp();
   const source=useMemo(()=>seasonSource(state),[state]),years=useMemo(()=>analyticsYears(source.state),[source]);
   const currentYear=String(new Date().getFullYear());
-  const [yearPref,setYear]=useBlitzPref('blitz_season_year',currentYear),[comparePref,setCompare]=useState('previous'),[mode,setMode]=useState('overview');
+  const [yearPref,setYear]=useBlitzPref('blitz_season_year',currentYear),[comparePref,setCompare]=useBlitzPref('blitz_season_compare','previous'),[mode,setMode]=useBlitzPref('blitz_season_view','overview',['overview','leaders','records','report']);
   const options=[...new Set([currentYear,...years])].sort().reverse(),year=options.includes(yearPref)?yearPref:currentYear;
   const compareOptions=[...new Set([String(Number(year)-1),...options])].filter(v=>v!==year).sort().reverse();
   const compare=compareOptions.includes(comparePref)?comparePref:String(Number(year)-1);
@@ -4475,7 +4580,7 @@ function SeasonPage(){
     h(Card,{className:'season-filter report-no-print'},h('div',{className:'season-tool-row'},h('div',null,h('h2',{className:'font-bold'},year+' season'),h('p',{className:'audit-note'},year===currentYear?'Year to date · calendar-year records':'Historical calendar year · recorded data only')),h('div',{className:'season-selects'},
       h(Select,{label:'Season','aria-label':'Season',value:year,onChange:e=>{setYear(e.target.value);setCompare('previous');},options:options.map(value=>({value,label:value}))}),
       h(Select,{label:'Compare with','aria-label':'Comparison year',value:compare,onChange:e=>setCompare(e.target.value),options:compareOptions.map(value=>({value,label:value}))}))),
-      h('nav',{className:'league-tabs','aria-label':'Season views'},...[['overview','Overview'],['leaders','Leaders & standings'],['records','Records & milestones'],['report','Season report']].map(([key,label])=>h('button',{key,className:mode===key?'selected':'','aria-pressed':mode===key,onClick:()=>setMode(key)},label))),
+      h('nav',{className:'league-tabs','aria-label':'Season views'},...[['overview','Overview'],['leaders','Leaders & standings'],['records','Records & milestones'],['report','Season report']].map(([key,label])=>h('button',{key,className:mode===key?'selected':'','aria-pressed':mode===key,onClick:()=>{setMode(key);document.querySelector('.blitz-main')?.scrollTo({top:0,behavior:'instant'});}},label))),
       (source.invalidDates>0||source.duplicates>0)&&h('p',{className:'audit-note'},source.invalidDates+' undated/invalid-date records excluded; '+source.duplicates+' duplicate explicitly identified records excluded from season views. Original data retained.')),
     mode==='overview'&&h(React.Fragment,null,h(SeasonKpis,{data}),!data.hasData&&h(Card,null,h('p',{className:'stats-empty'},'No recorded data for '+year+'. Select another season.')),h(Card,null,h('h3',{className:'font-bold'},'Year-over-year comparison'),h('p',{className:'audit-note'},'Change = '+year+' minus '+compare+'. Totals reflect available records, not equal elapsed periods. Missing years and missing coverage are unavailable.'),h(SeasonTable,{headers:['Metric',year,compare,'Change'],rows:seasonMetricRows(data,comparison)})),
       h(SeasonMonthly,{data}),h(Card,null,h('h3',{className:'font-bold'},'Recorded data coverage'),h(CoverageBar,{label:'Attendance recorded',known:data.summary.attendanceEvents,total:data.archives}),h(CoverageBar,{label:'Financial appearances',known:data.summary.financialAppearances,total:data.summary.appearances}),h(CoverageBar,{label:'Skins event records',known:data.summary.skinEvents,total:data.archives}),h(CoverageBar,{label:'Procto event records',known:data.summary.proctoEvents,total:data.archives}))),
@@ -4501,11 +4606,12 @@ function leaderboardSample(player,mode,sort){
 function LeaderboardPage() {
   const {state,setProfile,setPage}=useApp();
   const [yearPref,setYear]=useBlitzPref('blitz_league_year','all'),[coursePref,setCourse]=useBlitzPref('blitz_league_course','all');
-  const [mode,setMode]=useState('overview'),[search,setSearch]=useState(''),[minimum,setMinimum]=useBlitzPref('blitz_league_min','1',['1','3','5','10','20']),[sort,setSort]=useState('avgDiff'),[descending,setDescending]=useState(false);
+  const [mode,setMode]=useBlitzPref('blitz_league_view','overview',['overview','scoring','skins','proctos','winnings','attendance','trends','compare','courses']),[search,setSearch]=useState(''),[minimum,setMinimum]=useBlitzPref('blitz_league_min','1',['1','3','5','10','20']),[sortPref,setSort]=useBlitzPref('blitz_league_sort','avgDiff'),[descPref,setDesc]=useBlitzPref('blitz_league_desc','0',['0','1']);
+  const descending=descPref==='1',setDescending=v=>setDesc(v?'1':'0');
   const years=useMemo(()=>analyticsYears(state),[state.handicapRounds,state.roundArchives]),courses=useMemo(()=>analyticsCourseOptions(state),[state.courses,state.handicapRounds,state.roundArchives]);
   const year=years.includes(yearPref)?yearPref:'all',course=courses.some(c=>c.value===coursePref)?coursePref:'all';
   const data=useMemo(()=>buildLeagueAnalytics(state,year,course),[state,year,course]);
-  const view=LEAGUE_VIEWS[mode],columns=view?.columns||[];
+  const view=LEAGUE_VIEWS[mode],columns=view?.columns||[],sort=columns.some(([k])=>k===sortPref)?sortPref:view?.sort||'avgDiff';
   const rows=view?analyticsRank(data.players.filter(p=>leaderboardSample(p,mode,sort)>=Number(minimum)&&p.name.toLowerCase().includes(search.trim().toLowerCase())),sort,descending):[];
   const open=p=>setProfile({id:p.id,year,course});
   return h('div',{className:'leaderboard-compact league-analytics max-w-[1400px] mx-auto px-6 py-4 space-y-3',style:{'--league-width':'1200px','--table-min':(230+columns.length*100)+'px'}},
@@ -4961,10 +5067,11 @@ function HistoryPage() {
   const archives=[...(state.roundArchives||[])].sort((a,b)=>String(b.roundDate||'').localeCompare(String(a.roundDate||''))||String(b.finalizedAt||'').localeCompare(String(a.finalizedAt||'')));
   const [expanded,setExpanded]=useState(null);
   const [query,setQuery]=useState('');
-  const [year,setYear]=useState('all');
-  const [course,setCourse]=useState('all');
+  const [historyYear,setYear]=useBlitzPref('blitz_history_year','all');
+  const [historyCourse,setCourse]=useBlitzPref('blitz_history_course','all');
   const years=[...new Set(archives.map(a=>String(a.roundDate||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
   const courses=[...new Map(archives.map(a=>[String(a.courseId??a.courseName??''),a.courseName||a.courseId||'Unknown course'])).entries()].filter(([id])=>id).sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+  const year=years.includes(historyYear)?historyYear:'all',course=courses.some(([id])=>id===historyCourse)?historyCourse:'all';
   const visible=filterRoundArchives(archives,query,year,course);
   function undoFinalize(ar) {
     if(state.currentRound||ar.roundId==null)return;
