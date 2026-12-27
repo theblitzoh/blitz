@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.8.1">
+<link rel="stylesheet" href="./utilities.css?v=2.8.2">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -63,6 +63,29 @@ table.data-table tbody tr:hover { background: rgba(26,138,104,0.03); }
 
 /* Financial completeness indicator: keyboard/touch accessible, no clipped tooltip. */
 .stats-table .financial-history{display:inline;white-space:normal}.stats-table .financial-info{display:inline-flex;align-items:center;justify-content:center;min-width:22px;min-height:24px;margin-left:3px;padding:0!important;color:#80530a;font-size:15px;font-weight:700;vertical-align:middle;border-radius:4px}.stats-table .financial-info:hover{background:#fff0d3}.stats-table .financial-explanation{display:block;white-space:normal;overflow-wrap:anywhere;text-align:left;color:#65460f;font-size:11px;font-weight:400;padding:5px;margin-top:3px;background:#fff4dd;border-radius:4px}.stats-table td:has(.financial-info){white-space:normal}
+
+/* v2.8.2 draft controls and integrity dashboard */
+button.discard-round{color:#a52b24!important;border-color:#e0b6b0!important;background:#fff!important;margin-left:auto}
+button.discard-round:hover,button.discard-round.blitz-pointer-hover,button.discard-round:focus-visible{background:#fce5e2!important;color:#8a211b!important;border-color:#b94035!important}
+.discard-recovery{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #dbe7e2;margin-top:14px;padding-top:12px}
+.health-alert{padding:12px 16px;background:#fff1ee;border:1px solid #e0b6b0;color:#8a211b;border-radius:10px;margin:8px}
+.health-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.health-facts>div{padding:9px 0;border-bottom:1px solid #dbe7e2;min-width:0}
+.health-facts dt,.health-stat span{font-size:.8rem;color:#52706c}
+.health-facts dd{margin:3px 0 0;font-weight:600;overflow-wrap:anywhere}
+.health-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.health-stat{display:flex;flex-direction:column;background:#f0f7f4;border:1px solid #dbe7e2;border-radius:10px;padding:12px}
+.health-stat strong{font-size:1.4rem;color:#126a55;font-variant-numeric:tabular-nums}
+.health-pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#e4f1eb;color:#205b4b;font-size:.8rem;font-weight:600;white-space:normal}
+.health-pill.health-review{background:#fff0d9;color:#83510d}
+.health-detail{border:1px solid #dbe7e2;border-radius:8px;padding:0 12px}
+.health-detail summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-weight:600}
+.health-detail summary:hover{color:#126a55}
+.health-detail summary span:first-child:before{content:"▸ ";color:#126a55}
+.health-detail[open] summary span:first-child:before{content:"▾ "}
+.health-detail ul{list-style:disc;padding:6px 0 8px 22px;font-size:.85rem;overflow-wrap:anywhere}
+@media(max-width:600px){.health-facts{grid-template-columns:1fr}.round-card-actions button.discard-round{margin-left:0}.health-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 
 <style>
@@ -449,7 +472,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.8.1';
+const APP_VERSION = '2.8.2';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -734,7 +757,8 @@ function loadState() {
 function saveState(state) {
   try {
     localStorage.setItem('blitz_data', JSON.stringify(state));
-  } catch (e) { console.error('Save failed:', e); }
+    return true;
+  } catch (e) { console.error('Save failed:', e); return false; }
 }
 
 // Backup safety helpers. No change to league records or scoring.
@@ -786,6 +810,9 @@ function useApp() { return useContext(AppCtx); }
 // --- Layout Shell ---
 function App() {
   const [state, _setState] = useState(loadState);
+  const stateRef=useRef(state);
+  const [storageError,setStorageError]=useState('');
+  const [backupPending,setBackupPending]=useState(()=>localStorage.getItem('blitz_pending')==='1');
   const [page, setPage] = useState('dashboard');
   const [reportRequest,setReportRequest]=useState(null);
   const openReport=useCallback((archive=null,mode='daily',back='results')=>{
@@ -803,18 +830,29 @@ function App() {
   useEffect(() => { const f = () => setOnline(navigator.onLine); window.addEventListener("online", f); window.addEventListener("offline", f); return () => { window.removeEventListener("online", f); window.removeEventListener("offline", f); }; }, []);
 
   const setState = useCallback((updater) => {
-    _setState(prev => {
-      const next = { ...(typeof updater === 'function' ? updater(prev) : updater), _lastSaved: Date.now() };
-      saveState(next);
-      pendingRef.current = true; changeRef.current++; localStorage.setItem("blitz_pending", "1");
-      return next;
-    });
+    const prev=stateRef.current;
+    const updated=typeof updater==='function'?updater(prev):updater;
+    if(updated===prev)return false;
+    const next={...updated,_lastSaved:Date.now()};
+    try {
+      // Mark pending before writing so a successful local save cannot appear backed up.
+      localStorage.setItem('blitz_pending','1');
+      if(!saveState(next))throw Error('Local data could not be saved.');
+    }catch(e){
+      pendingRef.current=true;setBackupPending(true);
+      setStorageError('Local save failed. Your previous data is unchanged. Free browser storage or export a backup before retrying.');
+      return false;
+    }
+    stateRef.current=next;_setState(next);pendingRef.current=true;changeRef.current++;setBackupPending(true);setStorageError('');
+    return true;
   }, []);
 
   // Single-computer backup coordination. Every session checks remote before writing.
   const backupBusy=useRef(false), checkedRef=useRef(false), reviewPaused=useRef(false);
   const [backupError,setBackupError]=useState('');
   const [lastBackup,setLastBackup]=useState(()=>localStorage.getItem('blitz_verified_backup_at')||'');
+  const [lastSnapshot,setLastSnapshot]=useState(()=>localStorage.getItem('blitz_manual_snapshot_at')||'');
+  const [dailyCheck,setDailyCheck]=useState(()=>localStorage.getItem('blitz_daily_checked_at')||'');
   const runBackup=useCallback(async (review=false, manual=false)=>{
     if(backupBusy.current||!navigator.onLine||!GoogleDrive.isConnected())return;
     backupBusy.current=true; if(review)reviewPaused.current=false;setDriveStatus('saving');setBackupError('');
@@ -838,30 +876,34 @@ function App() {
             if(rev!==changeRef.current)throw Error('Local data changed during recovery. Retry.');
             local={...DEFAULT_STATE,...remote};
             localStorage.setItem('blitz_data',JSON.stringify(local));
-            _setState(local);pendingRef.current=false;localStorage.removeItem('blitz_pending');
+            stateRef.current=local;_setState(local);changeRef.current++;pendingRef.current=false;setBackupPending(false);setStorageError('');localStorage.removeItem('blitz_pending');
           }else if(choice==='review'&&confirm('Keep this computer’s data and replace the Drive master? A recovery copy of the existing Drive master will be created first.')){
             await GoogleDrive.saveBackup(remote,`before-replace_${remote._lastSaved||Date.now()}.json`);
             if(rev!==changeRef.current)throw Error('Local data changed during review. Retry.');
-            pendingRef.current=true;localStorage.setItem('blitz_pending','1');
+            pendingRef.current=true;setBackupPending(true);localStorage.setItem('blitz_pending','1');
           }else {reviewPaused.current=true;throw Error('Backup paused: recovery or conflict decision required. Open Settings to review.');}
         }
-        if(choice==='new'){if(localStorage.getItem('blitz_known_master')&&!confirm('The previously verified Drive master was not found. Create a new master from this computer?')){reviewPaused.current=true;throw Error('Backup paused: missing master requires review.');}pendingRef.current=true;localStorage.setItem('blitz_pending','1');}
+        if(choice==='new'){if(localStorage.getItem('blitz_known_master')&&!confirm('The previously verified Drive master was not found. Create a new master from this computer?')){reviewPaused.current=true;throw Error('Backup paused: missing master requires review.');}pendingRef.current=true;setBackupPending(true);localStorage.setItem('blitz_pending','1');}
         GoogleDrive.allowWrites();checkedRef.current=true;
       }
       const rev=changeRef.current;local=loadState();
       if(!hasLeagueData(local)||!validBackupState(local))throw Error('Local league data is empty or invalid. Backup blocked.');
-      if(pendingRef.current||manual){await GoogleDrive.saveState(local);if(rev===changeRef.current){pendingRef.current=false;localStorage.removeItem('blitz_pending');}}
+      if(pendingRef.current||manual){await GoogleDrive.saveState(local);if(rev===changeRef.current){pendingRef.current=false;setBackupPending(false);localStorage.removeItem('blitz_pending');}}
       else await GoogleDrive.verifyState(local);
       const now=new Date().toISOString();localStorage.setItem('blitz_verified_backup_at',now);setLastBackup(now);
       // One daily snapshot; post-finalization snapshots are keyed by finalized event.
       await GoogleDrive.saveBackup(local,`daily_${backupDate()}.json`,true);
+      const dailyNow=new Date().toISOString();localStorage.setItem('blitz_daily_checked_at',dailyNow);setDailyCheck(dailyNow);
       const newest=(local.roundArchives||[]).filter(r=>r.finalizedAt).sort((a,b)=>String(b.finalizedAt).localeCompare(String(a.finalizedAt)))[0];
       if(newest && localStorage.getItem('blitz_post_backup')!==newest.finalizedAt){
         await GoogleDrive.saveBackup(local,`post-finalize_${String(newest.finalizedAt).replace(/[^0-9]/g,'')}_${String(newest.roundId||'round').replace(/[^a-zA-Z0-9_-]/g,'')}.json`,true);
         localStorage.setItem('blitz_post_backup',newest.finalizedAt);
       }
+      if(manual){
+        await GoogleDrive.saveBackup(local,`manual_${local._lastSaved||Date.now()}.json`,true,true);
+        const verified=new Date().toISOString();localStorage.setItem('blitz_manual_snapshot_at',verified);setLastSnapshot(verified);
+      }
       setDriveStatus('saved');
-      if(manual){await GoogleDrive.saveBackup(local,`manual_${local._lastSaved||Date.now()}.json`,true);}
     }catch(e){setBackupError(e.message);setDriveStatus('error');console.error('Backup:',e);if(String(e.message).includes('CONFLICT'))reviewPaused.current=true;if(!checkedRef.current||reviewPaused.current){checkedRef.current=false;GoogleDrive.blockWrites();}}
     finally{backupBusy.current=false;}
   },[]);
@@ -885,13 +927,14 @@ function App() {
     setTimeout(() => setToast(null), 3000);
   }, []);
 
-  const ctx = useMemo(() => ({ state, setState, page, setPage, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport }), [state, setState, page, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport]);
+  const ctx = useMemo(() => ({ state, setState, page, setPage, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport, backupPending, storageError, lastSnapshot, dailyCheck }), [state, setState, page, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport, backupPending, storageError, lastSnapshot, dailyCheck]);
 
   return h(AppCtx.Provider, { value: ctx },
     h('div', { className: 'blitz-shell flex flex-col h-full' },
       h(Header, { online, pending: pendingRef.current, driveStatus }),
       h(DesktopNav),
       h('main', { ref:mainScrollRef, className: 'blitz-main flex-1 overflow-auto pb-20' },
+        storageError&&h('div',{className:'health-alert',role:'alert'},storageError),
         ['round-setup','teams','scores','results','finalize'].includes(page) && state.currentRound && h(RoundWorkflow),
         page === 'dashboard' && h(Dashboard),
         page === 'players' && h(PlayersPage),
@@ -910,6 +953,7 @@ function App() {
         page === 'leaderboard' && h(LeaderboardPage),
         page === 'season' && h(SeasonPage),
         page === 'settings' && h(SettingsPage),
+        page === 'data-health' && h(DataHealthPage),
       ),
       h(BottomNav),
       toast && h(Toast, { ...toast }),
@@ -937,7 +981,7 @@ function Header({online,pending,driveStatus}) {
     finalize: 'Finalize Round', 'tee-defaults': 'Tee Defaults',
     'payout-schedule': 'Payout Schedule', snapshot: 'Detailed Scorecard', report: 'Round Reports',
     history: 'Round History', leaderboard: 'Season Leaderboard', season: 'Season Center',
-    settings: 'Settings'
+    settings: 'Settings', 'data-health': 'Data & Backup Health'
   };
   return h('header',{className:'blitz-topbar'},
     h('button',{className:'blitz-mobile-brand',onClick:()=>setPage('dashboard'),'aria-label':'Home'},h('img',{src:LOGO_SRC,alt:'The Blitz'})),
@@ -1048,6 +1092,7 @@ function AppStatus({online,pending,driveStatus}) {
     h('p',null,drive+' · '+(ready?'Offline ready':'Offline cache preparing')),
     !update&&h('button',{className:'status-menu-check',onClick:checkUpdate},'Check for update'),
     h('button',{onClick:settings},'Backup & settings'),
+    h('button',{onClick:()=>{setMenu(false);setPage('data-health');}},'Data & Backup Health'),
     !standalone&&h('button',{onClick:installApp},'Install app'))));
 }
 function DesktopNav(){const {page,setPage}=useApp();
@@ -1056,6 +1101,173 @@ function DesktopNav(){const {page,setPage}=useApp();
  h('button',{className:'blitz-brand',onClick:()=>setPage('dashboard'),'aria-label':'The Blitz home'},h('img',{src:LOGO_SRC,alt:'The Blitz — Wright-Patt AFB'})),
  ...groups.map(([name,items])=>h('section',{key:name},h('div',{className:'blitz-nav-label'},name),...items.map(([id,label])=>h('button',{key:id,className:page===id?'selected':'','aria-current':page===id?'page':undefined,onClick:()=>setPage(id)},label)))),
  h('div',{className:'blitz-sidebar-version'},'THE BLITZ · v'+APP_VERSION));}
+// Round disposal is a local-only draft action; finalized and reopened records are protected.
+const DISCARDED_ROUND_KEY='blitz_discarded_round_v1';
+function explicitId(value){return value==null||!String(value).trim()?null:String(value);}
+function discardBlock(state,round){
+  if(!round)return 'No round in progress.';
+  if(round.finalizedAt||round.status==='FINALIZED'||round.archivedHandicapCount!=null)return 'This round was previously finalized. Re-finalize it or recover the original from a backup; it cannot be discarded as a draft.';
+  const id=explicitId(round.roundId);
+  if(id&&[...(state.roundArchives||[]),...(state.handicapRounds||[])].some(r=>explicitId(r?.roundId)===id))return 'This round is linked to historical records. Review Data & Backup Health before making changes.';
+  if(!id||!['participants','teams','scores'].every(k=>Array.isArray(round[k])))return 'The round is missing required data. Export a backup and review Data & Backup Health.';
+  return '';
+}
+function discardedRound(){
+  try{
+    const value=JSON.parse(localStorage.getItem(DISCARDED_ROUND_KEY)||'null');
+    return value&&value.round&&value.discardedAt?value:null;
+  }catch(e){return null;}
+}
+function DiscardRoundButton({className=''}) {
+  const {state,setState,setPage,notify}=useApp();
+  const round=state.currentRound;
+  const block=discardBlock(state,round);
+  function discard(){
+    if(block){notify(block,'warning');return;}
+    const count=round.participants.filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER').length;
+    if(!confirm('Discard the current round?\n\n'+(round.courseName||'Round')+' · '+(round.roundDate||'Unknown date')+'\n'+count+' players · '+round.teams.length+' teams · '+round.scores.length+' score entries\n\nThis clears this round only. Finalized rounds, handicap history and league settings will not change. The latest discarded draft can be recovered on this computer.'))return;
+    let priorCopy=null,wroteCopy=false;
+    const saved=setState(s=>{
+      if(s.currentRound!==round||discardBlock(s,round))return s;
+      try {
+        priorCopy=localStorage.getItem(DISCARDED_ROUND_KEY);
+        const copy=JSON.stringify({discardedAt:new Date().toISOString(),round});
+        localStorage.setItem(DISCARDED_ROUND_KEY,copy);wroteCopy=true;
+        if(localStorage.getItem(DISCARDED_ROUND_KEY)!==copy)throw Error('Recovery copy could not be verified.');
+      }catch(e){notify('Discard canceled: could not save a local recovery copy. Export a backup first.','error');return s;}
+      return {...s,currentRound:null};
+    });
+    if(saved){notify('Round discarded. You can restore it from Home on this computer.','success');setPage('dashboard');}
+    else if(wroteCopy){try{if(priorCopy===null)localStorage.removeItem(DISCARDED_ROUND_KEY);else localStorage.setItem(DISCARDED_ROUND_KEY,priorCopy);}catch(e){console.warn('Could not restore prior draft recovery:',e);}}
+  }
+  return h(Btn,{variant:'secondary',className:'discard-round '+className,onClick:discard,title:block||'Discard this round only'},'Discard Round');
+}
+function RestoreDiscardedRound(){
+  const {state,setState,notify,setPage}=useApp();
+  const copy=discardedRound();
+  if(state.currentRound||!copy||discardBlock(state,copy.round))return null;
+  function restore(){
+    if(!confirm('Restore the last discarded round? Its teams, scores and setup will return as the current round.'))return;
+    if(setState(s=>s.currentRound||discardBlock(s,copy.round)?s:{...s,currentRound:copy.round})){
+      try{localStorage.removeItem(DISCARDED_ROUND_KEY);}catch(e){console.warn('Recovery copy retained:',e);}
+      notify('Discarded round restored','success');setPage('dashboard');
+    }
+  }
+  return h('div',{className:'discard-recovery'},h('div',null,h('strong',null,'Last discarded round'),h('div',{className:'text-sm text-txt-m'},(copy.round.courseName||'Round')+' · '+(copy.round.roundDate||'Unknown date')),h('small',{className:'text-txt-m'},'Recovery is available on this computer only.')),h(Btn,{variant:'secondary',onClick:restore},'Restore Round'));
+}
+
+// Read-only diagnostics. Explicit IDs only: same-day historical rounds are never assumed duplicates.
+function inspectLeagueData(state){
+  const groups=new Map(), limit=12;
+  function flag(key,title,tone,detail){
+    if(!groups.has(key))groups.set(key,{key,title,tone,count:0,samples:[]});
+    const g=groups.get(key);g.count++;if(g.samples.length<limit)g.samples.push(detail);
+  }
+  const players=Array.isArray(state.players)?state.players:[],courses=Array.isArray(state.courses)?state.courses:[],records=Array.isArray(state.handicapRounds)?state.handicapRounds:[],archives=Array.isArray(state.roundArchives)?state.roundArchives:[];
+  const pids=new Set(),cids=new Set(),rids=new Set(),pairs=new Set(),linked=new Map();
+  const name=id=>playersById.get(id)||'Player '+(id??'unknown');
+  const playersById=new Map();
+  for(const [i,p] of players.entries()){
+    const id=explicitId(p?.playerId),label=p?.playerName||p?.displayName||'Player row '+(i+1);
+    if(id===null)flag('player-id','Player records without an ID','review',label);
+    else if(pids.has(id))flag('dup-player','Duplicate player IDs','review',label+' · ID '+id);
+    else{pids.add(id);playersById.set(id,label);}
+    if(!p?.playerName&&!p?.displayName)flag('player-name','Player names missing','review','Player ID '+(id??'unknown'));
+  }
+  for(const [i,c] of courses.entries()){
+    const id=explicitId(c?.courseId),label=c?.courseName||'Course row '+(i+1);
+    if(id===null)flag('course-id','Course records without an ID','review',label);
+    else if(cids.has(id))flag('dup-course','Duplicate course IDs','review',label+' · ID '+id);
+    else cids.add(id);
+  }
+  for(const [i,r] of records.entries()){
+    const pid=explicitId(r?.playerId),rid=explicitId(r?.roundId),cid=explicitId(r?.courseId),label=name(pid)+' · '+(r?.playDate||'No date')+' · record '+(i+1);
+    if(pid===null||!pids.has(pid))flag('score-player','Handicap records with missing player references','review',label);
+    if(cid!==null&&!cids.has(cid))flag('score-course','Handicap records referencing an unknown course','review',label+' · '+cid);
+    if(!seasonDate(r?.playDate))flag('score-date','Invalid or missing handicap dates','review',label);
+    if(rid===null)flag('legacy-score','Handicap records without an explicit round ID','info',label);
+    else if(pid!==null){
+      const key=JSON.stringify([rid,pid]);if(pairs.has(key))flag('dup-score','Duplicate player / round handicap records','review',label+' · round '+rid);
+      else {pairs.add(key);linked.set(rid,(linked.get(rid)||0)+1);}
+    }
+    const gross=analyticsNumber(r?.totalGross??r?.totalScore);
+    if(gross===null||gross<=0)flag('gross','Missing or invalid gross totals','review',label);
+    if(analyticsNumber(r?.differential)===null)flag('diff','Missing or invalid handicap differentials','review',label);
+  }
+  for(const [i,a] of archives.entries()){
+    const rid=explicitId(a?.roundId),cid=explicitId(a?.courseId),label=(a?.courseName||'Archived round')+' · '+(a?.roundDate||'No date')+' · archive '+(i+1);
+    if(rid===null)flag('legacy-archive','Archived rounds without an explicit ID','info',label);
+    else if(rids.has(rid))flag('dup-archive','Duplicate archived round IDs','review',label+' · '+rid);
+    else rids.add(rid);
+    if(!seasonDate(a?.roundDate))flag('archive-date','Invalid or missing archive dates','review',label);
+    if(cid!==null&&!cids.has(cid))flag('archive-course','Archives referencing an unknown course','review',label);
+    if(rid!==null&&Number.isInteger(a?.archivedHandicapCount)&&a.archivedHandicapCount!==(linked.get(rid)||0))flag('archive-count','Archived handicap counts do not match linked records','review',label+' · expected '+a.archivedHandicapCount+', found '+(linked.get(rid)||0));
+    if(!Array.isArray(a?.participants)||!Array.isArray(a?.scores))flag('legacy-card','Archived scorecard detail unavailable','info',label);
+    else {
+      const seen=new Set(),real=new Map(),holes=new Map();
+      for(const p of a.participants.filter(p=>p?.present&&p.type!=='DRAW_PLACEHOLDER')){
+        const pid=explicitId(p.playerId);
+        if(pid===null||!pids.has(pid))flag('archive-player','Archived appearances with missing player references','review',label+' · '+(p.playerName||name(pid)));
+        if(pid!==null&&real.has(pid))flag('dup-appearance','Duplicate archived appearances','review',label+' · '+name(pid));
+        if(pid!==null)real.set(pid,p);
+      }
+      for(const sc of a.scores){
+        const pid=explicitId(sc?.playerId);if(!real.has(pid))continue;
+        const hole=Number(sc?.holeNo),gross=analyticsNumber(sc?.gross),key=JSON.stringify([pid,hole]);
+        if(!Number.isInteger(hole)||hole<1||hole>18||gross===null||gross<=0){flag('bad-hole','Invalid archived hole score entries','review',label+' · '+name(pid)+' · hole '+sc?.holeNo);continue;}
+        if(seen.has(key))flag('dup-hole','Duplicate archived hole entries','review',label+' · '+name(pid)+' · hole '+hole);
+        else{seen.add(key);holes.set(pid,(holes.get(pid)||0)+1);}
+      }
+      for(const [pid,p] of real){const count=holes.get(pid)||0;if(count<18)flag('partial-card','Incomplete archived player scorecards','info',label+' · '+(p.playerName||name(pid))+' · '+count+'/18 holes');}
+    }
+    const ledger=a?.payoutReconciliation;
+    if(!validArchiveLedger(ledger))flag('legacy-ledger','Payout reconciliation unavailable','info',label);
+    else for(const k of ['game','skins','procto']){
+      const row=ledger[k];
+      if(Math.abs(row.pool-row.paid-row.balance)>.01||row.pool<-.005||row.paid<-.005||row.balance<-.005)flag('ledger','Payout reconciliation discrepancies','review',label+' · '+k);
+    }
+    if(a&&archiveLedgerStatus(a).text==='Skins need review')flag('old-skins','Historical skins payout needs review','review',label);
+  }
+  if(state.currentRound){
+    const block=discardBlock(state,state.currentRound);
+    if(block)flag('current-link','Current round requires special handling','info',block);
+  }
+  const checks=[...groups.values()].sort((a,b)=>Number(b.tone==='review')-Number(a.tone==='review'));
+  return {checks,review:checks.filter(g=>g.tone==='review').reduce((n,g)=>n+g.count,0),info:checks.filter(g=>g.tone==='info').reduce((n,g)=>n+g.count,0),players:players.length,records:records.length,archives:archives.length};
+}
+function DataHealthLink(){
+  const {state,setPage,backupPending}=useApp();
+  const health=useMemo(()=>inspectLeagueData(state),[state.players,state.courses,state.handicapRounds,state.roundArchives,state.currentRound]);
+  return h(Card,{className:'home-round-empty health-link'},h('div',null,h('h3',{className:'font-semibold'},'Data & Backup Health'),h('div',{className:'text-sm text-txt-m'},(health.review?health.review.toLocaleString()+' review flags':'No review flags in checked records')+' · '+(backupPending?'Changes waiting for backup':'Review backup status'))),h(Btn,{variant:'secondary',onClick:()=>setPage('data-health')},'View Data Health'));
+}
+function DataHealthPage(){
+  const {state,setPage,online,driveStatus,runBackup,lastBackup,lastSnapshot,dailyCheck,backupPending,backupError,storageError}=useApp();
+  const audit=useMemo(()=>inspectLeagueData(state),[state]);
+  const [filter,setFilter]=useState('all');
+  const fmt=value=>value?new Date(value).toLocaleString():'Not verified on this device';
+  const connected=GoogleDrive.isConnected();
+  const status=storageError?'Local save failed':backupError?'Needs attention':backupPending?'Local changes awaiting backup':!connected?'Drive disconnected':!online?'Offline':driveStatus==='saving'?'Checking / backing up':driveStatus==='saved'?'Master verified':'Awaiting verification';
+  const rows=[['Backup status',status],['Connection',connected?(online?'Drive authenticated':'Offline · Drive unavailable'):'Drive disconnected'],['Last local save',state._lastSaved?fmt(state._lastSaved):'No recorded save'],['Last verified Drive master',fmt(lastBackup)],['Last daily snapshot check',fmt(dailyCheck)],['Last manual snapshot verified',fmt(lastSnapshot)]];
+  function exportLocal(){
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='blitz-export-'+backupDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  const stat=(value,label)=>h('div',{className:'health-stat'},h('strong',null,value.toLocaleString()),h('span',null,label));
+  return h('div',{className:'max-w-[1400px] mx-auto px-6 py-4 space-y-4 data-health-page'},
+    h(Card,{className:'space-y-3'},h('div',{className:'home-round-empty'},h('h3',{className:'font-semibold'},'Backup & recovery'),h('span',{className:'health-pill '+(backupPending||backupError||storageError?'health-review':'')},status)),
+      h('dl',{className:'health-facts'},...rows.map(([label,val])=>h('div',{key:label},h('dt',null,label),h('dd',null,val)))),
+      backupError&&h('div',{className:'health-alert',role:'alert'},backupError),
+      h('p',{className:'text-sm text-txt-m'},'Times are recorded on this computer; a past verification does not guarantee that current local changes are backed up. Daily snapshot checks may refer to an existing snapshot.'),
+      h('div',{className:'flex flex-wrap gap-2'},h(Btn,{disabled:!online||!connected||driveStatus==='saving',onClick:()=>runBackup(true,true)},'Back up now'),h(Btn,{variant:'secondary',onClick:exportLocal},'Export local backup'),h(Btn,{variant:'secondary',onClick:()=>setPage('settings')},'Drive settings'))),
+    h(Card,{className:'space-y-3'},h('h3',{className:'font-semibold'},'Record integrity'),
+      h('div',{className:'health-metrics'},stat(audit.players,'Players'),stat(audit.records,'Handicap records'),stat(audit.archives,'Finalized events'),stat(audit.review,'Review flags'),stat(audit.info,'Coverage notices')),
+      h('p',{className:'text-sm text-txt-m'},'Read-only checks. One record may have multiple flags; historical gaps may be legitimate. No record is changed or deleted.'),
+      h('div',{className:'flex flex-wrap gap-2'},...['all','review','info'].map(k=>h(Btn,{key:k,variant:filter===k?'primary':'secondary',onClick:()=>setFilter(k),'aria-pressed':filter===k},k==='all'?'All checks':k==='review'?'Needs review':'Coverage notices'))),
+      ...audit.checks.filter(g=>filter==='all'||g.tone===filter).map(g=>h('details',{key:g.key,className:'health-detail'},h('summary',null,h('span',null,g.title),h('span',{className:'health-pill '+(g.tone==='review'?'health-review':'')},g.count.toLocaleString())),h('ul',null,...g.samples.map((sample,i)=>h('li',{key:i},sample))),g.count>g.samples.length&&h('p',{className:'text-xs text-txt-m'},'Showing '+g.samples.length+' of '+g.count.toLocaleString()+' flags.'))),
+      !audit.checks.some(g=>filter==='all'||g.tone===filter)&&h('p',{className:'text-sm text-txt-m'},'No flags in this category.')),
+    h(Btn,{variant:'secondary',onClick:()=>setPage('dashboard')},'Back to Home'));
+}
+
 function Dashboard() {
   const { state, setPage, notify, setProfile, openReport } = useApp();
   const activePlayers = state.players.filter(p => p.active).length;
@@ -1126,22 +1338,25 @@ function Dashboard() {
             'bg-inf-l text-inf'}`
         }, cr.status)
       ),
-      h('div', { className: 'mt-3 flex gap-2' },
+      h('div', { className: 'mt-3 flex flex-wrap gap-2 round-card-actions' },
         h('span', { className: 'text-xs text-txt-m self-center' }, `${cr.participants.filter(p => p.present && p.type !== 'DRAW_PLACEHOLDER').length} players · ${cr.teams.length} teams`),
         h(Btn, { variant: 'primary', onClick: () => setPage(cr.status === 'SCORES_IN_PROGRESS' ? 'scores' : cr.status === 'TEAMS_ASSIGNED' ? 'scores' : cr.status === 'FINALIZED' ? 'results' : 'round-setup') }, 'Resume Round'),
         h(Btn, {variant:'secondary', onClick:()=>openReport(null,'daily','dashboard')}, 'Round reports'),
+        h(DiscardRoundButton),
       )
     ) : h(Card, null,
       h('div', { className: 'home-round-empty' },
         h('div', null,h('div',{className:'font-semibold'},'Ready for the next round'),h('div',{className:'text-sm text-txt-m'},'No round in progress')),
         h(Btn, { onClick: () => setPage('round-setup') }, 'Start New Round'),
-      )
+      ),
+      h(RestoreDiscardedRound),
     ),
 
     latestArchive && h(Card,{className:'home-round-empty'},h('div',null,h('h3',{className:'font-semibold'},'Round history'),h('p',{className:'text-sm text-txt-m'},'Review finalized scorecards and payouts.')),h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:'secondary',onClick:()=>openReport(latestArchive,'daily','dashboard')},'Latest report'),h(Btn,{variant:'secondary',onClick:()=>setPage('history')},'View rounds'))),
     h('div',{className:'flex justify-between items-center gap-2'},h('h3',{className:'font-bold'},'League insights'),h(Btn,{variant:'secondary',onClick:()=>setPage('leaderboard')},'View League Analytics')),
     h('div',{className:'season-mobile-entry'},h(Btn,{variant:'secondary',className:'w-full',onClick:()=>setPage('season')},'Season center')),
     h(HomeInsights),
+    h(DataHealthLink),
   );
 }
 
@@ -2106,14 +2321,7 @@ function ScoreEntryPage() {
             }
           }
         }, '\u{1F5D1} Clear Scores'),
-        roundActions && h(Btn, { variant: 'secondary', className: 'text-xs',
-          onClick: () => {
-            if (!confirm('Abandon this entire round? All scores, teams, and setup will be lost.')) return;
-            setState(s => ({ ...s, currentRound: null }));
-            notify('Round abandoned', 'success');
-            setPage('dashboard');
-          }
-        }, '\u2716 Abandon Round'),
+        roundActions && h(DiscardRoundButton,{className:'text-xs'}),
       ),
       h(Btn, { onClick: () => { setPage('results'); notify('Calculating results\u2026'); } }, 'View Results \u2192'),
     ),
@@ -2861,6 +3069,7 @@ function SettingsPage() {
   return h('div', { className: 'max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
     h(Card, { className: 'space-y-3' },
       h('h3', { className: 'font-semibold' }, 'Data Management'),
+      h(Btn,{variant:'secondary',className:'w-full',onClick:()=>setPage('data-health')},'Data & Backup Health'),
       h('div', { className: 'space-y-2' },
         h(Btn, { variant: 'primary', onClick: loadSampleData, className: 'w-full' },
           'Load Reference Data (Courses, Formats, Params)'),
@@ -3045,7 +3254,8 @@ function FinalizePage() {
     };
 
     // 2. Merge into handicap rounds (upsert by roundId + playerId)
-    setState(s => {
+    const committed=setState(s => {
+      if(s.currentRound!==cr)return s;
       let updatedRounds = [...s.handicapRounds];
       newHandicapRounds.forEach(nr => {
         const existIdx = updatedRounds.findIndex(r => r.roundId === nr.roundId && r.playerId === nr.playerId);
@@ -3062,6 +3272,8 @@ function FinalizePage() {
         currentRound: null, // Clear the round
       };
     });
+
+    if(!committed){finalizeLock.current=false;setFinalizing(false);notify('Round not finalized. Check local storage or reopen the current round.','error');return;}
 
     // Drive: save archive and updated state
     if (GoogleDrive.isConnected()) {
@@ -5076,7 +5288,7 @@ function HistoryPage() {
   function undoFinalize(ar) {
     if(state.currentRound||ar.roundId==null)return;
     if(!confirm('This will reopen the round for editing and remove it from the archives. Its handicap records will be removed until you finalize it again. Continue?'))return;
-    setState(s=>s.currentRound?s:({...s,currentRound:{...ar,status:'SCORES_IN_PROGRESS'},roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)}));
+    if(!setState(s=>s.currentRound?s:({...s,currentRound:{...ar,status:'SCORES_IN_PROGRESS'},roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)})))return;
     notify('Round reopened for editing','success');setPage('results');
   }
   function deleteArchive(ar){
@@ -5340,11 +5552,11 @@ const GoogleDrive = (() => {
     await createFile(filename, archiveId, JSON.stringify(roundData));
   }
 
-  async function saveBackup(stateObj, filename, dedupe=false) {
+  async function saveBackup(stateObj, filename, dedupe=false, verifyExact=false) {
     if(!validBackupState(stateObj)||!hasLeagueData(stateObj))throw Error('Invalid backup data.');
     const backupId = await ensureSubFolder('backups');
     const existing=dedupe?await findFile(filename,backupId):null;
-    if(existing){if(!validBackupState(await downloadFile(existing.id)))throw Error('Existing recovery snapshot is invalid.');return existing;}
+    if(existing){const saved=await downloadFile(existing.id);if(!validBackupState(saved)||(verifyExact&&!sameBackupState(saved,stateObj)))throw Error('Existing recovery snapshot could not be verified.');return existing;}
     const result=await createFile(filename,backupId,JSON.stringify(stateObj));
     if(!sameBackupState(await downloadFile(result.id),stateObj))throw Error('Recovery snapshot verification failed.');
     return result;
