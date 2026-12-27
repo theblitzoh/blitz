@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.7.0">
+<link rel="stylesheet" href="./utilities.css?v=2.7.1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -261,7 +261,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 }
 </style>
 <style>
-/* v2.7.0 analytics */
+/* v2.7.1 analytics */
 .blitz-main>div.league-analytics{max-width:1200px!important;margin:0 auto!important}
 .league-filter-card{padding:12px!important}
 .league-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr)) repeat(2,minmax(120px,1fr)) auto;gap:10px;align-items:end}
@@ -298,6 +298,18 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .flight-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.flight-chips span{padding:6px 10px;border-radius:7px;background:#e1f1e8;color:#12664d;font-weight:700;font-size:13px}
 @media(max-width:900px){.league-filter-grid,.league-filter-grid:has(>div:nth-child(2):last-of-type){grid-template-columns:repeat(2,minmax(0,1fr))}.league-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.league-overview-grid{grid-template-columns:minmax(0,1fr)}.league-kpi strong{font-size:18px}.league-tabs button{padding:8px 10px;min-height:42px}.league-filter-grid input,.league-filter-grid select,.profile-analytics-filter select{font-size:16px!important}.profile-analytics-filter{padding:8px 10px}.league-analytics .stats-table th:nth-child(2),.league-analytics .stats-table td:nth-child(2){width:145px}.league-mini-row{min-height:44px}}
+
+/* v2.7.1 trend and comparison views */
+.trend-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.trend-controls>div{min-width:0}.trend-controls select{width:100%;min-width:0}
+.trend-chart{margin-top:10px;padding:8px 4px;background:#f5f9f6;border:1px solid #dce8e2;border-radius:8px;min-width:0}
+.trend-legend{display:flex;flex-wrap:wrap;gap:12px;color:#49656a;font-size:12px;padding:0 8px 5px}.trend-chart small{display:block;padding:0 8px}
+.trend-good{color:#13795b!important;font-weight:700}.trend-worse{color:#a2482e!important;font-weight:700}.trend-neutral{color:#49656a!important}
+.comparison-wrap{overflow:auto;border:1px solid #cbdad4;border-radius:8px}
+.comparison-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px;font-variant-numeric:tabular-nums}
+.comparison-table th,.comparison-table td{padding:9px 10px;border-bottom:1px solid #dce8e2;overflow-wrap:anywhere;text-align:right}
+.comparison-table th:first-child{width:42%;text-align:left}.comparison-table thead th{background:#e1f1e8;color:#152e33;vertical-align:top}.comparison-table thead small{display:block;font-size:11px;color:#49656a;font-weight:400}.comparison-table tbody th{font-weight:600;color:#315b57}.comparison-table tbody tr:nth-child(even){background:#f0f5f2}
+@media(max-width:680px){.trend-controls select{font-size:16px!important}.comparison-table{font-size:12px}.comparison-table th,.comparison-table td{padding:8px 5px}.comparison-table th:first-child{width:40%}.trend-legend{gap:8px}}
 </style>
 </head>
 <body>
@@ -307,7 +319,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1002,17 +1014,13 @@ function QualificationBadge({info}) {
 function PlayerTrends({detail,state,tab}) {
   const info=qualification(state,detail.id,new Date().toISOString());
   const values=detail.records.slice().reverse().filter(r=>r.gross!=null);
-  const recent=values.slice(-20), previous=values.slice(-40,-20);
   const avg=a=>a.length?a.reduce((n,r)=>n+r.gross,0)/a.length:null;
   const fmt=x=>x===null?'—':x.toFixed(1);
   const groups=new Map();
   values.forEach(r=>{const a=groups.get(r.course)||[];a.push(r);groups.set(r.course,a);});
   const ranges=[['Under 70',0,69],['70–79',70,79],['80–89',80,89],['90–99',90,99],['100+',100,Infinity]];
-  const pts=values.slice(-40);const low=Math.min(...pts.map(r=>r.gross)),high=Math.max(...pts.map(r=>r.gross));
-  const coords=pts.map((r,i)=>[35+i*530/Math.max(1,pts.length-1),130-(r.gross-low)*105/Math.max(1,high-low)]);
   return h('div',{className:'player-trends'},
     (!tab||tab==='Handicap')&&h('section',{className:'trend-panel'},h('h3',null,'Handicap qualification · all courses and dates'),h(QualificationBadge,{info}),h('p',null,info.index!==null?info.eligible+' eligible historical records; current index uses existing league rules.':info.remaining?info.remaining+' more eligible round(s) required under current season rules.':'At least three eligible rounds exist; check handicap parameters.'),h('progress',{max:3,value:Math.min(3,info.eligible),'aria-label':'Eligible rounds toward minimum'})),
-    (!tab||tab==='Scoring')&&h('section',{className:'trend-panel'},h('h3',null,'Scoring trend · selected filters'),h('p',null,'Latest up to 20: '+fmt(avg(recent))+' · Prior up to 20: '+fmt(avg(previous))),pts.length>1?h('svg',{viewBox:'0 0 600 155',role:'img','aria-label':'Last '+pts.length+' gross scores, oldest to newest',style:{width:'100%',maxHeight:230}},h('text',{x:2,y:25,fontSize:11},high),h('text',{x:2,y:130,fontSize:11},low),h('polyline',{points:coords.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#1a8a68',strokeWidth:2}),...coords.map((p,i)=>h('circle',{key:i,cx:p[0],cy:p[1],r:3,fill:'#1a8a68'},h('title',null,pts[i].date+' · '+pts[i].gross))),h('text',{x:35,y:150,fontSize:10},String(pts[0].date).slice(0,10)),h('text',{x:565,y:150,textAnchor:'end',fontSize:10},String(pts[pts.length-1].date).slice(0,10))):h('p',null,'At least two gross scores needed.')),
     (!tab||tab==='Scoring')&&h('section',{className:'trend-panel'},h('h3',null,'Gross score distribution'),...ranges.map(([label,a,b])=>{const n=values.filter(r=>r.gross>=a&&r.gross<=b).length;return h('div',{key:label,className:'distribution-row'},h('span',null,label),h('progress',{max:Math.max(1,values.length),value:n,'aria-label':label}),h('span',null,n));})),
     (!tab||tab==='Courses')&&h('section',{className:'trend-panel'},h('h3',null,'Course performance · selected filters'),h('div',{className:'analytics-scroll'},h('table',{className:'data-table w-full text-sm'},h('thead',null,h('tr',null,...['Course','Rounds','Avg','Best'].map(x=>h('th',{key:x},x)))),h('tbody',null,...[...groups].sort((a,b)=>b[1].length-a[1].length).map(([name,a])=>h('tr',{key:name},h('td',null,name),h('td',null,a.length),h('td',null,fmt(avg(a))),h('td',null,Math.min(...a.map(r=>r.gross))))))))));
 }
@@ -3738,7 +3746,7 @@ function buildLeagueAnalytics(state, year='all', course='all') {
     if(key&&seenHandicap.has(key))continue;if(key)seenHandicap.add(key);
     const p=player(r.playerId,r.playerName);
     const raw=analyticsNumber(r.totalGross??r.totalScore),gross=raw!==null&&raw>0?raw:null,diff=analyticsNumber(r.differential);
-    p.records.push({date:r.playDate,course:r.courseName||r.courseId||'Unknown course',gross,diff});
+    p.records.push({date:r.playDate,course:r.courseName||r.courseId||'Unknown course',gross,diff,index:analyticsNumber(r.playableIndex)});
     if(gross!==null)p.gross.push(gross);if(diff!==null)p.diff.push(diff);
   }
   const archives=[],seenRound=new Set();
@@ -3922,8 +3930,8 @@ function PlayerProfileDrawer({request,onClose}){
         tab==='Overview'&&h(React.Fragment,null,h(QualificationBadge,{info}),tiles([
           ['Current index',analyticsFormat(info.index,'avg'),'All history'],['Gross average',f('avg'),detail.gross.length+' scores'],['Average differential',f('avgDiff'),detail.diff.length+' scores'],['Best gross',f('best')],
           ['League events',f('events')],['Net winnings',f('net'),detail.financial+' financially recorded events'],['Gross skins',f('grossSkins')],['Net skins',f('netSkins')],['Proctos',f('proctos')]])),
-        tab==='Scoring'&&h(React.Fragment,null,tiles([['Gross scores',f('grossCount')],['Average gross',f('avg')],['Best gross',f('best')],['Differential scores',f('diffCount')],['Avg differential',f('avgDiff')],['Score SD',f('sd'),'Lower = more consistent']]),h(PlayerTrends,{detail,state,tab}),recent),
-        tab==='Handicap'&&h(PlayerTrends,{detail,state,tab}),
+        tab==='Scoring'&&h(React.Fragment,null,tiles([['Gross scores',f('grossCount')],['Average gross',f('avg')],['Best gross',f('best')],['Differential scores',f('diffCount')],['Avg differential',f('avgDiff')],['Score SD',f('sd'),'Lower = more consistent']]),h(PlayerTrendPanel,{detail}),h(PlayerTrends,{detail,state,tab}),recent),
+        tab==='Handicap'&&h(React.Fragment,null,h(PlayerTrends,{detail,state,tab}),h('section',{className:'trend-panel'},h('h3',null,'Recorded pre-round handicap index'),h('p',{className:'audit-note'},'Historical saved playable indices only, within the selected filters. No historical index is estimated or recalculated.'),h(TrendPlot,{series:trendSeries(detail,'index'),label:'Recorded index',rolling:false}))),
         tab==='Courses'&&h(React.Fragment,null,h(PlayerTrends,{detail,state,tab}),!detail.gross.length&&h('p',{className:'stats-empty'},'No matching gross scores.')),
         tab==='Competition'&&h(React.Fragment,null,tiles([
           ['Total skins',f('skins'),detail.skinCoverage+' eligible recorded events'],['Gross skins',f('grossSkins')],['Net skins',f('netSkins')],['Skins / event',f('skinsPerEvent')],['Skins-winning events',f('skinRoundRate')],['Proctos',f('proctos'),detail.proctoCoverage+' eligible recorded events'],['Procto-winning events',f('proctoRoundRate')],['Prize-winning events',f('prizeRate'),detail.prizeCoverage+' payout records']]),
@@ -3943,6 +3951,100 @@ function PlayerProfileDrawer({request,onClose}){
     )
   );
 }
+// Trend analytics use dated, recorded scores only; no scoring or history changes.
+const TREND_WINDOWS=[3,5,10,20];
+function trendSeries(p,metric){
+  return p.records.filter(r=>{
+    const date=String(r.date||'').slice(0,10);
+    const value=analyticsNumber(r[metric]);
+    return /^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date&&value!==null&&(metric!=='gross'||value>0);
+  }).map(r=>({date:String(r.date).slice(0,10),value:Number(r[metric]),course:r.course})).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function trendStats(p,metric,n){
+  const series=trendSeries(p,metric),recent=series.slice(-n),prior=series.slice(-2*n,-n);
+  const mean=a=>analyticsAverage(a.map(r=>r.value)),recentAvg=mean(recent),priorAvg=mean(prior);
+  const boundaryTie=recent.length===n&&prior.length>0&&prior[prior.length-1].date===recent[0].date;
+  const latestTie=series.length>n&&series[series.length-n-1].date===recent[0].date;
+  const priorTie=series.length>2*n&&series[series.length-2*n-1].date===prior[0].date;
+  const complete=recent.length===n&&prior.length===n&&!boundaryTie&&!priorTie;
+  return {series,recent,prior,recentAvg,priorAvg,delta:complete?recentAvg-priorAvg:null,
+    sd:recent.length===n&&!latestTie?Math.sqrt(analyticsAverage(recent.map(r=>(r.value-recentAvg)**2))):null,
+    range:recent.length>=2?Math.max(...recent.map(r=>r.value))-Math.min(...recent.map(r=>r.value)):null,
+    tied:boundaryTie||priorTie};
+}
+const trendFmt=v=>v==null?'—':v.toFixed(1);
+const trendDelta=v=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+const trendTone=v=>v==null||Math.abs(v)<0.05?'trend-neutral':v<0?'trend-good':'trend-worse';
+function TrendControls({metric,setMetric,n,setN}){
+  return h('div',{className:'trend-controls'},
+    h(Select,{label:'Score metric','aria-label':'Score metric',value:metric,onChange:e=>setMetric(e.target.value),options:[{value:'diff',label:'Differential'},{value:'gross',label:'Gross score'}]}),
+    h(Select,{label:'Scores per window','aria-label':'Scores per window',value:String(n),onChange:e=>setN(Number(e.target.value)),options:TREND_WINDOWS.map(v=>({value:String(v),label:v+' scores'}))}));
+}
+function TrendPlot({series,n=5,label='Score',rolling=true}){
+  const pts=series.slice(-40);
+  if(pts.length<2)return h('p',{className:'stats-empty'},'At least two dated records are needed for a chart.');
+  const rollingValues=pts.map((r,i)=>{const j=series.length-pts.length+i;return j>=n-1?analyticsAverage(series.slice(j-n+1,j+1).map(q=>q.value)):null;});
+  const values=[...pts.map(r=>r.value),...(rolling?rollingValues.filter(v=>v!==null):[])],lo=Math.floor(Math.min(...values)),hi=Math.ceil(Math.max(...values));
+  const span=Math.max(2,hi-lo),min=lo-(hi-lo<2?1:0),max=min+span;
+  const x=i=>48+i*510/(pts.length-1),y=v=>16+130*(max-v)/span;
+  const poly=pts.map((r,i)=>x(i)+','+y(r.value)).join(' ');
+  const rollingPts=rollingValues.map((v,i)=>v===null?null:[x(i),y(v)]).filter(Boolean);
+  return h('div',{className:'trend-chart'},
+    h('svg',{viewBox:'0 0 580 178',role:'img','aria-label':label+' for last '+pts.length+' dated records, oldest to newest',style:{width:'100%',display:'block'}},
+      ...[0,.25,.5,.75,1].map(t=>{const v=min+span*t;return h('g',{key:t},h('line',{x1:48,x2:558,y1:y(v),y2:y(v),stroke:'#dce8e2',strokeWidth:1}),h('text',{x:42,y:y(v)+4,textAnchor:'end',fontSize:11,fill:'#49656a'},v.toFixed(1)));}),
+      h('polyline',{points:poly,stroke:'#6c8589',strokeWidth:1.5,fill:'none'}),
+      rolling&&rollingPts.length>1&&h('polyline',{points:rollingPts.map(p=>p.join(',')).join(' '),stroke:'#13795b',strokeWidth:3,fill:'none'}),
+      ...pts.map((r,i)=>h('circle',{key:i,cx:x(i),cy:y(r.value),r:3,fill:'#315b57'},h('title',null,r.date+' · '+r.course+' · '+r.value))),
+      h('text',{x:48,y:166,fontSize:11,fill:'#49656a'},pts[0].date),h('text',{x:558,y:166,textAnchor:'end',fontSize:11,fill:'#49656a'},pts.at(-1).date)),
+    h('div',{className:'trend-legend'},h('span',null,'● '+label),rolling&&h('span',{className:'trend-good'},'━ '+n+'-score rolling average')),
+    h('small',{className:'audit-note'},'Last '+pts.length+' of '+series.length+' dated records · spacing represents rounds, not elapsed time. Same-day order follows saved records.'));
+}
+function PlayerTrendPanel({detail}){
+  const [metric,setMetric]=useState('diff'),[n,setN]=useState(5),s=trendStats(detail,metric,n);
+  const excluded=(metric==='gross'?detail.gross.length:detail.diff.length)-s.series.length;
+  return h('section',{className:'trend-panel'},h('h3',null,'Performance trend'),h(TrendControls,{metric,setMetric,n,setN}),
+    h(AnalyticsTiles,{items:[['Recent average',trendFmt(s.recentAvg),s.recent.length+' / '+n+' scores'],['Prior average',trendFmt(s.priorAvg),s.prior.length+' / '+n+' scores'],['Change',trendDelta(s.delta),s.delta==null?(s.tied?'Same-day boundary tie':'Two complete windows needed'):s.delta<-.05?'Improving':s.delta>.05?'Higher scoring':'Stable'],['Recent consistency (SD)',trendFmt(s.sd),'Lower is more consistent'],['Recent range',trendFmt(s.range),'Highest − lowest']]}),
+    h('p',{className:'audit-note'},'Negative change means improvement. '+(s.tied?'Same-day records cross a window boundary; change is unavailable. ':'')+(excluded?excluded+' undated/invalid-date scores excluded. ':'')+(metric==='gross'?'Gross scores may differ by course and tee; use differential for cross-course comparison.':'Differentials account for recorded course rating and slope.')),
+    h(TrendPlot,{series:s.series,n,label:metric==='gross'?'Gross score':'Differential'}));
+}
+function LeagueTrends({data,onPlayer}){
+  const [metric,setMetric]=useState('diff'),[n,setN]=useState(5);
+  const rows=data.players.map(p=>({...p,trend:trendStats(p,metric,n)}));
+  const eligible=rows.filter(p=>p.trend.delta!==null),consistent=rows.filter(p=>p.trend.sd!==null);
+  const rank=(title,list,field,note)=>h(Card,{className:'league-leader-card'},h('h3',null,title),h('p',{className:'audit-note'},note),
+    list.length?h('div',{className:'league-mini-list'},...list.slice(0,10).map((p,i)=>h('button',{key:p.id,className:'league-mini-row',onClick:()=>onPlayer(p)},h('span',{className:'league-mini-rank'},i+1),h('span',null,p.name,h('small',null,field==='delta'?trendFmt(p.trend.priorAvg)+' → '+trendFmt(p.trend.recentAvg):n+' recent scores')),h('strong',{className:field==='delta'?trendTone(p.trend.delta):''},field==='delta'?trendDelta(p.trend.delta):trendFmt(p.trend.sd))))):h('p',{className:'stats-empty'},'No players qualify for this ranking.'));
+  const by=(field,direction)=>(a,b)=>direction*(a.trend[field]-b.trend[field])||a.name.localeCompare(b.name);
+  return h(React.Fragment,null,h(Card,null,h('h2',{className:'font-bold'},'Performance trends'),h(TrendControls,{metric,setMetric,n,setN}),
+    h('p',{className:'audit-note'},'Compare the latest '+n+' scores with the preceding '+n+' in the selected season/course. Only complete, non-overlapping windows are ranked. Same-day boundary ties are excluded. '+(metric==='gross'?'Gross comparisons can reflect course/tee differences.':'Differential is recommended across courses.'))),
+    h(AnalyticsTiles,{items:[['Trend eligible',eligible.length,2*n+' dated scores required'],['Consistency eligible',consistent.length,n+' dated scores required'],['Improving',eligible.filter(p=>p.trend.delta<-.05).length,'Lower recent average'],['Higher scoring',eligible.filter(p=>p.trend.delta>.05).length,'Higher recent average']]}),
+    h('div',{className:'league-overview-grid'},rank('Most improved',eligible.filter(p=>p.trend.delta<-.05).sort(by('delta',1)),'delta','Largest reduction in average score.'),rank('Higher recent scoring',eligible.filter(p=>p.trend.delta>.05).sort(by('delta',-1)),'delta','Players whose recent average increased.'),rank('Most consistent',consistent.sort(by('sd',1)),'sd','Lowest population standard deviation of the latest '+n+' scores.')));
+}
+function PlayerComparison({data,onPlayer}){
+  const [aPref,setA]=useState(''),[bPref,setB]=useState(''),[metric,setMetric]=useState('diff'),[n,setN]=useState(5);
+  const players=data.players.filter(p=>p.records.length||p.events).sort((a,b)=>a.name.localeCompare(b.name));
+  const a=players.find(p=>p.id===aPref)||players[0],b=players.find(p=>p.id===bPref&&p.id!==a?.id)||players.find(p=>p.id!==a?.id);
+  if(!a||!b)return h(Card,null,h('h2',{className:'font-bold'},'Player comparison'),h('p',{className:'stats-empty'},'At least two players with scores or events in these filters are needed.'));
+  const at=trendStats(a,metric,n),bt=trendStats(b,metric,n);
+  const options=p=>players.filter(q=>q.id!==p.id).map(q=>({value:q.id,label:q.name}));
+  const v=(p,k)=>analyticsFormat(analyticsMetricValue(p,k),k);
+  const row=(label,x,y)=>h('tr',{key:label},h('th',{scope:'row'},label),h('td',null,x),h('td',null,y));
+  const stats=[
+    ['Scoring records','grossCount'],['Average gross','avg'],['Best gross','best'],['Differential records','diffCount'],['Average differential','avgDiff'],['Gross score SD','sd'],
+    ['League appearances','events'],['Event share','attendanceRate'],['Recorded skins events','skinCoverage'],['Total skins','skins'],['Skins per event','skinsPerEvent'],['Skins-winning event %','skinRoundRate'],
+    ['Recorded Procto events','proctoCoverage'],['Proctos won','proctos'],['Procto-winning event %','proctoRoundRate'],['Recorded financial events','financial'],['Net winnings','net'],['Net per event','netPerEvent']];
+  return h(React.Fragment,null,h(Card,null,h('h2',{className:'font-bold'},'Player comparison'),
+    h('div',{className:'trend-controls'},h(Select,{label:'Player 1','aria-label':'Player 1',value:a.id,onChange:e=>setA(e.target.value),options:options(b)}),h(Select,{label:'Player 2','aria-label':'Player 2',value:b.id,onChange:e=>setB(e.target.value),options:options(a)})),
+    h(Btn,{variant:'secondary',onClick:()=>{setA(b.id);setB(a.id);}},'Swap players'),h(TrendControls,{metric,setMetric,n,setN})),
+    h(Card,null,h('div',{className:'comparison-wrap'},h('table',{className:'comparison-table'},h('thead',null,h('tr',null,h('th',{scope:'col'},'Metric'),...[[a,at],[b,bt]].map(([p,t])=>h('th',{key:p.id,scope:'col'},h('button',{className:'player-link',onClick:()=>onPlayer(p)},p.name),h('small',null,t.series.length+' dated scores'))))),h('tbody',null,
+      row('Recent '+n+' average',trendFmt(at.recentAvg)+' ('+at.recent.length+')',trendFmt(bt.recentAvg)+' ('+bt.recent.length+')'),
+      row('Prior '+n+' average',trendFmt(at.priorAvg)+' ('+at.prior.length+')',trendFmt(bt.priorAvg)+' ('+bt.prior.length+')'),
+      row('Change',h('span',{className:trendTone(at.delta)},trendDelta(at.delta)),h('span',{className:trendTone(bt.delta)},trendDelta(bt.delta))),
+      row('Recent consistency (SD)',trendFmt(at.sd),trendFmt(bt.sd)),...stats.map(([label,k])=>row(label,v(a,k),v(b,k)))))),
+      h('p',{className:'audit-note'},'Recent and prior averages show actual sample counts in parentheses; change requires two full windows, without same-day boundary ties. Season and course filters apply to both players. Prize and net rates use the recorded event denominators above. Event share is participation, not membership-adjusted attendance.')),
+    h('div',{className:'league-overview-grid'},...[[a,at],[b,bt]].map(([p,t])=>h(Card,{key:p.id},h('h3',{className:'font-bold'},p.name),h(TrendPlot,{series:t.series,n,label:metric==='gross'?'Gross score':'Differential'})))),
+    h('p',{className:'audit-note'},'Charts have independent vertical scales and round sequences; compare numeric values in the table, not the chart slope.'));
+}
+
 const LEAGUE_VIEWS={
   scoring:{label:'Scoring',sort:'avgDiff',columns:[['grossCount','Gross scores'],['avg','Avg gross'],['best','Best gross'],['diffCount','Diff scores'],['avgDiff','Avg diff'],['sd','Score SD']],note:'Handicap records are separate from finalized events. Gross and differential columns have their own sample counts. Lower averages and SD are better.'},
   skins:{label:'Skins',sort:'skins',columns:[['skinCoverage','Recorded events'],['grossSkins','Gross skins'],['netSkins','Net skins'],['skins','Total skins'],['skinsPerEvent','Skins / event'],['skinRoundRate','Win event %']],note:'Only eligible events with recorded skins detail are included. Win event % = events with at least one gross or net skin.'},
@@ -3976,9 +4078,9 @@ function LeaderboardPage() {
         view&&h(Select,{label:'Minimum sample',value:minimum,onChange:e=>setMinimum(e.target.value),options:[1,3,5,10,20].map(n=>({value:String(n),label:String(n)}))}),
         h(Btn,{variant:'secondary',onClick:()=>{setYear('all');setCourse('all');setSearch('');setMinimum('1');}},'Reset filters'))),
     h('nav',{className:'league-tabs','aria-label':'Analytics views'},...[
-      ['overview','Overview'],...Object.entries(LEAGUE_VIEWS).map(([id,v])=>[id,v.label])
+      ['overview','Overview'],...Object.entries(LEAGUE_VIEWS).map(([id,v])=>[id,v.label]),['trends','Trends'],['compare','Compare']
     ].map(([id,label])=>h('button',{key:id,className:mode===id?'selected':'','aria-pressed':mode===id,onClick:()=>{setMode(id);setSort(LEAGUE_VIEWS[id]?.sort||'avgDiff');setDescending(false);}},label))),
-    !view?h(LeagueOverview,{data,onPlayer:open}):
+    mode==='trends'?h(LeagueTrends,{data,onPlayer:open}):mode==='compare'?h(PlayerComparison,{data,onPlayer:open}):!view?h(LeagueOverview,{data,onPlayer:open}):
     h(React.Fragment,null,
       h(AnalyticsTiles,{items:[['Matching players',rows.length],['Finalized rounds',data.archives],['Handicap records',data.summary.records],['Player appearances',data.summary.appearances]]}),
       h(Card,{className:'league-table-card'},h('div',{className:'audit-summary'},h('h2',{className:'font-bold'},view.label+' leaderboard'),h('span',{className:'audit-note'},'Minimum '+minimum+' '+(mode==='scoring'?(['avgDiff','diffCount'].includes(sort)?'differentials':'gross scores'):'recorded events'))),
