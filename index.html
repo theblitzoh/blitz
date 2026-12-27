@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.6.2">
+<link rel="stylesheet" href="./utilities.css?v=2.7.0">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -260,6 +260,45 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
   .report-payout-table td small{font-size:8pt}.report-checkoff{font-size:12pt!important}
 }
 </style>
+<style>
+/* v2.7.0 analytics */
+.blitz-main>div.league-analytics{max-width:1200px!important;margin:0 auto!important}
+.league-filter-card{padding:12px!important}
+.league-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr)) repeat(2,minmax(120px,1fr)) auto;gap:10px;align-items:end}
+.league-filter-grid:has(>div:nth-child(2):last-of-type){grid-template-columns:repeat(2,minmax(140px,1fr)) auto}
+.league-filter-grid>div{min-width:0}
+.league-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin}
+.league-tabs button{white-space:nowrap;flex:0 0 auto;min-height:38px;padding:8px 14px;border-radius:8px;background:white;border:1px solid #cbdad4;color:#315b57;font-weight:700;font-size:13px}
+.league-tabs button.selected{background:#13795b;color:white;border-color:#13795b}
+.league-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px;margin:8px 0}
+.league-kpi{min-width:0;padding:11px 12px;border:1px solid #cbdad4;background:#fff;border-radius:9px;color:#152e33}
+.league-kpi-label{color:#49656a;font-size:12px;font-weight:650}
+.league-kpi strong{display:block;font-size:22px;line-height:1.25;color:#13795b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.league-kpi small{display:block;color:#49656a;font-size:11px;margin-top:2px}
+.league-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.league-overview-grid>div{min-width:0}
+.league-overview-grid .league-kpi{background:#edf4f0;padding:8px 10px}.league-overview-grid .league-kpi strong{font-size:19px}
+.coverage-line{margin:10px 0}.coverage-label{display:flex;justify-content:space-between;gap:8px;color:#49656a;font-size:12px}
+.coverage-label strong{color:#152e33;font-variant-numeric:tabular-nums}
+.coverage-track{height:8px;background:#e1eae5;border-radius:8px;overflow:hidden;margin-top:5px}.coverage-track>div{height:100%;background:#13795b;border-radius:8px}
+.league-leader-card h3{font-size:15px;font-weight:800}.league-mini-list{display:grid;gap:3px;margin-top:8px}
+.league-mini-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:7px;width:100%;align-items:center;text-align:left;padding:7px 8px;border-radius:7px;background:#edf4f0;color:#152e33;font-size:14px}
+.league-mini-rank{color:#13795b;font-weight:750;font-size:12px;text-align:center}
+.league-mini-row small{display:block;color:#49656a;font-size:10px}.league-mini-row strong{color:#12664d;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.league-table-card{padding:12px!important}
+.league-analytics .stats-table th,.league-analytics .stats-table td{padding:7px 8px;white-space:normal}
+.league-analytics .stats-table th:nth-child(2),.league-analytics .stats-table td:nth-child(2){width:180px}
+.league-analytics .stats-table th button{white-space:normal}
+.profile-analytics-filter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;padding:10px 16px;background:white;border-bottom:1px solid #cbdad4;flex-shrink:0}
+.profile-analytics-filter label{display:grid;font-size:11px;font-weight:650;color:#49656a;gap:4px}
+.profile-analytics-filter select{background:#f1f5f3;border:1px solid #cbdad4;border-radius:6px;padding:6px 8px;font-size:14px;color:#152e33;min-width:0;width:100%}
+.profile-analytics-filter small{grid-column:1/-1;font-size:11px;color:#49656a}
+.profile-body .league-kpis{margin:10px 0}.profile-body .league-kpi{padding:9px}.profile-body .trend-panel{margin-top:10px}
+.player-event-table td:first-child{white-space:normal;min-width:145px}.player-event-table td small{display:block;font-size:11px;color:#49656a}
+.flight-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.flight-chips span{padding:6px 10px;border-radius:7px;background:#e1f1e8;color:#12664d;font-weight:700;font-size:13px}
+@media(max-width:900px){.league-filter-grid,.league-filter-grid:has(>div:nth-child(2):last-of-type){grid-template-columns:repeat(2,minmax(0,1fr))}.league-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.league-overview-grid{grid-template-columns:minmax(0,1fr)}.league-kpi strong{font-size:18px}.league-tabs button{padding:8px 10px;min-height:42px}.league-filter-grid input,.league-filter-grid select,.profile-analytics-filter select{font-size:16px!important}.profile-analytics-filter{padding:8px 10px}.league-analytics .stats-table th:nth-child(2),.league-analytics .stats-table td:nth-child(2){width:145px}.league-mini-row{min-height:44px}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -268,7 +307,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.6.2';
+const APP_VERSION = '2.7.0';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -3628,48 +3667,201 @@ function SnapshotPage() {
 // SEASON LEADERBOARD
 // ═══════════════════════════════════════════════════════════════════
 
-function buildLeagueAnalytics(state, year, course) {
-  const num = x => x !== null && x !== undefined && x !== '' && Number.isFinite(Number(x)) ? Number(x) : null;
-  const match = (date,id) => (year==='all'||String(date||'').slice(0,4)===year) && (course==='all'||String(id)===course);
-  const map = new Map();
-  function player(id,name) {
-    const key=String(id);
-    if(!map.has(key)) map.set(key,{id:key,name:name||key,records:[],gross:[],diff:[],events:0,won:0,spent:0,financial:0,skins:0,skinCoverage:0,proctos:0,proctoCoverage:0,taggers:0});
-    return map.get(key);
+// Analytics are read-only. Handicap records and finalized event appearances are distinct populations.
+function analyticsNumber(value) {
+  if(typeof value!=='number'&&typeof value!=='string')return null;
+  if(typeof value==='string'&&!value.trim())return null;
+  const n=Number(value);return Number.isFinite(n)?n:null;
+}
+function analyticsNonnegative(value) {
+  const n=analyticsNumber(value);return n!==null&&n>=0?n:null;
+}
+function analyticsAverage(values) {
+  return values.length?values.reduce((sum,v)=>sum+v,0)/values.length:null;
+}
+function analyticsRate(n,d) { return d>0?n/d:null; }
+function analyticsCourseKey(row) {return String(row.courseId??row.courseName??'unknown');}
+function analyticsCourseOptions(state) {
+  const map=new Map();
+  for(const c of state.courses||[])map.set(analyticsCourseKey(c),c.courseName||'Unknown course');
+  for(const r of [...(state.handicapRounds||[]),...(state.roundArchives||[])]) {
+    const key=analyticsCourseKey(r);
+    if(!map.has(key))map.set(key,r.courseName||r.courseId||'Unknown course');
   }
-  (state.players||[]).forEach(p=>player(p.playerId,p.displayName||p.playerName));
-  for(const r of state.handicapRounds||[]) {
-    if(!match(r.playDate,r.courseId)) continue;
-    const p=player(r.playerId,r.playerName);
-    const gross=num(r.totalGross??r.totalScore),diff=num(r.differential);
-    p.records.push({date:r.playDate,course:r.courseName||r.courseId,gross:gross>0?gross:null,diff});
-    if(gross>0)p.gross.push(gross);
-    if(diff!==null)p.diff.push(diff);
-  }
-  const archives=(state.roundArchives||[]).filter(a=>match(a.roundDate,a.courseId));
-  for(const a of archives) {
-    const seen=new Set();
-    for(const m of a.participants||[]) {
-      const id=String(m.playerId);
-      if(!m.present||m.type==='DRAW_PLACEHOLDER'||seen.has(id))continue;
-      seen.add(id);
-      const p=player(id,m.playerName);p.events++;if(m.tagger)p.taggers++;
-      const pay=a.playerWinnings?.[id];
-      const fees=[a.gameFee,a.skinsFee,a.proctoFee].map(num);
-      if(pay&&num(pay.total)!==null&&fees.every(x=>x!==null)){
-        p.financial++;p.won+=Math.round(num(pay.total));p.spent+=(m.tagger||m.courseHandicap==null?0:fees[0])+fees[1]+fees[2];
-      }
-      if(Array.isArray(a.skinsDetail)){p.skinCoverage++;for(const d of a.skinsDetail){if(String(d.grossWinner?.playerId)===id)p.skins++;if(String(d.netWinner?.playerId)===id)p.skins++;}}
-      if(Array.isArray(a.proctoResults)){p.proctoCoverage++;p.proctos+=a.proctoResults.filter(r=>String(r.playerId)===id).length;}
+  return [...map].sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).map(([value,label])=>({value,label:String(label)}));
+}
+function analyticsPrizeDetails(archive,realIds) {
+  const skins=new Map(),proctos=new Map();
+  const hasSkins=Array.isArray(archive.skinsDetail);
+  const recordedAwards=Array.isArray(archive.proctoAwards);
+  const hasProctos=recordedAwards||Array.isArray(archive.proctoResults);
+  const seenSkin=new Set(),seenProcto=new Set();
+  if(hasSkins)for(const d of archive.skinsDetail){
+    if(!d)continue;
+    for(const [kind,winner] of [['gross',d.grossWinner],['net',d.netWinner]]){
+      if(winner?.playerId==null)continue;
+      const id=String(winner.playerId),hole=analyticsNumber(d.holeNo);
+      if(!realIds.has(id)||!Number.isInteger(hole)||hole<1||hole>18)continue;
+      const key=hole+'|'+kind;
+      if(seenSkin.has(key))continue;
+      seenSkin.add(key);const tally=skins.get(id)||{gross:0,net:0};tally[kind]++;skins.set(id,tally);
     }
   }
-  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-  return {archives:archives.length,players:[...map.values()].map(p=>{
-    p.records.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-    const mean=avg(p.gross);
-    return {...p,avg:mean,best:p.gross.length?Math.min(...p.gross):null,avgDiff:avg(p.diff),sd:mean===null?null:Math.sqrt(avg(p.gross.map(x=>(x-mean)**2))),net:p.financial?p.won-p.spent:null};
-  })};
+  if(hasProctos)for(const d of (recordedAwards?archive.proctoAwards:archive.proctoResults)){
+    const winner=recordedAwards?d?.winner:d;
+    const hole=analyticsNumber(d?.holeNo);
+    if(winner?.playerId==null||!Number.isInteger(hole)||hole<1||hole>18||seenProcto.has(hole))continue;
+    const id=String(winner.playerId);
+    if(!realIds.has(id))continue;
+    seenProcto.add(hole);proctos.set(id,(proctos.get(id)||0)+1);
+  }
+  return {skins,proctos,hasSkins,hasProctos};
 }
+
+function buildLeagueAnalytics(state, year='all', course='all') {
+  const match=(date,row)=>(year==='all'||String(date||'').slice(0,4)===year)&&(course==='all'||analyticsCourseKey(row)===course);
+  const map=new Map();
+  function player(id,name){
+    const key=String(id);
+    if(!map.has(key))map.set(key,{id:key,name:String(name||key),records:[],gross:[],diff:[],events:0,won:0,spent:0,financial:0,
+      skins:0,grossSkins:0,netSkins:0,skinCoverage:0,skinRounds:0,proctos:0,proctoCoverage:0,proctoRounds:0,
+      taggers:0,teamRounds:0,unclassifiedRounds:0,prizeCoverage:0,prizeRounds:0,breakdownCoverage:0,gameAwards:0,skinAwards:0,proctoAwardsCash:0,
+      eventHistory:[],flights:{},lastEvent:null});
+    return map.get(key);
+  }
+  for(const p of state.players||[])if(p.playerId!=null)player(p.playerId,p.displayName||p.playerName);
+  // Deduplicate explicitly identified player-round pairs only; never collapse same-day different rounds.
+  const seenHandicap=new Set();
+  for(const r of state.handicapRounds||[]){
+    if(r.playerId==null||!match(r.playDate,r))continue;
+    const key=r.roundId!=null&&String(r.roundId).trim()?JSON.stringify([String(r.roundId),String(r.playerId)]):null;
+    if(key&&seenHandicap.has(key))continue;if(key)seenHandicap.add(key);
+    const p=player(r.playerId,r.playerName);
+    const raw=analyticsNumber(r.totalGross??r.totalScore),gross=raw!==null&&raw>0?raw:null,diff=analyticsNumber(r.differential);
+    p.records.push({date:r.playDate,course:r.courseName||r.courseId||'Unknown course',gross,diff});
+    if(gross!==null)p.gross.push(gross);if(diff!==null)p.diff.push(diff);
+  }
+  const archives=[],seenRound=new Set();
+  for(const a of state.roundArchives||[]){
+    if(!match(a.roundDate,a))continue;
+    const key=a.roundId==null||!String(a.roundId).trim()?null:String(a.roundId);
+    if(key!==null&&seenRound.has(key))continue;if(key!==null)seenRound.add(key);
+    archives.push(a);
+  }
+  let appearances=0,attendanceEvents=0,skinEvents=0,proctoEvents=0;
+  const fieldSizes=[];
+  for(const a of archives){
+    const real=new Map();
+    for(const m of a.participants||[])if(m.playerId!=null&&m.present&&m.type!=='DRAW_PLACEHOLDER'&&!real.has(String(m.playerId)))real.set(String(m.playerId),m);
+    if(real.size){attendanceEvents++;fieldSizes.push(real.size);appearances+=real.size;}
+    const details=analyticsPrizeDetails(a,new Set(real.keys()));
+    if(details.hasSkins&&real.size)skinEvents++;if(details.hasProctos&&real.size)proctoEvents++;
+    const fees=[a.gameFee,a.skinsFee,a.proctoFee].map(analyticsNonnegative);
+    for(const [id,m] of real){
+      const p=player(id,m.playerName);
+      p.events++;
+      const isTagger=!!m.tagger||m.type==='REAL_TAGGER';
+      const teamAssigned=!isTagger&&m.teamNo!=null&&String(m.teamNo)!=='0'&&String(m.teamNo)!=='';
+      if(isTagger)p.taggers++;else if(teamAssigned)p.teamRounds++;else p.unclassifiedRounds++;
+      const flight=teamAssigned&&/^[A-F]$/.test(String(m.flight||''))?String(m.flight):null;
+      if(flight)p.flights[flight]=(p.flights[flight]||0)+1;
+      const date=String(a.roundDate||'');
+      if(date&&(!p.lastEvent||date>p.lastEvent))p.lastEvent=date;
+      const pay=a.playerWinnings?.[id],prize=analyticsNonnegative(pay?.total),cash=prize===null?null:Math.round(prize);
+      const entry=fees.every(x=>x!==null)?(isTagger||m.courseHandicap==null?0:fees[0])+fees[1]+fees[2]:null;
+      const financial=cash!==null&&entry!==null;
+      if(prize!==null){p.prizeCoverage++;if(prize>0)p.prizeRounds++;}
+      if(financial){p.financial++;p.won+=cash;p.spent+=entry;}
+      const category=[pay?.game,pay?.skins,pay?.procto].map(analyticsNonnegative);
+      if(category.every(x=>x!==null)){p.breakdownCoverage++;p.gameAwards+=category[0];p.skinAwards+=category[1];p.proctoAwardsCash+=category[2];}
+      const skin=details.skins.get(id)||{gross:0,net:0};
+      const hasSkin=details.hasSkins&&m.eligibleForSkins!==false;
+      const hasProcto=details.hasProctos&&m.eligibleForProctos!==false;
+      let grossSkins=null,netSkins=null,proctos=null;
+      if(hasSkin){grossSkins=skin.gross;netSkins=skin.net;p.skinCoverage++;p.grossSkins+=grossSkins;p.netSkins+=netSkins;p.skins+=grossSkins+netSkins;if(grossSkins+netSkins)p.skinRounds++;}
+      if(hasProcto){proctos=details.proctos.get(id)||0;p.proctoCoverage++;p.proctos+=proctos;if(proctos)p.proctoRounds++;}
+      p.eventHistory.push({id:a.roundId,date:a.roundDate,course:a.courseName||a.courseId||'Unknown course',role:isTagger?'Tagger':teamAssigned?'Team '+m.teamNo:'Unassigned',flight,
+        grossSkins,netSkins,proctos,prize,cash,entry,net:financial?cash-entry:null});
+    }
+  }
+  const players=[...map.values()].map(p=>{
+    p.records.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    p.eventHistory.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    const mean=analyticsAverage(p.gross),net=p.financial?p.won-p.spent:null;
+    return {...p,avg:mean,best:p.gross.length?Math.min(...p.gross):null,avgDiff:analyticsAverage(p.diff),
+      sd:p.gross.length<2?null:Math.sqrt(analyticsAverage(p.gross.map(x=>(x-mean)**2))),net,
+      attendanceRate:analyticsRate(p.events,attendanceEvents),skinsPerEvent:analyticsRate(p.skins,p.skinCoverage),
+      skinRoundRate:analyticsRate(p.skinRounds,p.skinCoverage),proctoRoundRate:analyticsRate(p.proctoRounds,p.proctoCoverage),
+      prizeRate:analyticsRate(p.prizeRounds,p.prizeCoverage),netPerEvent:net===null?null:net/p.financial,
+      cashPerEvent:p.financial?p.won/p.financial:null};
+  });
+  const summary={attendanceEvents,appearances,avgField:analyticsAverage(fieldSizes),skinEvents,proctoEvents,
+    records:players.reduce((n,p)=>n+p.records.length,0),grossCount:players.reduce((n,p)=>n+p.gross.length,0),
+    diffCount:players.reduce((n,p)=>n+p.diff.length,0),participantCount:players.filter(p=>p.events>0).length,
+    avgGross:analyticsAverage(players.flatMap(p=>p.gross)),avgDiff:analyticsAverage(players.flatMap(p=>p.diff)),
+    financialAppearances:players.reduce((n,p)=>n+p.financial,0),skinAppearances:players.reduce((n,p)=>n+p.skinCoverage,0),
+    proctoAppearances:players.reduce((n,p)=>n+p.proctoCoverage,0),
+    grossSkins:players.reduce((n,p)=>n+p.grossSkins,0),netSkins:players.reduce((n,p)=>n+p.netSkins,0),
+    proctos:players.reduce((n,p)=>n+p.proctos,0),cash:players.reduce((n,p)=>n+p.won,0),fees:players.reduce((n,p)=>n+p.spent,0)};
+  return {archives:archives.length,players,summary};
+}
+
+function analyticsMetricValue(p,k) {
+  if(k==='records')return p.records.length;
+  if(k==='grossCount')return p.gross.length;
+  if(k==='diffCount')return p.diff.length;
+  if(['grossSkins','netSkins','skins'].includes(k))return p.skinCoverage?p[k]:null;
+  if(k==='proctos')return p.proctoCoverage?p.proctos:null;
+  if(['won','spent','net'].includes(k))return p.financial?p[k]:null;
+  return p[k]??null;
+}
+function analyticsFormat(v,k) {
+  if(v==null)return '—';
+  if(['attendanceRate','skinRoundRate','proctoRoundRate','prizeRate','coverage'].includes(k))return (v*100).toFixed(0)+'%';
+  if(['won','spent','net','netPerEvent','cashPerEvent','gameAwards','skinAwards','proctoAwardsCash','cash','fees'].includes(k))return (v<0?'−':'')+'$'+Math.abs(v).toFixed(2);
+  if(['avg','avgDiff','sd','skinsPerEvent','avgField'].includes(k))return Number(v).toFixed(k==='skinsPerEvent'?2:1);
+  return typeof v==='number'?v.toLocaleString():String(v);
+}
+
+function analyticsRank(rows,k,descending=false){
+  const lower=['avg','best','avgDiff','sd','remaining'].includes(k);
+  return [...rows].sort((a,b)=>{
+    const x=analyticsMetricValue(a,k),y=analyticsMetricValue(b,k);
+    if(x==null)return y==null?a.name.localeCompare(b.name):1;if(y==null)return -1;
+    const delta=typeof x==='string'?y.localeCompare(x):(lower?x-y:y-x);
+    return (descending?-delta:delta)||a.name.localeCompare(b.name);
+  });
+}
+function AnalyticsTiles({items}){
+  return h('div',{className:'league-kpis'},...items.map(([label,value,note])=>h('div',{className:'league-kpi',key:label},h('div',{className:'league-kpi-label'},label),h('strong',null,value),note&&h('small',null,note))));
+}
+function CoverageBar({label,known,total}){
+  return h('div',{className:'coverage-line'},h('div',{className:'coverage-label'},h('span',null,label),h('strong',null,total?known+' / '+total:'—')),
+    h('div',{className:'coverage-track',role:'progressbar','aria-label':label,'aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':total?Math.round(100*known/total):0},h('div',{style:{width:(total?100*Math.min(1,known/total):0)+'%'}})));
+}
+
+function LeagueOverview({data,onPlayer}){
+  const s=data.summary;
+  const ranking=(title,metric,sample,min,note)=>{
+    const rows=analyticsRank(data.players.filter(p=>sample(p)>=min&&analyticsMetricValue(p,metric)!=null),metric).slice(0,5);
+    return h(Card,{className:'league-leader-card'},h('h3',null,title),h('p',{className:'audit-note'},note),
+      rows.length?h('div',{className:'league-mini-list'},...rows.map((p,i)=>h('button',{key:p.id,className:'league-mini-row',onClick:()=>onPlayer(p)},h('span',{className:'league-mini-rank'},i+1),h('span',null,p.name,h('small',null,sample(p)+' records / events')),h('strong',null,analyticsFormat(analyticsMetricValue(p,metric),metric))))):h('p',{className:'stats-empty'},'Not enough matching records.'));
+  };
+  return h(React.Fragment,null,
+    h(AnalyticsTiles,{items:[['Finalized rounds',data.archives.toLocaleString(),s.attendanceEvents+' with recorded attendance'],['Player appearances',s.appearances.toLocaleString(),s.participantCount+' unique players'],['Average field',analyticsFormat(s.avgField,'avgField'),'Players per recorded event'],['Handicap records',s.records.toLocaleString(),s.grossCount+' gross · '+s.diffCount+' differential scores']]}),
+    h('div',{className:'league-overview-grid'},
+      h(Card,null,h('h3',{className:'font-bold'},'Scoring snapshot'),h(AnalyticsTiles,{items:[['Average gross',analyticsFormat(s.avgGross,'avg'),s.grossCount+' scores'],['Average differential',analyticsFormat(s.avgDiff,'avgDiff'),s.diffCount+' scores']]}),h('p',{className:'audit-note'},'Averages are weighted by individual recorded scores, not player averages.')),
+      h(Card,null,h('h3',{className:'font-bold'},'Recorded prizes'),h(AnalyticsTiles,{items:[['Gross skins',s.skinEvents?s.grossSkins.toLocaleString():'—'],['Net skins',s.skinEvents?s.netSkins.toLocaleString():'—'],['Proctos',s.proctoEvents?s.proctos.toLocaleString():'—']]}),h('p',{className:'audit-note'},'Gross and net wins are counted separately. Proctos count winning holes, not dollars.')),
+      h(Card,null,h('h3',{className:'font-bold'},'Recorded money'),h(AnalyticsTiles,{items:[['Cash winnings',s.financialAppearances?analyticsFormat(s.cash,'cash'):'—'],['Entry fees',s.financialAppearances?analyticsFormat(s.fees,'fees'):'—']]}),h('p',{className:'audit-note'},'Includes only appearances with both payout and entry fee data. Cash follows the app’s existing rounded-total convention.')),
+      h(Card,null,h('h3',{className:'font-bold'},'Data availability'),h(CoverageBar,{label:'Financial appearances',known:s.financialAppearances,total:s.appearances}),h(CoverageBar,{label:'Skins event records',known:s.skinEvents,total:data.archives}),h(CoverageBar,{label:'Procto event records',known:s.proctoEvents,total:data.archives}),h('p',{className:'audit-note'},'Older rounds without detail remain unavailable.'))),
+    h('div',{className:'league-overview-grid'},
+      ranking('Scoring leaders','avgDiff',p=>p.diff.length,5,'Lowest average differential · minimum 5'),
+      ranking('Skins leaders','skinsPerEvent',p=>p.skinCoverage,3,'Skins per eligible recorded event · minimum 3'),
+      ranking('Net winnings leaders','netPerEvent',p=>p.financial,3,'Net cash per financially recorded event · minimum 3'),
+      ranking('Attendance leaders','events',p=>p.events,1,'Finalized appearances'))
+  );
+}
+
 function FinancialHistoryIndicator({player}) {
   const [expanded,setExpanded]=useState(false);
   if (!(player.events>0 && player.financial<player.events)) return null;
@@ -3683,49 +3875,117 @@ function StatsTable({columns,rows,display,sort,descending,onSort,onPlayer}) {
 function HomeInsights(){
  const {state,setPage,setProfile}=useApp();
  const data=useMemo(()=>buildLeagueAnalytics(state,'all','all'),[state]);
- const scoring=data.players.filter(p=>p.gross.length>=5&&p.avgDiff!=null).sort((a,b)=>a.avgDiff-b.avgDiff).slice(0,5);
+ const scoring=data.players.filter(p=>p.diff.length>=5&&p.avgDiff!=null).sort((a,b)=>a.avgDiff-b.avgDiff).slice(0,5);
  const money=data.players.filter(p=>p.financial>0).sort((a,b)=>b.net-a.net).slice(0,5);
  const attendance=data.players.filter(p=>p.events>0).sort((a,b)=>b.events-a.events).slice(0,5);
  const watch=useMemo(()=>state.players.filter(p=>p.active).map(p=>({id:String(p.playerId),name:p.displayName||p.playerName,...qualification(state,p.playerId,new Date().toISOString())})).filter(p=>p.index===null&&p.remaining>0).sort((a,b)=>a.remaining-b.remaining).slice(0,5),[state]);
  const open=p=>setProfile({id:p.id,year:'all',course:'all'});
- const display=(p,k)=>k==='records'?p.records.length:k==='remaining'?p.remaining:k==='eligible'?p.eligible:k==='net'?'$'+p.net.toFixed(2):k==='avg'||k==='avgDiff'?p[k]?.toFixed(1)??'—':p[k];
+ const display=(p,k)=>k==='records'?p.records.length:k==='diffCount'?p.diff.length:k==='remaining'?p.remaining:k==='eligible'?p.eligible:k==='net'?'$'+p.net.toFixed(2):k==='avg'||k==='avgDiff'?p[k]?.toFixed(1)??'—':p[k];
  const panel=(title,note,rows,columns,sort)=>h(Card,null,h('h3',{className:'font-bold'},title),h('p',{className:'stats-filter-note'},note),rows.length?h(StatsTable,{columns,rows,display,sort,onPlayer:open}):h('p',{className:'stats-empty'},'No qualifying records available.'));
- return h('div',{className:'home-insights'},panel('Scoring leaders','All history · minimum 5 gross scores · ranked by average differential',scoring,[['records','Records'],['avg','Avg gross'],['avgDiff','Avg diff']],'avgDiff'),panel('Net winnings leaders','Recorded winnings and fees only · ⓘ indicates incomplete history',money,[['events','Events'],['net','Net winnings']],'net'),panel('Attendance leaders','Finalized league events only',attendance,[['events','Events']],'events'),panel('Handicap qualification','Active players closest to an established index',watch,[['eligible','Eligible'],['remaining','Needed']],'remaining'));
+ return h('div',{className:'home-insights'},panel('Scoring leaders','All history · minimum 5 differential scores',scoring,[['diffCount','Diff scores'],['avg','Avg gross'],['avgDiff','Avg diff']],'avgDiff'),panel('Net winnings leaders','Recorded winnings and fees only · ⓘ indicates incomplete history',money,[['events','Events'],['net','Net winnings']],'net'),panel('Attendance leaders','Finalized league events only',attendance,[['events','Events']],'events'),panel('Handicap qualification','Active players closest to an established index',watch,[['eligible','Eligible'],['remaining','Needed']],'remaining'));
+}
+function analyticsYears(state){
+  return [...new Set([...(state.handicapRounds||[]).map(r=>String(r.playDate||'').slice(0,4)),...(state.roundArchives||[]).map(r=>String(r.roundDate||'').slice(0,4))].filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
+}
+function PlayerEventHistory({detail}){
+  if(!detail.eventHistory.length)return h('p',{className:'stats-empty'},'No finalized events recorded for these filters.');
+  const labels=['Date / course','Role','Flight','Gross skins','Net skins','Proctos','Cash','Entry','Net'];
+  return h('section',{className:'trend-panel'},h('h3',null,'Finalized event history'),h('p',{className:'audit-note'},'Winning amounts and prize detail are shown as recorded. A dash means unavailable or not eligible.'),
+    h('div',{className:'audit-scroll'},h('table',{className:'audit-table player-event-table'},
+      h('thead',null,h('tr',null,...labels.map(l=>h('th',{key:l,scope:'col'},l)))),
+      h('tbody',null,...detail.eventHistory.map((e,i)=>h('tr',{key:String(e.id??e.date)+'|'+i},
+        h('td',null,e.date||'—',h('small',null,e.course)),
+        ...[e.role,e.flight,e.grossSkins,e.netSkins,e.proctos].map((v,j)=>h('td',{key:j},v??'—')),
+        ...['cash','entry','net'].map(k=>h('td',{key:k},analyticsFormat(e[k],k==='cash'?'won':k==='entry'?'spent':'net')))))))));
 }
 function PlayerProfileDrawer({request,onClose}){
- const {state}=useApp();const [tab,setTab]=useState('Overview');const ref=useRef(null);
- const detail=useMemo(()=>buildLeagueAnalytics(state,request.year,request.course).players.find(p=>p.id===request.id),[state,request.year,request.course,request.id]);
- useEffect(()=>{const previous=document.activeElement;ref.current?.focus();const key=e=>{if(e.key==='Escape'){e.preventDefault();onClose();}if(e.key==='Tab'&&ref.current){const nodes=[...ref.current.querySelectorAll('button:not([disabled]),[href],input,select,[tabindex="0"]')];if(!nodes.length)return;if(e.shiftKey&&(document.activeElement===nodes[0]||document.activeElement===ref.current)){e.preventDefault();nodes[nodes.length-1].focus();}else if(!e.shiftKey&&document.activeElement===nodes[nodes.length-1]){e.preventDefault();nodes[0].focus();}}};document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);previous?.focus();};},[]);
- if(!detail)return h('div',{className:'profile-overlay'},h('div',{className:'profile-drawer',role:'dialog','aria-modal':true},h('div',{className:'profile-head'},'Player not available',h('button',{onClick:onClose},'Close'))));
- const info=qualification(state,detail.id,new Date().toISOString());const fmt=v=>v==null?'—':v.toFixed(1);const cash=v=>v==null?'—':'$'+v.toFixed(2);
- const metrics=items=>h('div',{className:'analytics-metrics'},...items.map(([label,value])=>h('div',{key:label,className:'analytics-metric'},h('div',{className:'text-xs text-txt-m'},label),h('div',{className:'text-xl font-bold text-acc'},value))));
- const recent=h('section',{className:'trend-panel'},h('h3',null,'Recent handicap records'),detail.records.length?h('div',{className:'analytics-scroll'},h('table',{className:'data-table w-full'},h('thead',null,h('tr',null,...['Date','Course','Gross','Differential'].map(l=>h('th',{key:l},l)))),h('tbody',null,...detail.records.slice(0,30).map((r,i)=>h('tr',{key:i},h('td',null,r.date),h('td',null,r.course),h('td',null,r.gross??'—'),h('td',null,r.diff??'—')))))):h('p',null,'No matching handicap records.'));
- return h('div',{className:'profile-overlay',onClick:e=>{if(e.target===e.currentTarget)onClose();}},h('section',{className:'profile-drawer',role:'dialog','aria-modal':true,'aria-label':detail.name+' player profile',ref,tabIndex:-1},h('div',{className:'profile-head'},h('div',null,h('div',{className:'text-xs'},'PLAYER PROFILE'),h('h2',{className:'text-xl font-bold'},detail.name)),h('button',{onClick:onClose},'Close ×')),h('div',{className:'profile-context'},`${request.year==='all'?'All years':request.year} · ${request.course==='all'?'All courses':state.courses.find(c=>String(c.courseId)===request.course)?.courseName||request.course} · Handicap qualification uses full history`),h('nav',{className:'profile-tabs','aria-label':'Profile sections'},...['Overview','Scoring','Handicap','League Results','Courses'].map(t=>h('button',{key:t,className:tab===t?'active':'','aria-pressed':tab===t,onClick:()=>setTab(t)},t))),h('div',{className:'profile-body',key:tab},tab==='Overview'&&h(React.Fragment,null,h(QualificationBadge,{info}),metrics([['Current index',fmt(info.index)],['Records',detail.records.length],['Average gross',fmt(detail.avg)],['Average differential',fmt(detail.avgDiff)],['Best gross',detail.best??'—'],['League events',detail.events],['Net winnings',cash(detail.net)]])),tab==='Scoring'&&h(React.Fragment,null,metrics([['Average gross',fmt(detail.avg)],['Best gross',detail.best??'—'],['Score SD',fmt(detail.sd)]]),h(PlayerTrends,{detail,state,tab}),recent),tab==='Handicap'&&h(PlayerTrends,{detail,state,tab}),tab==='Courses'&&h(React.Fragment,null,h(PlayerTrends,{detail,state,tab}),!detail.gross.length&&h('p',{className:'stats-empty'},'No matching gross scores.')),tab==='League Results'&&h(React.Fragment,null,metrics([['Events',detail.events],['Tagger rounds',detail.taggers],['Skins',detail.skinCoverage?detail.skins:'—'],['Proctos',detail.proctoCoverage?detail.proctos:'—'],['Total winnings',cash(detail.financial?detail.won:null)],['Entry fees',cash(detail.financial?detail.spent:null)],['Net winnings',cash(detail.net)],['Events with financial records',detail.financial+' / '+detail.events]]),h('p',{className:'stats-filter-note'},'Archived results only. Winnings and entry fees include only events with both amounts recorded. Missing historical payout information is not zero.')))));
+  const {state}=useApp(),[tab,setTab]=useState('Overview'),ref=useRef(null);
+  const [yearPref,setYear]=useState(request.year||'all'),[coursePref,setCourse]=useState(request.course||'all');
+  const years=useMemo(()=>analyticsYears(state),[state.handicapRounds,state.roundArchives]),courses=useMemo(()=>analyticsCourseOptions(state),[state.courses,state.handicapRounds,state.roundArchives]);
+  const year=years.includes(yearPref)?yearPref:'all',course=courses.some(c=>c.value===coursePref)?coursePref:'all';
+  const detail=useMemo(()=>buildLeagueAnalytics(state,year,course).players.find(p=>p.id===request.id),[state,year,course,request.id]);
+  useEffect(()=>{const previous=document.activeElement;ref.current?.focus();const key=e=>{if(e.key==='Escape'){e.preventDefault();onClose();}if(e.key==='Tab'&&ref.current){const nodes=[...ref.current.querySelectorAll('button:not([disabled]),[href],input,select,[tabindex="0"]')];if(!nodes.length)return;if(e.shiftKey&&(document.activeElement===nodes[0]||document.activeElement===ref.current)){e.preventDefault();nodes[nodes.length-1].focus();}else if(!e.shiftKey&&document.activeElement===nodes[nodes.length-1]){e.preventDefault();nodes[0].focus();}}};document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);previous?.focus();};},[]);
+  if(!detail)return h('div',{className:'profile-overlay'},h('div',{className:'profile-drawer',role:'dialog','aria-modal':true},h('div',{className:'profile-head'},'Player not available',h('button',{onClick:onClose},'Close'))));
+  const info=qualification(state,detail.id,new Date().toISOString()),f=(k)=>analyticsFormat(analyticsMetricValue(detail,k),k);
+  const recent=h('section',{className:'trend-panel'},h('h3',null,'Recent handicap records'),detail.records.length?h('div',{className:'analytics-scroll'},h('table',{className:'data-table w-full'},h('thead',null,h('tr',null,...['Date','Course','Gross','Differential'].map(l=>h('th',{key:l},l)))),h('tbody',null,...detail.records.slice(0,30).map((r,i)=>h('tr',{key:i},h('td',null,r.date||'—'),h('td',null,r.course),h('td',null,r.gross??'—'),h('td',null,r.diff??'—')))))):h('p',null,'No matching handicap records.'));
+  const tiles=items=>h(AnalyticsTiles,{items});
+  const tabs=['Overview','Scoring','Handicap','Competition','Winnings','Events','Courses'];
+  return h('div',{className:'profile-overlay',onClick:e=>{if(e.target===e.currentTarget)onClose();}},
+    h('section',{className:'profile-drawer',role:'dialog','aria-modal':true,'aria-label':detail.name+' player profile',ref,tabIndex:-1},
+      h('div',{className:'profile-head'},h('div',null,h('h2',{className:'text-xl font-bold'},detail.name)),h('button',{onClick:onClose},'Close ×')),
+      h('div',{className:'profile-analytics-filter'},
+        h('label',null,'Season',h('select',{value:year,onChange:e=>setYear(e.target.value)},h('option',{value:'all'},'All years'),...years.map(y=>h('option',{key:y,value:y},y)))),
+        h('label',null,'Course',h('select',{value:course,onChange:e=>setCourse(e.target.value)},h('option',{value:'all'},'All courses'),...courses.map(c=>h('option',{key:c.value,value:c.value},c.label)))),
+        h('small',null,'Handicap qualification always uses full history.')),
+      h('nav',{className:'profile-tabs','aria-label':'Profile sections'},...tabs.map(t=>h('button',{key:t,className:tab===t?'active':'','aria-pressed':tab===t,onClick:()=>setTab(t)},t))),
+      h('div',{className:'profile-body',key:tab},
+        tab==='Overview'&&h(React.Fragment,null,h(QualificationBadge,{info}),tiles([
+          ['Current index',analyticsFormat(info.index,'avg'),'All history'],['Gross average',f('avg'),detail.gross.length+' scores'],['Average differential',f('avgDiff'),detail.diff.length+' scores'],['Best gross',f('best')],
+          ['League events',f('events')],['Net winnings',f('net'),detail.financial+' financially recorded events'],['Gross skins',f('grossSkins')],['Net skins',f('netSkins')],['Proctos',f('proctos')]])),
+        tab==='Scoring'&&h(React.Fragment,null,tiles([['Gross scores',f('grossCount')],['Average gross',f('avg')],['Best gross',f('best')],['Differential scores',f('diffCount')],['Avg differential',f('avgDiff')],['Score SD',f('sd'),'Lower = more consistent']]),h(PlayerTrends,{detail,state,tab}),recent),
+        tab==='Handicap'&&h(PlayerTrends,{detail,state,tab}),
+        tab==='Courses'&&h(React.Fragment,null,h(PlayerTrends,{detail,state,tab}),!detail.gross.length&&h('p',{className:'stats-empty'},'No matching gross scores.')),
+        tab==='Competition'&&h(React.Fragment,null,tiles([
+          ['Total skins',f('skins'),detail.skinCoverage+' eligible recorded events'],['Gross skins',f('grossSkins')],['Net skins',f('netSkins')],['Skins / event',f('skinsPerEvent')],['Skins-winning events',f('skinRoundRate')],['Proctos',f('proctos'),detail.proctoCoverage+' eligible recorded events'],['Procto-winning events',f('proctoRoundRate')],['Prize-winning events',f('prizeRate'),detail.prizeCoverage+' payout records']]),
+          h('section',{className:'trend-panel'},h('h3',null,'Participation'),tiles([['Events',f('events')],['Team rounds',f('teamRounds')],['Tagger rounds',f('taggers')],['Unassigned / unknown',f('unclassifiedRounds')]]),
+            Object.keys(detail.flights).length>0&&h(React.Fragment,null,h('h3',null,'Recorded flight appearances'),h('div',{className:'flight-chips'},...Object.entries(detail.flights).sort().map(([flight,n])=>h('span',{key:flight},flight+' · '+n))))),
+          h('p',{className:'audit-note'},'Rates use eligible appearances with recorded detail, not all rounds. A prize means a positive calculated award; it does not confirm a physical payment. Draw placeholders are excluded.')),
+        tab==='Winnings'&&h(React.Fragment,null,tiles([
+          ['Cash winnings',f('won')],['Entry fees',f('spent')],['Net winnings',f('net')],['Net / recorded event',f('netPerEvent')],['Cash / recorded event',f('cashPerEvent')],['Prize-winning events',f('prizeRate')]]),
+          h('section',{className:'trend-panel'},h('h3',null,'Calculated award breakdown'),tiles([
+            ['Team game',detail.breakdownCoverage?analyticsFormat(detail.gameAwards,'gameAwards'):'—'],['Skins',detail.breakdownCoverage?analyticsFormat(detail.skinAwards,'skinAwards'):'—'],['Proctos',detail.breakdownCoverage?analyticsFormat(detail.proctoAwardsCash,'proctoAwardsCash'):'—']]),
+            h('p',{className:'audit-note'},detail.breakdownCoverage+' events with all three award categories saved. These are calculated awards before per-player cash rounding.'),
+          ),
+          h('section',{className:'trend-panel'},h('h3',null,'Financial data availability'),h(CoverageBar,{label:'Winnings and fees',known:detail.financial,total:detail.events}),h(CoverageBar,{label:'Calculated prize records',known:detail.prizeCoverage,total:detail.events})),
+          h('p',{className:'audit-note'},'Net winnings use existing rounded cash amounts less applicable entry fees. Events without both records are excluded.')),
+        tab==='Events'&&h(PlayerEventHistory,{detail})
+      )
+    )
+  );
 }
-
+const LEAGUE_VIEWS={
+  scoring:{label:'Scoring',sort:'avgDiff',columns:[['grossCount','Gross scores'],['avg','Avg gross'],['best','Best gross'],['diffCount','Diff scores'],['avgDiff','Avg diff'],['sd','Score SD']],note:'Handicap records are separate from finalized events. Gross and differential columns have their own sample counts. Lower averages and SD are better.'},
+  skins:{label:'Skins',sort:'skins',columns:[['skinCoverage','Recorded events'],['grossSkins','Gross skins'],['netSkins','Net skins'],['skins','Total skins'],['skinsPerEvent','Skins / event'],['skinRoundRate','Win event %']],note:'Only eligible events with recorded skins detail are included. Win event % = events with at least one gross or net skin.'},
+  proctos:{label:'Proctos',sort:'proctos',columns:[['proctoCoverage','Recorded events'],['proctos','Proctos won'],['proctoRounds','Winning events'],['proctoRoundRate','Win event %']],note:'Each winning par-3 hole counts once. Carry-forward money does not increase the win count. Win event % = events with at least one Procto.'},
+  winnings:{label:'Winnings',sort:'net',columns:[['financial','Recorded events'],['won','Cash winnings'],['spent','Entry fees'],['net','Net winnings'],['netPerEvent','Net / event'],['cashPerEvent','Cash / event']],note:'Only events with both payout and applicable fees recorded. Cash follows the existing whole-dollar rounding convention. Missing values are not zero.'},
+  attendance:{label:'Participation',sort:'events',columns:[['events','Events'],['teamRounds','Team rounds'],['taggers','Tagger rounds'],['unclassifiedRounds','Other / unknown'],['attendanceRate','Event share'],['lastEvent','Last played']],note:'Event share uses finalized rounds with recorded attendance as the denominator, not membership dates or expected availability. Draw placeholders are excluded.'}
+};
+function leaderboardSample(player,mode,sort){
+  if(mode==='scoring')return ['avgDiff','diffCount'].includes(sort)?player.diff.length:player.gross.length;
+  if(mode==='skins')return player.skinCoverage;
+  if(mode==='proctos')return player.proctoCoverage;
+  if(mode==='winnings')return player.financial;
+  return player.events;
+}
 function LeaderboardPage() {
   const {state,setProfile}=useApp();
-  const [year,setYear]=useBlitzPref('blitz_league_year','all'),[course,setCourse]=useBlitzPref('blitz_league_course','all'),[mode,setMode]=useState('scoring'),[search,setSearch]=useState(''),[minimum,setMinimum]=useBlitzPref('blitz_league_min','1',['1','3','5','10','20']),[sort,setSort]=useState('avg'),[density,setDensity]=useBlitzPref('blitz_league_density','simple',['simple','detailed']),[descending,setDescending]=useState(false);
-  const years=useMemo(()=>[...new Set([...(state.handicapRounds||[]).map(r=>String(r.playDate||'').slice(0,4)),...(state.roundArchives||[]).map(r=>String(r.roundDate||'').slice(0,4))].filter(y=>/^\d{4}$/.test(y)))].sort().reverse(),[state.handicapRounds,state.roundArchives]);
+  const [yearPref,setYear]=useBlitzPref('blitz_league_year','all'),[coursePref,setCourse]=useBlitzPref('blitz_league_course','all');
+  const [mode,setMode]=useState('overview'),[search,setSearch]=useState(''),[minimum,setMinimum]=useBlitzPref('blitz_league_min','1',['1','3','5','10','20']),[sort,setSort]=useState('avgDiff'),[descending,setDescending]=useState(false);
+  const years=useMemo(()=>analyticsYears(state),[state.handicapRounds,state.roundArchives]),courses=useMemo(()=>analyticsCourseOptions(state),[state.courses,state.handicapRounds,state.roundArchives]);
+  const year=years.includes(yearPref)?yearPref:'all',course=courses.some(c=>c.value===coursePref)?coursePref:'all';
   const data=useMemo(()=>buildLeagueAnalytics(state,year,course),[state,year,course]);
-  const allColumns=mode==='scoring'?[['records','Records'],['avg','Avg gross'],['best','Best gross'],['avgDiff','Avg diff'],['sd','Score SD']]:[['events','Events'],['taggers','Tagger rounds'],['skins','Skins'],['proctos','Proctos'],['won','Total winnings'],['spent','Entry fees'],['net','Net winnings']];
-  const columns=density==='detailed'?allColumns:allColumns.filter(([k])=>(mode==='scoring'?['records','avg','avgDiff']:['events','skins','won','net']).includes(k));
-  const value=(p,k)=>k==='records'?p.records.length:k==='skins'?(p.skinCoverage?p.skins:null):k==='proctos'?(p.proctoCoverage?p.proctos:null):['won','spent'].includes(k)?(p.financial?p[k]:null):p[k];
-  const display=(p,k)=>{const v=value(p,k);return v==null?'—':['avg','avgDiff','sd'].includes(k)?v.toFixed(1):['won','spent','net'].includes(k)?'$'+v.toFixed(2):String(v);};
-  const rows=data.players.filter(p=>(mode==='scoring'?p.records.length:p.events)>=Number(minimum||1)&&p.name.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>{
-    const x=value(a,sort),y=value(b,sort);if(x==null)return y==null?a.name.localeCompare(b.name):1;if(y==null)return -1;return ((descending?-1:1)*(['avg','best','avgDiff','sd'].includes(sort)?x-y:y-x))||a.name.localeCompare(b.name);
-  });
-  const metric=(label,v)=>h('div',{className:'analytics-metric'},h('div',{className:'text-xs text-txt-m'},label),h('div',{className:'text-xl font-bold text-acc'},typeof v==='number'?v.toLocaleString():v));
-  return h('div',{className:'leaderboard-compact max-w-[1400px] mx-auto px-6 py-4 space-y-4',style:{'--league-width':Math.min(1100,300+columns.length*125)+'px','--table-min':(240+columns.length*100)+'px'}},
-    h(Card,null,h('h2',{className:'text-lg font-bold'},'League analytics'),h('p',{className:'text-sm text-txt-m'},'Handicap history and finalized league events are measured separately.'),
-      h('div',{className:'analytics-controls'},h(Select,{label:'Season',value:year,onChange:e=>setYear(e.target.value),options:[{value:'all',label:'All years'},...years.map(y=>({value:y,label:y}))]}),h(Select,{label:'Course',value:course,onChange:e=>setCourse(e.target.value),options:[{value:'all',label:'All courses'},...(state.courses||[]).map(c=>({value:String(c.courseId),label:c.courseName}))]}),h(Input,{label:'Search player',value:search,onChange:e=>setSearch(e.target.value)}),h(Select,{label:'Minimum records / events',value:minimum,onChange:e=>setMinimum(e.target.value),options:[1,3,5,10,20].map(n=>({value:String(n),label:String(n)}))}))),
-    h('div',{className:'analytics-metrics'},metric('Handicap records',data.players.reduce((n,p)=>n+p.records.length,0)),metric('Finalized league events',data.archives),metric('Players with records',data.players.filter(p=>p.records.length).length),metric('League participants',data.players.filter(p=>p.events).length)),
-    h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:mode==='scoring'?'primary':'secondary',onClick:()=>{setMode('scoring');setSort('avg');setDescending(false);}},'Scoring history'),h(Btn,{variant:mode==='league'?'primary':'secondary',onClick:()=>{setMode('league');setSort('net');setDescending(false);}},'League results'),h(Btn,{variant:density==='simple'?'primary':'secondary',onClick:()=>{setDensity('simple');if(!['records','avg','avgDiff','events','skins','won','net'].includes(sort)){setSort(mode==='scoring'?'avg':'net');setDescending(false);}}},'Simple'),h(Btn,{variant:density==='detailed'?'primary':'secondary',onClick:()=>setDensity('detailed')},'Detailed')),
-    h(Card,null,h('p',{className:'text-xs text-txt-m'},mode==='scoring'?'Gross averages use available positive recorded scores; SD is population standard deviation (lower = more consistent). Click a column to rank.':'Winnings and entry fees include only events with both amounts recorded. ⓘ indicates incomplete financial history; select it for details. Skins and proctos reflect recorded details only. Missing values are not zero.'),
-      h('div',{className:'stats-filter-note'},`${rows.length} players · ${year==='all'?'All years':year} · ${course==='all'?'All courses':state.courses.find(c=>String(c.courseId)===course)?.courseName||course} · minimum ${minimum} ${mode==='scoring'?'records':'events'}`),
-      h(StatsTable,{columns,rows,display,sort,descending,onSort:k=>{if(sort===k)setDescending(!descending);else{setSort(k);setDescending(false);}},onPlayer:p=>setProfile({id:p.id,year,course})}),
-      !rows.length&&h('p',{className:'text-sm text-txt-m'},'No matching records.')));
+  const view=LEAGUE_VIEWS[mode],columns=view?.columns||[];
+  const rows=view?analyticsRank(data.players.filter(p=>leaderboardSample(p,mode,sort)>=Number(minimum)&&p.name.toLowerCase().includes(search.trim().toLowerCase())),sort,descending):[];
+  const open=p=>setProfile({id:p.id,year,course});
+  return h('div',{className:'leaderboard-compact league-analytics max-w-[1400px] mx-auto px-6 py-4 space-y-3',style:{'--league-width':'1200px','--table-min':(230+columns.length*100)+'px'}},
+    h(Card,{className:'league-filter-card'},
+      h('div',{className:'league-filter-grid'},
+        h(Select,{label:'Season',value:year,onChange:e=>setYear(e.target.value),options:[{value:'all',label:'All years'},...years.map(y=>({value:y,label:y}))]}),
+        h(Select,{label:'Course',value:course,onChange:e=>setCourse(e.target.value),options:[{value:'all',label:'All courses'},...courses]}),
+        view&&h(Input,{label:'Search player',type:'search',value:search,onChange:e=>setSearch(e.target.value)}),
+        view&&h(Select,{label:'Minimum sample',value:minimum,onChange:e=>setMinimum(e.target.value),options:[1,3,5,10,20].map(n=>({value:String(n),label:String(n)}))}),
+        h(Btn,{variant:'secondary',onClick:()=>{setYear('all');setCourse('all');setSearch('');setMinimum('1');}},'Reset filters'))),
+    h('nav',{className:'league-tabs','aria-label':'Analytics views'},...[
+      ['overview','Overview'],...Object.entries(LEAGUE_VIEWS).map(([id,v])=>[id,v.label])
+    ].map(([id,label])=>h('button',{key:id,className:mode===id?'selected':'','aria-pressed':mode===id,onClick:()=>{setMode(id);setSort(LEAGUE_VIEWS[id]?.sort||'avgDiff');setDescending(false);}},label))),
+    !view?h(LeagueOverview,{data,onPlayer:open}):
+    h(React.Fragment,null,
+      h(AnalyticsTiles,{items:[['Matching players',rows.length],['Finalized rounds',data.archives],['Handicap records',data.summary.records],['Player appearances',data.summary.appearances]]}),
+      h(Card,{className:'league-table-card'},h('div',{className:'audit-summary'},h('h2',{className:'font-bold'},view.label+' leaderboard'),h('span',{className:'audit-note'},'Minimum '+minimum+' '+(mode==='scoring'?(['avgDiff','diffCount'].includes(sort)?'differentials':'gross scores'):'recorded events'))),
+        h('p',{className:'audit-note'},view.note+' Select a player for their full profile.'),
+        rows.length?h(StatsTable,{columns,rows,display:(p,k)=>analyticsFormat(analyticsMetricValue(p,k),k),sort,descending,onSort:k=>{if(sort===k)setDescending(!descending);else{setSort(k);setDescending(false);}},onPlayer:open}):h('p',{className:'stats-empty'},'No players meet the selected filters.'))));
 }
+
 
 // ═══════════════════════════════════════════════════════════════════
 // ADD MANUAL ROUND (for outside-league play to build handicap history)
