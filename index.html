@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.6.0">
+<link rel="stylesheet" href="./utilities.css?v=2.6.1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -171,18 +171,39 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .players-toolbar{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}.players-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.players-table-wrap{overflow-x:auto;border:1px solid #cbdcd5;border-radius:9px}.players-table{width:100%;min-width:660px;table-layout:fixed;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.players-table th{background:#0c3640;color:white;text-align:left;font-size:12px}.players-table th,.players-table td{padding:7px 10px;border-bottom:1px solid #dce8e4}.players-table th:nth-child(2),.players-table td:nth-child(2),.players-table th:nth-child(4),.players-table td:nth-child(4){width:90px;text-align:right}.players-table th:nth-child(3){width:120px}.players-table th:nth-child(5){width:170px}.players-table th:nth-child(6){width:105px;text-align:center}.players-table td:last-child{text-align:center}.players-table tbody tr:nth-child(even){background:#edf4f0}.players-table tbody tr:hover{background:#e1f1e8}.player-link{font-weight:700;color:#12664d;text-align:left;overflow-wrap:anywhere}.player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.player-grid-card{padding:12px!important;min-width:0}.player-actions summary{list-style:none;cursor:pointer;padding:4px 10px;font-weight:700}.player-actions summary::-webkit-details-marker{display:none}.player-actions button{display:block;text-align:left;font-size:12px;color:#12664d;padding:5px 0;white-space:normal}.player-actions button:last-child{color:#9b3529}.player-mobile-list{display:none}@media(max-width:760px){.players-toolbar{grid-template-columns:1fr 1fr}.players-toolbar>div:first-child{grid-column:1/-1}.players-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.players-desktop-list{display:none}.player-mobile-list{display:block}.player-grid{grid-template-columns:1fr}}
 </style>
 <style>
-/* Hover feedback: light surfaces, strong contrast; current selections stay green. */
-@media (hover:hover) {
-  .blitz-sidebar section button:not(.selected):not(:disabled):hover,
-  .stats-table th:not(.sorted) button:hover { background:#d8eee4;color:#0c3640;border-radius:7px }
-  .blitz-bottom button:not([aria-current]):hover,
-  .blitz-main button:not(:disabled):is(.btn-secondary,.btn-ghost,.inactive-tab,.attendance-name,.player-link):hover,
-  .blitz-main button[aria-pressed="false"]:not(:disabled):hover,
-  .blitz-hole-grid button:not(.selected):hover,
-  .workflow-steps button:not(.current):not(:disabled):hover,
-  .profile-tabs button:not(.active):hover {background:#d8eee4;color:#104f40;box-shadow:inset 0 0 0 1px #a1cdb8;border-radius:7px}
-  .blitz-status button:hover {background:#d8eee4;color:#0c3640;box-shadow:inset 0 0 0 1px #a1cdb8}
+/* Pointer-capability independent hover and keyboard feedback. */
+.blitz-shell button,.profile-drawer button{cursor:pointer}
+.blitz-shell button:disabled,.profile-drawer button:disabled{cursor:not-allowed}
+.blitz-shell button:not(:disabled):not(.selected):not(.active):not(.current):not(.btn-primary):not(.btn-danger):not(.grad-accent):not(.bg-acc):not(.bg-green-600):not(.bg-wrn-l):not([aria-current]):not([aria-pressed="true"]):not(.blitz-brand):not(.blitz-mobile-brand):is(:hover,:focus-visible,.blitz-pointer-hover),
+.profile-drawer button:not(:disabled):not(.active):not([aria-pressed="true"]):is(:hover,:focus-visible,.blitz-pointer-hover){
+  background:#cfe9dc!important;color:#0c3640!important;border-color:#96c8b0!important;box-shadow:inset 0 0 0 1px #96c8b0!important;border-radius:7px;
 }
+.blitz-sidebar section button:not(.selected):not(:disabled):active{background:#cfe9dc!important;color:#0c3640!important}
+.blitz-sidebar section button.selected{background:#13795b!important;color:white!important}
+.stats-table th.sorted button:is(:hover,:focus-visible,.blitz-pointer-hover){background:transparent!important;color:white!important;box-shadow:none!important}
+.blitz-main>div.history-page,.blitz-main>div.finalize-page{max-width:1200px!important;margin:0 auto!important}
+.history-filters{display:grid;grid-template-columns:minmax(180px,2fr) minmax(110px,1fr) minmax(140px,1fr) auto;gap:10px;align-items:end}
+.history-filters label{display:grid;gap:5px;color:#49656a;font-size:12px;font-weight:650}
+.history-filters input,.history-filters select{width:100%;min-width:0;padding:9px 10px;border:1px solid #cbdad4;border-radius:8px;background:#fff;color:#152e33}
+.history-card{padding:9px 12px!important}
+.history-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 8px;border-radius:8px}
+.history-row:focus-visible{outline:3px solid #24a780;outline-offset:2px}
+.history-course{font-weight:750;font-size:15px;overflow-wrap:anywhere}.history-meta{font-size:12px;color:#49656a;line-height:1.6}
+.history-status{font-size:12px;font-weight:700;border-radius:6px;padding:6px 9px;background:#e1f1e8;color:#12664d;white-space:nowrap}
+.history-status.warning{background:#fff0d3;color:#80530a}.history-status.unknown{background:#edf2ef;color:#49656a}.history-status.error{background:#fce8e6;color:#a52c20}
+.history-detail{border-top:1px solid #cbdad4;padding:12px 8px 4px;margin-top:4px}
+.history-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.history-tabs button{padding:7px 12px;background:#edf2ef;border:1px solid #cbdad4;border-radius:7px;font-weight:650;font-size:13px}.history-tabs button.selected{background:#13795b;color:white;border-color:#13795b}
+.audit-scroll{overflow-x:auto;max-width:100%;border:1px solid #cbdad4;border-radius:8px;margin:8px 0}
+.audit-table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.audit-table th,.audit-table td{padding:8px 10px;text-align:right;border-bottom:1px solid #dce8e4;white-space:nowrap}
+.audit-table th{background:#0c3640;color:white;font-weight:650;font-size:12px}.audit-table th:first-child,.audit-table td:first-child{text-align:left}
+.audit-table tbody tr:nth-child(even){background:#edf4f0}.audit-table tfoot{background:#ddefe5;font-weight:750}
+.audit-scorecard{min-width:960px}.audit-scorecard td,.audit-scorecard th{padding:7px 6px;text-align:center}.audit-scorecard td:first-child,.audit-scorecard th:first-child{position:sticky;left:0;z-index:1;min-width:125px;text-align:left}.audit-scorecard td:first-child{background:white}.audit-scorecard tbody tr:nth-child(even) td:first-child{background:#edf4f0}
+.audit-scorecard td.gross-skin{background:#ffe0a0}.audit-scorecard td.net-skin{background:#c0e8ff}.audit-scorecard td.both-skins{background:#b8f0d8}
+.audit-note{font-size:12px;color:#49656a}.audit-note.warning{color:#80530a}.audit-note.error{color:#a52c20}
+.audit-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.audit-section-title{font-size:14px;font-weight:750;margin:12px 0 5px}
+@media(max-width:680px){.history-filters{grid-template-columns:1fr 1fr}.history-filters label:first-child{grid-column:1/-1}.history-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.history-row .history-status{grid-column:1;grid-row:2;justify-self:start}.history-row .history-chevron{grid-column:2;grid-row:1/3}.history-detail{padding:10px 2px}.audit-table th,.audit-table td{padding:7px 8px}}
 </style>
 </head>
 <body>
@@ -192,7 +213,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.6.1';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -854,6 +875,7 @@ function Dashboard() {
       )
     ),
 
+    (state.roundArchives||[]).length>0 && h(Card,{className:'home-round-empty'},h('div',null,h('h3',{className:'font-semibold'},'Round history'),h('p',{className:'text-sm text-txt-m'},'Review finalized scorecards and payouts.')),h(Btn,{variant:'secondary',onClick:()=>setPage('history')},'View rounds')),
     h('div',{className:'flex justify-between items-center gap-2'},h('h3',{className:'font-bold'},'League insights'),h(Btn,{variant:'secondary',onClick:()=>setPage('leaderboard')},'View League Analytics')),
     h(HomeInsights),
   );
@@ -2723,18 +2745,12 @@ function FinalizePage() {
   const presentCount = cr.participants.filter(p => p.present && p.type !== 'DRAW_PLACEHOLDER').length;
   // Archive all real present players (team + taggers) — everyone's scores build handicap history
   const realPlayers = cr.participants.filter(p => p.type !== 'DRAW_PLACEHOLDER' && p.present);
-  const scoreCount = cr.scores.length;
+  const scoreCount = realPlayers.reduce((sum,p) => sum + archivedPlayerScorecard(cr,p).completed, 0);
   const expectedScores = realPlayers.length * 18;
   const completePct = expectedScores > 0 ? Math.round(scoreCount / expectedScores * 100) : 0;
 
   // Players with complete 18 holes
-  const completePlayers = realPlayers.filter(p => {
-    let count = 0;
-    for (let h = 1; h <= 18; h++) {
-      if (cr.scores.find(s => s.playerId === p.playerId && s.holeNo === h)) count++;
-    }
-    return count === 18;
-  });
+  const completePlayers = realPlayers.filter(p => archivedPlayerScorecard(cr,p).completed === 18);
 
   const incompletePlayers = realPlayers.filter(p => !completePlayers.includes(p));
 
@@ -2837,7 +2853,7 @@ function FinalizePage() {
     setPage('dashboard');
   }
 
-  return h('div', { className: 'max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
+  return h('div', { className: 'finalize-page max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
     h(Card, { className: 'space-y-3' },
       h('h3', { className: 'font-semibold' }, 'Finalize Round'),
       h('div', { className: 'text-sm text-txt-m space-y-1' },
@@ -2846,7 +2862,11 @@ function FinalizePage() {
       ),
     ),
 
-    skinsFeeError ? h(InvalidSkinsFee, { setPage }) : h(Card, null, h(PayoutReconciliation, { ledger: outcome.reconciliation })),
+    skinsFeeError ? h(InvalidSkinsFee, { setPage }) : h(Card, null,
+      h('div',{className:'audit-summary'},h('h3',{className:'font-semibold'},'Payout review'),h(ArchiveStatus,{archive:{payoutReconciliation:outcome.reconciliation,skinsPayout:outcome.skinsPayout,skinsDetail:outcome.skinsDetail}})),
+      h(PayoutReconciliation, { ledger: outcome.reconciliation }),
+      h('p',{className:'audit-note'},'Remaining amounts are not additional payouts. Review kitty and unawarded amounts before settling.'),
+      h(Btn,{variant:'secondary',onClick:()=>setPage('results')},'Review results')),
 
     // Completion status
     h(Card, null,
@@ -2861,8 +2881,10 @@ function FinalizePage() {
         h('div', { className: 'text-acc' }, `${completePlayers.length} players with complete 18-hole scores \u2192 will be archived`),
         incompletePlayers.length > 0 && h('div', { className: 'text-wrn' },
           `${incompletePlayers.length} incomplete \u2192 will be skipped: `,
-          incompletePlayers.map(p => shortName(p.playerName)).join(', '),
+          incompletePlayers.map(p => shortName(p.playerName) + ' (' + archivedPlayerScorecard(cr,p).completed + '/18)').join(', '),
         ),
+        drawIncomplete(cr) && h('p',{className:'audit-note error'},'Draw-source scores are incomplete; finalization is blocked.'),
+        incompletePlayers.length > 0 && h(Btn,{variant:'secondary',onClick:()=>setPage('scores')},'Review scorecards'),
       ),
     ),
 
@@ -2877,7 +2899,7 @@ function FinalizePage() {
       ),
       h('label', { className: 'flex items-center gap-2 mt-3 text-sm cursor-pointer' },
         h('input', { type: 'checkbox', checked: confirmed, onChange: () => setConfirmed(!confirmed) }),
-        h('span', null, 'I confirm this round is complete and ready to finalize'),
+        h('span', null, incompletePlayers.length ? 'I reviewed the incomplete scorecards and understand only complete rounds enter handicap history.' : 'I reviewed the scores and payouts and am ready to finalize.'),
       ),
       h('div', { className: 'flex gap-2 mt-2' },
         h(Btn, { variant: 'secondary', onClick: () => setPage('results') }, '\u2190 Back to Results'),
@@ -3756,111 +3778,195 @@ function AddRoundPage() {
 // ═══════════════════════════════════════════════════════════════════
 // ROUND HISTORY PAGE
 // ═══════════════════════════════════════════════════════════════════
-function HistoryPage() {
-  const { state, setState, setPage, notify } = useApp();
-  const archives = [...(state.roundArchives || [])].sort((a, b) => new Date(b.roundDate) - new Date(a.roundDate));
-  const [expanded, setExpanded] = useState(null);
+function archiveMoney(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  return (value < 0 ? '−' : '') + '$' + (Number.isInteger(value) ? Math.abs(value) : Math.abs(value).toFixed(2));
+}
 
-  function undoFinalize(roundId) {
-    if (!confirm('This will reopen the round for editing and remove it from the archives. The handicap rounds added during finalization will also be removed. Continue?')) return;
-    const arc = archives.find(a => a.roundId === roundId);
-    if (!arc) return;
-    // Remove handicap rounds from this finalized round
-    const roundHcpIds = new Set();
-    (arc.participants || []).forEach(p => { roundHcpIds.add(`${roundId}|${p.playerId}`); });
-    setState(s => ({
-      ...s,
-      currentRound: { ...arc, status: 'SCORES_IN_PROGRESS' },
-      roundArchives: (s.roundArchives || []).filter(a => a.roundId !== roundId),
-      handicapRounds: s.handicapRounds.filter(r => !(r.roundId === roundId)),
-    }));
-    notify('Round reopened for editing', 'success');
-    setPage('results');
-  }
+function validArchiveLedger(ledger) {
+  return !!ledger && ['game','skins','procto'].every(k=>ledger[k]&&['pool','paid','balance'].every(v=>typeof ledger[k][v]==='number'&&Number.isFinite(ledger[k][v])));
+}
 
-  return h('div', { className: 'max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
-    h('div', { className: 'flex justify-between items-center' },
-      h('div', { className: 'text-sm text-txt-m' }, `${archives.length} finalized round${archives.length !== 1 ? 's' : ''}`),
-    ),
+function archiveLedgerStatus(archive) {
+  const ledger=archive.payoutReconciliation;
+  if (archive.skinsPayout && !archive.skinsPayout.proportional && archive.skinsPayout.perSkin===0 &&
+      archive.skinsPayout.kitty>0 && Array.isArray(archive.skinsDetail) && archive.skinsDetail.some(d=>d.grossWinner||d.netWinner))
+    return {text:'Skins need review',tone:'warning'};
+  if (!validArchiveLedger(ledger))
+    return {text:'Payout record unavailable',tone:'unknown'};
+  const categories=['game','skins','procto'].map(k=>ledger[k]);
+  if(categories.some(r=>r.balance < -0.005))return {text:'Overpaid — review',tone:'error'};
+  const remaining=categories.reduce((sum,r)=>sum+r.balance,0);
+  return remaining>0.005?{text:archiveMoney(Math.round(remaining*100)/100)+' remaining',tone:'warning'}:{text:'Fully allocated',tone:'good'};
+}
 
-    archives.length === 0
-      ? h(Card, { className: 'text-center py-8 text-txt-m' }, 'No finalized rounds yet')
-      : archives.map((ar, i) => h(Card, {
-          key: i,
-          className: 'cursor-pointer hover:border-acc transition-colors',
-        },
-          h('div', { onClick: () => setExpanded(expanded === i ? null : i) },
-            h('div', { className: 'flex justify-between items-center' },
-              h('div', null,
-                h('div', { className: 'font-medium text-sm' }, `${ar.courseName} \u2014 ${ar.gameFormat}`),
-                h('div', { className: 'text-xs text-txt-m' },
-                  new Date(ar.roundDate).toLocaleDateString(),
-                  ` \u2022 ${ar.participants?.filter(p => p.present && p.type !== 'DRAW_PLACEHOLDER').length || 0} players`,
-                  ` \u2022 ${ar.teams?.length || 0} teams`,
-                ),
-              ),
-              h('span', { className: 'text-xs text-acc' }, expanded === i ? '\u25B2' : '\u25BC'),
-            ),
-          ),
-          expanded === i && h('div', { className: 'mt-3 pt-3 border-t border-bdr space-y-2' },
-            // Team results
-            ar.teams?.map(t => {
-              const members = ar.participants?.filter(p => p.teamNo === t.teamNo) || [];
-              return h('div', { key: t.teamNo, className: 'text-sm' },
-                h('span', { className: 'font-medium' }, `Team ${t.teamNo}: `),
-                members.map(m => shortName(m.playerName)).join(', '),
-              );
-            }),
-            ar.payoutReconciliation && h(PayoutReconciliation, { ledger: ar.payoutReconciliation }),
-            ar.skinsPayout && h('p', { className: 'text-sm' }, skinsPayoutLabel(ar.skinsPayout)),
-            ar.skinsPayout && !ar.skinsPayout.proportional && ar.skinsPayout.perSkin === 0 &&
-              ar.skinsPayout.kitty > 0 && ar.skinsDetail?.some(d => d.grossWinner || d.netWinner) &&
-              h('p', { className: 'text-sm text-wrn' }, 'Archived skins were identified but not paid. If this round needs correction, reopen it, review the updated payouts and finalize again.'),
-            ar.proctoAwards?.some(a => a.baseAmount != null) && h('div', { className: 'text-sm space-y-1' },
-              h('div', { className: 'font-semibold' }, 'Procto payouts'),
-              ar.proctoAwards.map(a => h('div', { key: a.holeNo }, 'Hole ' + a.holeNo + ' · ' + (a.winner?.playerName || 'No winner') + ' · $' + a.amount + (proctoCarryLabel(a) ? ' · ' + proctoCarryLabel(a) : '')))),
-            // Payout summary if available
-            ar.playerWinnings && Object.keys(ar.playerWinnings).length > 0 && h('div', { className: 'mt-2 space-y-0.5' },
-              h('div', { className: 'text-xs font-bold text-txt-m' }, 'Payouts:'),
-              Object.entries(ar.playerWinnings)
-                .filter(([, w]) => w.total > 0)
-                .sort((a, b) => b[1].total - a[1].total)
-                .map(([pid, w]) => h('div', { key: pid, className: 'text-xs mono' },
-                  h('span', { className: 'font-medium' }, shortName(w.name)), ': ',
-                  h('span', { className: 'text-acc font-bold' }, `$${w.total.toFixed(2)}`),
-                  (w.game > 0 || w.skins > 0 || w.procto > 0) && h('span', { className: 'text-txt-d' }, ' ('),
-                  w.game > 0 && h('span', { className: 'text-txt-d' }, ` G:$${w.game.toFixed(2)}`),
-                  w.skins > 0 && h('span', { className: 'text-txt-d' }, ` S:$${Number.isInteger(w.skins) ? w.skins : w.skins.toFixed(2)}`),
-                  w.procto > 0 && h('span', { className: 'text-txt-d' }, ` P:$${w.procto.toFixed(2)}`),
-                  (w.game > 0 || w.skins > 0 || w.procto > 0) && h('span', { className: 'text-txt-d' }, ')'),
-                )),
-            ),
-            h('div', { className: 'flex items-center justify-between mt-2 pt-2 border-t border-bdr/50' },
-              h('div', { className: 'text-xs text-txt-m' },
-                `Archived ${ar.archivedHandicapCount || 0} scores`,
-                ar.skippedIncompleteCount > 0 && `, skipped ${ar.skippedIncompleteCount} incomplete`,
-                ar.finalizedAt && ` \u2022 Finalized ${new Date(ar.finalizedAt).toLocaleString()}`,
-              ),
-              h('div', { className: 'flex gap-2' },
-                !state.currentRound && h(Btn, { variant: 'secondary', className: 'text-xs', onClick: (e) => { e.stopPropagation(); undoFinalize(ar.roundId); } }, '\u21A9 Reopen'),
-                h(Btn, { variant: 'secondary', className: 'text-xs text-dng', onClick: (e) => {
-                  e.stopPropagation();
-                  if (!confirm(`Delete this archived round (${ar.courseName} - ${new Date(ar.roundDate).toLocaleDateString()})? This also removes the handicap scores that were saved with it. This cannot be undone.`)) return;
-                  setState(s => ({
-                    ...s,
-                    roundArchives: (s.roundArchives || []).filter(a => a.roundId !== ar.roundId),
-                    handicapRounds: s.handicapRounds.filter(r => r.roundId !== ar.roundId),
-                  }));
-                  notify('Archived round deleted', 'success');
-                  setExpanded(null);
-                } }, '\u{1F5D1} Delete'),
-              ),
-            ),
-          ),
-        )),
+function ArchiveStatus({archive}) {
+  const status=archiveLedgerStatus(archive);
+  return h('span',{className:'history-status '+status.tone},status.text);
+}
 
-    h(Btn, { variant: 'ghost', onClick: () => setPage('dashboard') }, '\u2190 Dashboard'),
+function filterRoundArchives(archives, query, year, course) {
+  const tokens=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return archives.filter(ar=>{
+    if(year!=='all'&&String(ar.roundDate||'').slice(0,4)!==year)return false;
+    if(course!=='all'&&String(ar.courseId??ar.courseName??'')!==course)return false;
+    const names=(ar.participants||[]).filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER').map(p=>p.playerName);
+    const haystack=[ar.roundDate,ar.courseName,ar.gameFormat,...names].join(' ').toLowerCase();
+    return tokens.every(t=>haystack.includes(t));
+  });
+}
+
+function archivedPlayerScorecard(archive, player) {
+  const cells=Array.from({length:18},(_,i)=>{
+    const score=(Array.isArray(archive.scores)?archive.scores:[]).find(s=>s.playerId===player.playerId&&s.holeNo===i+1);
+    return typeof score?.gross==='number'&&Number.isFinite(score.gross)&&score.gross>0?score.gross:null;
+  });
+  const total=items=>items.every(v=>v!==null)?items.reduce((sum,v)=>sum+v,0):null;
+  return {cells,completed:cells.filter(v=>v!==null).length,front:total(cells.slice(0,9)),back:total(cells.slice(9)),total:total(cells)};
+}
+
+function ArchivePayoutTable({archive}) {
+  const payouts=archive.playerWinnings;
+  if(!payouts||typeof payouts!=='object'||!Object.keys(payouts).length)
+    return h('p',{className:'audit-note'},'Individual payouts were not saved for this round.');
+  const entries=Object.entries(payouts).sort((a,b)=>(b[1]?.total||0)-(a[1]?.total||0));
+  const columns=['game','skins','procto','total'];
+  const sums=Object.fromEntries(columns.map(k=>[k,entries.every(([,w])=>typeof w?.[k]==='number'&&Number.isFinite(w[k]))?entries.reduce((sum,[,w])=>sum+w[k],0):null]));
+  const names=new Map((archive.participants||[]).map(p=>[String(p.playerId),p.playerName]));
+  return h('div',{className:'audit-scroll'},h('table',{className:'audit-table'},
+    h('thead',null,h('tr',null,...['Player','Team game','Skins','Proctos','Total'].map(label=>h('th',{key:label,scope:'col'},label)))),
+    h('tbody',null,...entries.map(([id,w])=>h('tr',{key:id},h('td',null,w?.name||names.get(id)||'Player '+id),...columns.map(k=>h('td',{key:k,className:k==='total'?'font-bold text-acc':''},archiveMoney(w?.[k])))))),
+    h('tfoot',null,h('tr',null,h('th',{scope:'row'},'Total'),...columns.map(k=>h('td',{key:k},archiveMoney(sums[k])))))
+  ));
+}
+
+function ArchiveScorecard({archive}) {
+  const players=(archive.participants||[]).filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER').sort((a,b)=>(a.teamNo||99)-(b.teamNo||99)||String(a.playerName||'').localeCompare(String(b.playerName||'')));
+  if(!players.length||!Array.isArray(archive.scores)||!archive.scores.length)return h('p',{className:'audit-note'},'Hole-by-hole scores were not saved for this round.');
+  const skins=new Map((Array.isArray(archive.skinsDetail)?archive.skinsDetail:[]).map(d=>[d.holeNo,d]));
+  return h(React.Fragment,null,
+    h('p',{className:'audit-note'},'Original archived gross scores. Incomplete totals show a dash. Draw placeholders are excluded; the source player appears once.'),
+    h('div',{className:'audit-scroll'},h('table',{className:'audit-table audit-scorecard'},
+      h('thead',null,h('tr',null,...['Player','Team','CH',...Array.from({length:9},(_,i)=>i+1),'Out',...Array.from({length:9},(_,i)=>i+10),'In','Total','Done'].map(label=>h('th',{key:label,scope:'col'},label)))),
+      h('tbody',null,...players.map(p=>{
+        const score=archivedPlayerScorecard(archive,p);
+        const cell=(v,i)=>{
+          const skin=skins.get(i+1);
+          const gross=skin?.grossWinner?.playerId===p.playerId,net=skin?.netWinner?.playerId===p.playerId;
+          const cls=gross&&net?'both-skins':gross?'gross-skin':net?'net-skin':'';
+          return h('td',{key:i,className:cls,title:gross&&net?'Gross and net skin':gross?'Gross skin':net?'Net skin':undefined},v??'—');
+        };
+        return h('tr',{key:p.playerId},
+          h('td',null,h('strong',null,p.playerName||'Player '+p.playerId)),
+          h('td',null,p.tagger?'Tagger':p.teamNo??'—'),h('td',null,p.courseHandicap??'—'),
+          ...score.cells.slice(0,9).map(cell),h('td',{className:'font-bold'},score.front??'—'),
+          ...score.cells.slice(9).map((v,i)=>cell(v,i+9)),h('td',{className:'font-bold'},score.back??'—'),
+          h('td',{className:'font-bold'},score.total??'—'),h('td',null,score.completed+'/18'));
+      }))
+    )),
+    skins.size>0 && h('div',{className:'flex flex-wrap gap-2 text-xs'},...[
+      ['#ffe0a0','Gross skin'],['#c0e8ff','Net skin'],['#b8f0d8','Both']
+    ].map(([background,label])=>h('span',{key:label,style:{background,padding:'4px 8px',borderRadius:'5px'}},label)))
   );
+}
+
+function ArchiveCompetition({archive}) {
+  const teamScores=archive.teamScores;
+  const teams=archive.teams||[];
+  const players=archive.participants||[];
+  const skins=Array.isArray(archive.skinsDetail)?archive.skinsDetail.filter(d=>d.grossWinner||d.netWinner):null;
+  const proctos=Array.isArray(archive.proctoAwards)?archive.proctoAwards:null;
+  return h(React.Fragment,null,
+    h('h3',{className:'audit-section-title'},'Team standings'),
+    teams.length?h('div',{className:'audit-scroll'},h('table',{className:'audit-table'},
+      h('thead',null,h('tr',null,...['Team','Players','Front','Back','Total'].map(l=>h('th',{key:l,scope:'col'},l)))),
+      h('tbody',null,...teams.map(t=>{
+        const score=Array.isArray(teamScores)?teamScores.find(x=>x.teamNo===t.teamNo):null;
+        const names=players.filter(p=>p.teamNo===t.teamNo&&p.present).map(p=>shortName(p.playerName)+(p.type==='DRAW_PLACEHOLDER'?' (Draw)':''));
+        return h('tr',{key:t.teamNo},h('td',null,'Team '+t.teamNo),h('td',{style:{textAlign:'left',whiteSpace:'normal'}},names.join(', ')||'—'),h('td',null,score?.front9Score??'—'),h('td',null,score?.back9Score??'—'),h('td',{className:'font-bold'},score?.total18Score??'—'));
+      }))
+    )):h('p',{className:'audit-note'},'No teams recorded.'),
+    h('h3',{className:'audit-section-title'},'Skins'),
+    archive.skinsPayout&&h('p',{className:'audit-note'},skinsPayoutLabel(archive.skinsPayout)),
+    skins?.length?h('div',{className:'audit-scroll'},h('table',{className:'audit-table'},
+      h('thead',null,h('tr',null,...['Hole','Gross winner','Net winner'].map(l=>h('th',{key:l,scope:'col'},l)))),
+      h('tbody',null,...skins.map(d=>h('tr',{key:d.holeNo},h('td',null,d.holeNo),h('td',null,d.grossWinner?shortName(d.grossWinner.playerName)+' ('+d.grossScore+')':'—'),h('td',null,d.netWinner?shortName(d.netWinner.playerName)+' ('+d.netScore+')':'—'))))
+    )):h('p',{className:'audit-note'},skins?'No skins won.':'Skins detail was not saved.'),
+    h('h3',{className:'audit-section-title'},'Proctos'),
+    proctos?.length?h('div',{className:'audit-scroll'},h('table',{className:'audit-table'},
+      h('thead',null,h('tr',null,...['Hole','Winner','Base','Payout','Carry'].map(l=>h('th',{key:l,scope:'col'},l)))),
+      h('tbody',null,...proctos.map(a=>h('tr',{key:a.holeNo},h('td',null,a.holeNo),h('td',null,a.winner?.playerName||'No winner'),h('td',null,archiveMoney(a.baseAmount)),h('td',null,a.winner?archiveMoney(a.amount):'—'),h('td',null,a.baseAmount!=null?proctoCarryLabel(a)||'—':'—'))))
+    )):h('p',{className:'audit-note'},proctos?'No Procto holes recorded.':'Procto detail was not saved.')
+  );
+}
+
+function ArchiveRoundDetail({archive,allowReopen,onReopen,onDelete}) {
+  const [tab,setTab]=useState('payouts');
+  const review=archiveLedgerStatus(archive);
+  return h('div',{className:'history-detail'},
+    h('div',{className:'history-tabs','aria-label':'Archived round sections'},...[
+      ['payouts','Payouts'],['scorecard','Scorecard'],['competition','Teams & prizes']
+    ].map(([id,label])=>h('button',{key:id,type:'button',className:tab===id?'selected':'','aria-pressed':tab===id,onClick:()=>setTab(id)},label))),
+    tab==='payouts'&&h(React.Fragment,null,
+      validArchiveLedger(archive.payoutReconciliation)?h(PayoutReconciliation,{ledger:archive.payoutReconciliation}):h('p',{className:'audit-note'},'Payout reconciliation was not saved.'),
+      archive.skinsPayout&&h('p',{className:'audit-note'},skinsPayoutLabel(archive.skinsPayout)),
+      review.text==='Skins need review'&&h('p',{className:'audit-note warning'},'Skins were identified but not paid. Reopen only if you need to correct the recorded payouts.'),
+      h('h3',{className:'audit-section-title'},'Player payouts'),h(ArchivePayoutTable,{archive}),
+      h('p',{className:'audit-note'},'Historical amounts are displayed as stored, not recalculated using current league settings.')),
+    tab==='scorecard'&&h(ArchiveScorecard,{archive}),
+    tab==='competition'&&h(ArchiveCompetition,{archive}),
+    h('div',{className:'flex flex-wrap justify-between items-center gap-2 mt-3 pt-3 border-t border-bdr'},
+      h('div',{className:'audit-note'},
+        (archive.archivedHandicapCount??'Unknown')+' handicap records',
+        archive.skippedIncompleteCount>0&&' · '+archive.skippedIncompleteCount+' incomplete',
+        archive.scoringVersion&&' · v'+archive.scoringVersion,
+        archive.finalizedAt&&h('div',null,'Finalized '+new Date(archive.finalizedAt).toLocaleString())),
+      h('div',{className:'flex gap-2'},
+        allowReopen&&h(Btn,{variant:'secondary',onClick:onReopen},'↩ Reopen'),
+        archive.roundId!=null&&h(Btn,{variant:'secondary',className:'text-dng',onClick:onDelete},'Delete')))
+  );
+}
+
+function HistoryPage() {
+  const {state,setState,setPage,notify}=useApp();
+  const archives=[...(state.roundArchives||[])].sort((a,b)=>String(b.roundDate||'').localeCompare(String(a.roundDate||''))||String(b.finalizedAt||'').localeCompare(String(a.finalizedAt||'')));
+  const [expanded,setExpanded]=useState(null);
+  const [query,setQuery]=useState('');
+  const [year,setYear]=useState('all');
+  const [course,setCourse]=useState('all');
+  const years=[...new Set(archives.map(a=>String(a.roundDate||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
+  const courses=[...new Map(archives.map(a=>[String(a.courseId??a.courseName??''),a.courseName||a.courseId||'Unknown course'])).entries()].filter(([id])=>id).sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+  const visible=filterRoundArchives(archives,query,year,course);
+  function undoFinalize(ar) {
+    if(state.currentRound||ar.roundId==null)return;
+    if(!confirm('This will reopen the round for editing and remove it from the archives. Its handicap records will be removed until you finalize it again. Continue?'))return;
+    setState(s=>s.currentRound?s:({...s,currentRound:{...ar,status:'SCORES_IN_PROGRESS'},roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)}));
+    notify('Round reopened for editing','success');setPage('results');
+  }
+  function deleteArchive(ar){
+    if(ar.roundId==null||!confirm('Delete this archived round ('+ar.courseName+' - '+ar.roundDate+')? This also removes its saved handicap records. This cannot be undone.'))return;
+    setState(s=>({...s,roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)}));
+    setExpanded(null);notify('Archived round deleted','success');
+  }
+  return h('div',{className:'history-page max-w-[1400px] mx-auto px-6 py-4 space-y-3'},
+    h(Card,null,h('div',{className:'history-filters'},
+      h('label',null,'Search rounds',h('input',{type:'search',value:query,placeholder:'Player, course, date or format',onChange:e=>{setQuery(e.target.value);setExpanded(null);}})),
+      h('label',null,'Year',h('select',{value:year,onChange:e=>{setYear(e.target.value);setExpanded(null);}},h('option',{value:'all'},'All years'),...years.map(y=>h('option',{key:y,value:y},y)))),
+      h('label',null,'Course',h('select',{value:course,onChange:e=>{setCourse(e.target.value);setExpanded(null);}},h('option',{value:'all'},'All courses'),...courses.map(([id,name])=>h('option',{key:id,value:id},name)))),
+      h(Btn,{variant:'secondary',onClick:()=>{setQuery('');setYear('all');setCourse('all');setExpanded(null);}},'Clear filters'))),
+    h('div',{className:'text-sm text-txt-m',role:'status'},visible.length+' of '+archives.length+' finalized rounds'),
+    visible.length===0?h(Card,{className:'text-center py-8 text-txt-m'},archives.length?'No matching rounds. Try changing the filters.':'No finalized rounds yet'):
+    visible.map(ar=>{
+      const key=String(ar.roundId??'legacy')+'|'+archives.indexOf(ar);
+      const open=expanded===key;
+      const playerCount=(ar.participants||[]).filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER').length;
+      return h(Card,{key,className:'history-card'},
+        h('button',{type:'button',className:'history-row','aria-expanded':open,onClick:()=>setExpanded(open?null:key)},
+          h('div',null,h('div',{className:'history-course'},ar.courseName||'Unknown course'),h('div',{className:'history-meta'},String(ar.roundDate||'Unknown date')+' · '+playerCount+' players · '+(ar.teams?.length||0)+' teams'),h('div',{className:'history-meta'},ar.gameFormat||'Unknown format')),
+          h(ArchiveStatus,{archive:ar}),h('span',{className:'history-chevron text-acc','aria-hidden':true},open?'▲':'▼')),
+        open&&h(ArchiveRoundDetail,{key,archive:ar,allowReopen:!state.currentRound&&ar.roundId!=null,onReopen:()=>undoFinalize(ar),onDelete:()=>deleteArchive(ar)}));
+    }),
+    h(Btn,{variant:'ghost',onClick:()=>setPage('dashboard')},'← Dashboard'));
 }
 
 
@@ -4130,6 +4236,24 @@ if ('serviceWorker' in navigator) {
  return navigator.serviceWorker.ready;
  }).then(()=>{window.blitzOfflineReady=true;window.dispatchEvent(new Event('blitzready'));}).catch(console.error);
 }
+// Pointer event fallback for installed/hybrid devices that misreport hover capability.
+let blitzHoveredButton = null;
+function clearBlitzPointerHover() {
+  if (blitzHoveredButton) blitzHoveredButton.classList.remove('blitz-pointer-hover');
+  blitzHoveredButton = null;
+}
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') { clearBlitzPointerHover(); return; }
+  const button = e.target?.closest?.('button');
+  if (button === blitzHoveredButton) return;
+  clearBlitzPointerHover();
+  if (button && !button.disabled) { blitzHoveredButton = button; button.classList.add('blitz-pointer-hover'); }
+});
+document.addEventListener('pointerout', e => {
+  if (blitzHoveredButton && !blitzHoveredButton.contains(e.relatedTarget)) clearBlitzPointerHover();
+});
+document.addEventListener('pointercancel', clearBlitzPointerHover);
+window.addEventListener('blur', clearBlitzPointerHover);
 ReactDOM.render(h(App), document.getElementById('root'));
 </script>
 </body>
