@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.6.1">
+<link rel="stylesheet" href="./utilities.css?v=2.6.2">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -205,6 +205,61 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .audit-section-title{font-size:14px;font-weight:750;margin:12px 0 5px}
 @media(max-width:680px){.history-filters{grid-template-columns:1fr 1fr}.history-filters label:first-child{grid-column:1/-1}.history-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.history-row .history-status{grid-column:1;grid-row:2;justify-self:start}.history-row .history-chevron{grid-column:2;grid-row:1/3}.history-detail{padding:10px 2px}.audit-table th,.audit-table td{padding:7px 8px}}
 </style>
+<style>
+/* v2.6.2: readable report preview and print-safe document layout. */
+.blitz-main>div.report-page{max-width:1120px!important;margin:0 auto!important;padding:16px!important}
+.report-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.report-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;flex:1 1 100%}
+.report-toggle{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#49656a;padding:5px}
+.report-paper{background:white;color:#152e33;border:1px solid #cbdad4;border-radius:12px;padding:20px;box-shadow:0 2px 8px #0c364012;min-width:0}
+.report-header{display:flex;align-items:center;gap:14px;border-bottom:2px solid #13795b!important;padding-bottom:12px;margin-bottom:12px}
+.report-header img{width:78px;height:68px;object-fit:contain;flex-shrink:0}
+.report-header h1{font-size:25px;font-weight:800;line-height:1.15;margin:2px 0}
+.report-header p{font-size:13px;color:#49656a}.report-kicker{font-size:10px;font-weight:750;letter-spacing:.08em;color:#13795b}
+.report-state{margin-left:auto;align-self:flex-start;text-align:right;font-size:13px;font-weight:750;color:#13795b;white-space:nowrap}
+.report-state small,.report-payout-table td small{display:block;font-size:11px;font-weight:400;color:#49656a}
+.report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.report-metric{padding:10px;border:1px solid #cbdad4;border-radius:8px;background:#edf4f0;min-width:0}
+.report-metric-label{font-size:11px;font-weight:650;color:#49656a}.report-metric strong{font-size:19px;font-variant-numeric:tabular-nums}
+.report-section{margin:14px 0}.report-section h3{font-size:15px;font-weight:750;margin-bottom:6px;color:#0c3640}
+.report-scroll{max-width:100%;overflow:auto;border:1px solid #cbdad4;border-radius:8px}
+.report-scroll>table{margin:0!important}
+.report-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.report-table th,.report-table td{padding:7px 8px;text-align:right;border-bottom:1px solid #dce8e4;white-space:nowrap}
+.report-table th{background:#0c3640;color:white;font-size:11px;font-weight:700}
+.report-table td:first-child,.report-table th:first-child{text-align:left;white-space:normal;min-width:110px;overflow-wrap:anywhere}
+.report-table tbody tr:nth-child(even){background:#f3f7f4}
+.report-table tfoot th,.report-table tfoot td{background:#e1f1e8;color:#0c3640;font-weight:750}
+.report-table .report-cash{background:#e1f1e8;color:#0c5946;font-weight:800}
+.report-table th.report-cash{background:#13795b;color:white}
+.report-table .report-negative{color:#a52c20;font-weight:650}
+.report-checkoff{text-align:center!important;font-size:18px}
+.report-note{font-size:12px;color:#49656a;margin:6px 0;line-height:1.45}
+.report-warning{font-size:12px;font-weight:650;background:#fff0d3;color:#80530a;border:1px solid #e9cb8f;border-radius:7px;padding:8px;margin:7px 0}
+.report-score-table td,.report-score-table th{text-align:center;padding:6px 4px;min-width:24px}
+.report-score-table sup{font-size:7px;color:#0c3640;font-weight:750}
+.report-score-table .gross-skin{background:#ffe0a0}.report-score-table .net-skin{background:#c0e8ff}.report-score-table .both-skins{background:#b8f0d8}
+.report-competition .audit-table td{white-space:normal}
+@media(max-width:680px){.report-paper{padding:12px}.report-header{flex-wrap:wrap;gap:8px}.report-header img{width:52px;height:50px}.report-header h1{font-size:20px}.report-state{margin-left:0;text-align:left;flex-basis:100%}.report-state small{display:inline;margin-left:8px}.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.report-metric strong{font-size:17px}.report-table{min-width:580px}.report-actions{gap:5px}}
+@media print{
+  @page blitzReport{size:letter portrait;margin:0.45in}
+  html:has(.report-page),body:has(.report-page),#root:has(.report-page),.blitz-shell:has(.report-page),.blitz-main:has(.report-page){height:auto!important;width:auto!important;max-width:none!important;overflow:visible!important;display:block!important;background:white!important;padding:0!important;margin:0!important}
+  .blitz-shell:has(.report-page)>.blitz-topbar,.blitz-shell:has(.report-page)>.blitz-sidebar,.blitz-shell:has(.report-page)>.blitz-bottom,.blitz-shell:has(.report-page)>.fixed,.report-no-print{display:none!important}
+  .blitz-main>div.report-page{width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+  .report-paper{page:blitzReport;border:0;box-shadow:none;padding:0;border-radius:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .report-header{break-inside:avoid;display:flex!important;flex-wrap:nowrap!important}
+  .report-header img{width:57px;height:49px}.report-header h1{font-size:20px}.report-state{margin-left:auto;text-align:right;flex-basis:auto}
+  .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr));break-inside:avoid}.report-metric{padding:6px}.report-metric strong{font-size:15px}
+  .report-scroll,.report-paper .audit-scroll{overflow:visible!important;border:0;border-radius:0}
+  .report-paper table,.report-paper .audit-table,.report-paper .report-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto;font-size:9pt}
+  .report-paper th,.report-paper td{padding:3px 4px!important;font-size:9pt!important;white-space:normal!important;overflow-wrap:anywhere;min-width:0!important}
+  .report-paper thead{display:table-header-group}.report-paper tfoot{display:table-row-group}.report-paper tr{break-inside:avoid;page-break-inside:avoid}
+  .report-paper h3{break-after:avoid;page-break-after:avoid}.report-score-section{break-inside:auto}
+  .report-score-table td:not(:first-child),.report-score-table th:not(:first-child){white-space:nowrap!important;padding:3px 2px!important;font-size:8pt!important}
+  .report-note,.report-warning{font-size:9pt}.report-section{margin:9px 0}
+  .report-payout-table td small{font-size:8pt}.report-checkoff{font-size:12pt!important}
+}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -213,7 +268,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.6.1';
+const APP_VERSION = '2.6.2';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -551,6 +606,11 @@ function useApp() { return useContext(AppCtx); }
 function App() {
   const [state, _setState] = useState(loadState);
   const [page, setPage] = useState('dashboard');
+  const [reportRequest,setReportRequest]=useState(null);
+  const openReport=useCallback((archive=null,mode='daily',back='results')=>{
+    setReportRequest({archive,mode,back});
+    setPage('report');
+  },[]);
   const mainScrollRef=useRef(null);
   useEffect(()=>{if(mainScrollRef.current)mainScrollRef.current.scrollTop=0;},[page]);
   const [profile,setProfile]=useState(null);
@@ -644,7 +704,7 @@ function App() {
     setTimeout(() => setToast(null), 3000);
   }, []);
 
-  const ctx = useMemo(() => ({ state, setState, page, setPage, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError }), [state, setState, page, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError]);
+  const ctx = useMemo(() => ({ state, setState, page, setPage, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport }), [state, setState, page, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport]);
 
   return h(AppCtx.Provider, { value: ctx },
     h('div', { className: 'blitz-shell flex flex-col h-full' },
@@ -664,6 +724,7 @@ function App() {
         page === 'tee-defaults' && h(TeeDefaultsPage),
         page === 'payout-schedule' && h(PayoutSchedulePage),
         page === 'snapshot' && h(SnapshotPage),
+        page === 'report' && h(RoundReportPage),
         page === 'history' && h(HistoryPage),
         page === 'leaderboard' && h(LeaderboardPage),
         page === 'settings' && h(SettingsPage),
@@ -692,7 +753,7 @@ function Header({online,pending,driveStatus}) {
     teams: 'Team Builder', scores: 'Score Entry', results: 'Results',
     handicaps: 'Handicaps', courses: 'Course Management',
     finalize: 'Finalize Round', 'tee-defaults': 'Tee Defaults',
-    'payout-schedule': 'Payout Schedule', snapshot: 'Round Snapshot',
+    'payout-schedule': 'Payout Schedule', snapshot: 'Detailed Scorecard', report: 'Round Reports',
     history: 'Round History', leaderboard: 'Season Leaderboard',
     settings: 'Settings'
   };
@@ -795,10 +856,11 @@ function DesktopNav(){const {page,setPage}=useApp();
  ...groups.map(([name,items])=>h('section',{key:name},h('div',{className:'blitz-nav-label'},name),...items.map(([id,label])=>h('button',{key:id,className:page===id?'selected':'','aria-current':page===id?'page':undefined,onClick:()=>setPage(id)},label)))),
  h('div',{className:'blitz-sidebar-version'},'THE BLITZ · v'+APP_VERSION));}
 function Dashboard() {
-  const { state, setPage, notify, setProfile } = useApp();
+  const { state, setPage, notify, setProfile, openReport } = useApp();
   const activePlayers = state.players.filter(p => p.active).length;
   const totalRounds = state.handicapRounds.length;
   const cr = state.currentRound;
+  const latestArchive=[...(state.roundArchives||[])].sort((a,b)=>String(b.roundDate||'').localeCompare(String(a.roundDate||''))||String(b.finalizedAt||'').localeCompare(String(a.finalizedAt||'')))[0];
 
   return h('div', { className: 'dashboard-compact max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
     // Hero
@@ -866,7 +928,7 @@ function Dashboard() {
       h('div', { className: 'mt-3 flex gap-2' },
         h('span', { className: 'text-xs text-txt-m self-center' }, `${cr.participants.filter(p => p.present && p.type !== 'DRAW_PLACEHOLDER').length} players · ${cr.teams.length} teams`),
         h(Btn, { variant: 'primary', onClick: () => setPage(cr.status === 'SCORES_IN_PROGRESS' ? 'scores' : cr.status === 'TEAMS_ASSIGNED' ? 'scores' : cr.status === 'FINALIZED' ? 'results' : 'round-setup') }, 'Resume Round'),
-        h(Btn, {variant:'secondary', onClick:()=>setPage('snapshot')}, 'Round snapshot'),
+        h(Btn, {variant:'secondary', onClick:()=>openReport(null,'daily','dashboard')}, 'Round reports'),
       )
     ) : h(Card, null,
       h('div', { className: 'home-round-empty' },
@@ -875,7 +937,7 @@ function Dashboard() {
       )
     ),
 
-    (state.roundArchives||[]).length>0 && h(Card,{className:'home-round-empty'},h('div',null,h('h3',{className:'font-semibold'},'Round history'),h('p',{className:'text-sm text-txt-m'},'Review finalized scorecards and payouts.')),h(Btn,{variant:'secondary',onClick:()=>setPage('history')},'View rounds')),
+    latestArchive && h(Card,{className:'home-round-empty'},h('div',null,h('h3',{className:'font-semibold'},'Round history'),h('p',{className:'text-sm text-txt-m'},'Review finalized scorecards and payouts.')),h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:'secondary',onClick:()=>openReport(latestArchive,'daily','dashboard')},'Latest report'),h(Btn,{variant:'secondary',onClick:()=>setPage('history')},'View rounds'))),
     h('div',{className:'flex justify-between items-center gap-2'},h('h3',{className:'font-bold'},'League insights'),h(Btn,{variant:'secondary',onClick:()=>setPage('leaderboard')},'View League Analytics')),
     h(HomeInsights),
   );
@@ -2112,7 +2174,7 @@ function proctoCarryLabel(award) {
 }
 
 function ResultsPage() {
-  const { state, setState, setPage, notify } = useApp();
+  const { state, setState, setPage, notify, openReport } = useApp();
   const cr = state.currentRound;
   const [tab, setTab] = useState('summary');
 
@@ -2141,7 +2203,7 @@ function ResultsPage() {
     { id: 'skins', label: `Skins (${totalSkinsWon})` },
     { id: 'proctos', label: 'Proctos' },
     { id: 'payouts', label: 'Payouts' },
-    { id: 'email', label: '\u2709 Email Snapshot' },
+    { id: 'email', label: 'Reports' },
   ];
 
   return h('div', { className: 'max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
@@ -2355,56 +2417,19 @@ function ResultsPage() {
 
     // ═══ PAYOUTS TAB ═══
     tab === 'payouts' && h(Card, null,
-      h('h3', { className: 'font-semibold mb-3' }, 'Player Winnings'),
-      h('table', { className: 'w-full text-sm' },
-        h('thead', null,
-          h('tr', { className: 'text-[11px] font-bold text-txt-m uppercase tracking-wide bg-bg-alt border-b-2 border-bdr' },
-            h('th', { className: 'text-left py-2.5 px-4' }, 'Player'),
-            h('th', { className: 'text-right py-2.5 px-4' }, 'Game'),
-            h('th', { className: 'text-right py-2.5 px-4' }, 'Skins'),
-            h('th', { className: 'text-right py-2.5 px-4' }, 'Procto'),
-            h('th', { className: 'text-right py-2.5 px-4' }, 'Total'),
-            h('th', { className: 'text-right py-2.5 px-4 font-extrabold', style: { background: 'var(--accent)', color: '#fff', borderRadius: '4px' } }, 'Rounded'),
-            h('th', { className: 'text-right py-2.5 px-4' }, '+/-'),
-          ),
-        ),
-        h('tbody', null,
-          Object.entries(playerWinnings)
-            .sort((a, b) => b[1].total - a[1].total)
-            .map(([pid, pw]) => {
-              if (pw.total === 0 && pw.game === 0) return null;
-              const rounded = Math.round(pw.total);
-              return h('tr', { key: pid, className: `border-b border-bdr/40 ${pw.total > 0 ? '' : 'text-txt-d'}` },
-                h('td', { className: 'py-3 px-4 font-semibold' }, shortName(pw.name)),
-                h('td', { className: 'text-right py-3 px-4 mono' }, pw.game > 0 ? `$${pw.game.toFixed(2)}` : ''),
-                h('td', { className: 'text-right py-3 px-4 mono' }, pw.skins > 0 ? `$${pw.skins}` : ''),
-                h('td', { className: 'text-right py-3 px-4 mono' }, pw.procto > 0 ? `$${pw.procto.toFixed(2)}` : ''),
-                h('td', { className: 'text-right py-3 px-4 mono text-txt-m' }, pw.total > 0 ? `$${pw.total.toFixed(2)}` : ''),
-                h('td', { className: 'text-right py-3 px-4 mono font-extrabold text-acc text-base' }, rounded > 0 ? `$${rounded}` : ''),
-                (() => {
-                  const buyIn = (pw.game > 0 || (!cr.participants.find(pp => pp.playerId === parseInt(pid))?.tagger && cr.participants.find(pp => pp.playerId === parseInt(pid))?.courseHandicap != null) ? cr.gameFee : 0) + cr.skinsFee + cr.proctoFee;
-                  const net = rounded - buyIn;
-                  return h('td', { className: `text-right py-3 px-4 mono font-bold ${net > 0 ? 'text-acc' : net < 0 ? 'text-dng' : 'text-txt-d'}` },
-                    net > 0 ? `+$${net}` : net < 0 ? `-$${Math.abs(net)}` : '$0');
-                })(),
-              );
-            })
-            .filter(Boolean)
-        ),
-      ),
-      h(PayoutReconciliation, { ledger: reconciliation }),
+      h('div',{className:'audit-summary'},h('h3',{className:'font-semibold'},'Player payouts'),
+        h(Btn,{onClick:()=>openReport(null,'payout','results')},'Open payout sheet')),
+      h(ReportCashSummary,{round:{...cr,payoutReconciliation:reconciliation,skinsPayout,skinsDetail},rows:reportPlayerRows({...cr,playerWinnings})}),
+      h(ReportPayoutTable,{rows:reportPlayerRows({...cr,playerWinnings})}),
+      h(PayoutReconciliation,{ledger:reconciliation}),
     ),
-
-    // ═══ EMAIL SNAPSHOT TAB ═══
-    tab === 'email' && h(Card, { className: 'text-center py-8 space-y-4' },
-      h('div', { className: 'text-4xl' }, '\u2709'),
-      h('div', { className: 'text-lg font-bold' }, 'Daily Email Snapshot'),
-      h('div', { className: 'text-sm text-txt-m max-w-md mx-auto' },
-        'Opens the full-page snapshot with every player\u2019s scorecard, skins detail, proctos, team standings, and per-player winnings. You can copy it to paste into an email or print it as a PDF.'
-      ),
-      h(Btn, { variant: 'primary', onClick: () => setPage('snapshot'), className: 'text-base px-8 py-3' }, 'Open Email Snapshot'),
-    ),
-
+    tab === 'email' && h(Card,{className:'space-y-3'},
+      h('h3',{className:'font-semibold'},'Daily reporting'),
+      h('p',{className:'text-sm text-txt-m'},'Print a cash distribution checklist, or share the daily results with standings, prizes and scorecards.'),
+      h('div',{className:'flex flex-wrap gap-2'},
+        h(Btn,{onClick:()=>openReport(null,'daily','results')},'Daily results'),
+        h(Btn,{variant:'secondary',onClick:()=>openReport(null,'payout','results')},'Payout sheet'),
+        h(Btn,{variant:'ghost',onClick:()=>setPage('snapshot')},'Wide scorecard snapshot'))),
     // Navigation
     h('div', { className: 'flex justify-between' },
       h(Btn, { variant: 'secondary', onClick: () => setPage('scores') }, '\u2190 Scores'),
@@ -2734,7 +2759,7 @@ function SettingsPage() {
 // ═══════════════════════════════════════════════════════════════════
 
 function FinalizePage() {
-  const { state, setState, notify, setPage } = useApp();
+  const { state, setState, notify, setPage, openReport } = useApp();
   const cr = state.currentRound;
   const [confirmed, setConfirmed] = useState(false);
   const [finalizing, setFinalizing] = useState(false);
@@ -2812,6 +2837,8 @@ function FinalizePage() {
       skippedIncompleteCount: incompletePlayers.length,
       playerWinnings: outcome.playerWinnings,
       teamScores: outcome.teamScores,
+      gamePayouts: outcome.gamePayouts,
+      payoutMode: outcome.payoutMode,
       skinsDetail: outcome.skinsDetail,
       skinsPayout: outcome.skinsPayout,
       payoutReconciliation: outcome.reconciliation,
@@ -2866,7 +2893,7 @@ function FinalizePage() {
       h('div',{className:'audit-summary'},h('h3',{className:'font-semibold'},'Payout review'),h(ArchiveStatus,{archive:{payoutReconciliation:outcome.reconciliation,skinsPayout:outcome.skinsPayout,skinsDetail:outcome.skinsDetail}})),
       h(PayoutReconciliation, { ledger: outcome.reconciliation }),
       h('p',{className:'audit-note'},'Remaining amounts are not additional payouts. Review kitty and unawarded amounts before settling.'),
-      h(Btn,{variant:'secondary',onClick:()=>setPage('results')},'Review results')),
+      h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:'secondary',onClick:()=>setPage('results')},'Review results'),h(Btn,{variant:'secondary',onClick:()=>openReport(null,'payout','finalize')},'Open payout sheet'))),
 
     // Completion status
     h(Card, null,
@@ -3901,9 +3928,11 @@ function ArchiveCompetition({archive}) {
 }
 
 function ArchiveRoundDetail({archive,allowReopen,onReopen,onDelete}) {
+  const {openReport}=useApp();
   const [tab,setTab]=useState('payouts');
   const review=archiveLedgerStatus(archive);
   return h('div',{className:'history-detail'},
+    h('div',{className:'flex flex-wrap gap-2 mb-3'},h(Btn,{onClick:()=>openReport(archive,'daily','history')},'Daily report'),h(Btn,{variant:'secondary',onClick:()=>openReport(archive,'payout','history')},'Payout sheet')),
     h('div',{className:'history-tabs','aria-label':'Archived round sections'},...[
       ['payouts','Payouts'],['scorecard','Scorecard'],['competition','Teams & prizes']
     ].map(([id,label])=>h('button',{key:id,type:'button',className:tab===id?'selected':'','aria-pressed':tab===id,onClick:()=>setTab(id)},label))),
@@ -3926,6 +3955,204 @@ function ArchiveRoundDetail({archive,allowReopen,onReopen,onDelete}) {
         archive.roundId!=null&&h(Btn,{variant:'secondary',className:'text-dng',onClick:onDelete},'Delete')))
   );
 }
+
+// Read-only reports: archives use saved data only, never today's course or payout schedule.
+function reportRoundData(round,outcome) {
+  if(!outcome)return round;
+  return {...round,playerWinnings:outcome.playerWinnings,teamScores:outcome.teamScores,
+    skinsDetail:outcome.skinsDetail,skinsPayout:outcome.skinsPayout,proctoAwards:outcome.proctoAwards,
+    payoutReconciliation:outcome.reconciliation,gamePayouts:outcome.gamePayouts,payoutMode:outcome.payoutMode};
+}
+
+function reportNumber(v) {
+  return typeof v==='number'&&Number.isFinite(v)?v:null;
+}
+function reportFee(v) {
+  if(v==null||typeof v==='boolean'||(typeof v==='string'&&!v.trim()))return null;
+  const n=Number(v);
+  return Number.isFinite(n)&&n>=0?n:null;
+}
+function reportMoney(v) {
+  return v==null?'—':archiveMoney(Math.round(v*100)/100);
+}
+function reportPlayerRows(round) {
+  const people=Array.isArray(round.participants)?round.participants:[];
+  const real=people.filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER');
+  const draws=new Set(people.filter(p=>p.type==='DRAW_PLACEHOLDER').map(p=>String(p.playerId)));
+  const byId=new Map(real.map(p=>[String(p.playerId),p]));
+  const winnings=round.playerWinnings&&typeof round.playerWinnings==='object'?round.playerWinnings:{};
+  const ids=[...new Set([...byId.keys(),...Object.keys(winnings).filter(id=>!draws.has(id))])];
+  const fees=[round.gameFee,round.skinsFee,round.proctoFee].map(reportFee);
+  return ids.map(id=>{
+    const p=byId.get(id),w=winnings[id];
+    const prize=reportNumber(w?.total),cash=prize===null?null:Math.round(prize);
+    // Match the existing game-pool and league entry fee convention, even for taggers.
+    const entry=p&&fees.every(v=>v!==null)?(p.tagger||p.courseHandicap==null?0:fees[0])+fees[1]+fees[2]:null;
+    return {id,name:w?.name||p?.playerName||'Player '+id,team:p?.tagger?'Tagger':p?.teamNo??'—',
+      game:reportNumber(w?.game),skins:reportNumber(w?.skins),procto:reportNumber(w?.procto),
+      prize,cash,entry,net:cash===null||entry===null?null:cash-entry};
+  }).sort((a,b)=>String(a.name).localeCompare(String(b.name))||a.id.localeCompare(b.id));
+}
+const REPORT_COLUMNS=[['game','Team game'],['skins','Skins'],['procto','Proctos'],['prize','Calculated'],['cash','Cash payout'],['entry','Entry'],['net','Net cash']];
+function reportTotals(rows) {
+  return Object.fromEntries(REPORT_COLUMNS.map(([k])=>[k,rows.length&&rows.every(r=>r[k]!==null)?rows.reduce((sum,r)=>sum+r[k],0):null]));
+}
+function reportCashCheck(round,rows) {
+  const totals=reportTotals(rows), ledger=round.payoutReconciliation;
+  const complete=validArchiveLedger(ledger)&&totals.cash!==null&&totals.prize!==null;
+  if(!complete)return null;
+  const collected=['game','skins','procto'].reduce((sum,k)=>sum+ledger[k].pool,0);
+  const allocated=['game','skins','procto'].reduce((sum,k)=>sum+ledger[k].paid,0);
+  const cent=n=>Math.round(n*100)/100;
+  return {collected:cent(collected),allocated:cent(allocated),cash:totals.cash,
+    roundingDelta:cent(totals.cash-allocated),cashBalance:cent(collected-totals.cash),
+    reportedDelta:cent(totals.prize-allocated)};
+}
+
+function ReportCashSummary({round,rows}) {
+  const check=reportCashCheck(round,rows);
+  const status=archiveLedgerStatus(round);
+  const ledger=validArchiveLedger(round.payoutReconciliation)?round.payoutReconciliation:null;
+  const ledgerSum=k=>ledger?['game','skins','procto'].reduce((sum,id)=>sum+ledger[id][k],0):null;
+  return h('div',{className:'report-cash-summary'},
+    h('div',{className:'report-metrics'},...[
+      ['Collected',ledgerSum('pool')],['Calculated prizes',ledgerSum('paid')],['Cash payout',reportTotals(rows).cash],
+      ['After cash payout',check?.cashBalance]
+    ].map(([label,value])=>h('div',{key:label,className:'report-metric'},h('div',{className:'report-metric-label'},label),h('strong',{className:value<0?'text-dng':''},reportMoney(value))))),
+    h('p',{className:'report-note'},status.text+'. Cash payout uses the existing whole-dollar rounding of each player’s total. Entry and net cash include the applicable entry fees.'),
+    check&&Math.abs(check.reportedDelta)>0.005&&h('p',{className:'report-warning'},'Stored player totals differ from the reconciliation by '+reportMoney(check.reportedDelta)+'. Review before paying.'),
+    check&&Math.abs(check.roundingDelta)>0.005&&h('p',{className:'report-warning'},'Cash rounding changes the allocated total by '+reportMoney(check.roundingDelta)+'. Review the cash balance before settling.'),
+    check&&check.cashBalance<0&&h('p',{className:'report-warning'},'Cash payout exceeds collected funds by '+reportMoney(-check.cashBalance)+'. Review before paying.'),
+    !check&&h('p',{className:'report-note'},'A complete cash reconciliation is unavailable. Missing amounts are not treated as zero.'));
+}
+function ReportPayoutTable({rows,winnersOnly=false,checkoff=false}) {
+  const visible=winnersOnly?rows.filter(r=>r.prize===null||r.prize>0):rows;
+  const totals=reportTotals(visible);
+  return !rows.length?h('p',{className:'report-note'},'No player payout records available.'):
+    h('div',{className:'report-scroll'},h('table',{className:'report-table report-payout-table'},
+      h('thead',null,h('tr',null,h('th',{scope:'col'},'Player'),...REPORT_COLUMNS.map(([key,label])=>h('th',{key,scope:'col',className:key==='cash'?'report-cash':''},label)),checkoff&&h('th',{scope:'col'},'Paid'))),
+      h('tbody',null,...visible.map(r=>h('tr',{key:r.id},h('td',null,r.name,h('small',null,r.team==='Tagger'?'Tagger':r.team==='—'?'':'Team '+r.team)),
+        ...REPORT_COLUMNS.map(([k])=>h('td',{key:k,className:k==='cash'?'report-cash':k==='net'&&r.net<0?'report-negative':''},reportMoney(r[k]))),
+        checkoff&&h('td',{className:'report-checkoff'},r.cash>0?'□':'—'))),
+        visible.length===0&&h('tr',null,h('td',{colSpan:checkoff?9:8},'No calculated prize winners.'))),
+      h('tfoot',null,h('tr',null,h('th',{scope:'row'},winnersOnly?'Shown totals':'Total'),...REPORT_COLUMNS.map(([k])=>h('td',{key:k,className:k==='cash'?'report-cash':''},reportMoney(totals[k]))),checkoff&&h('td',null,'')))
+    ));
+}
+
+function ReportScorecards({round}) {
+  const people=Array.isArray(round.participants)?round.participants:[];
+  const players=people.filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER').sort((a,b)=>(a.teamNo||99)-(b.teamNo||99)||String(a.playerName).localeCompare(String(b.playerName)));
+  if(!players.length||!Array.isArray(round.scores)||!round.scores.length)return h('p',{className:'report-note'},'Original hole scores are unavailable.');
+  const details=new Map((Array.isArray(round.skinsDetail)?round.skinsDetail:[]).map(d=>[d.holeNo,d]));
+  const scorecards=players.map(p=>({p,s:archivedPlayerScorecard(round,p)}));
+  const draw=people.filter(p=>p.present&&p.type==='DRAW_PLACEHOLDER');
+  return h(React.Fragment,null,
+    ...[0,1].map(nine=>h('section',{key:nine,className:'report-section report-score-section'},
+      h('h3',null,nine===0?'Front nine · gross scores':'Back nine · gross scores'),
+      h('div',{className:'report-scroll'},h('table',{className:'report-table report-score-table'},
+        h('thead',null,h('tr',null,...['Player','Tm','CH',...Array.from({length:9},(_,i)=>nine*9+i+1),nine===0?'Out':'In',...(nine===1?['Total']:[])].map(l=>h('th',{key:l,scope:'col'},l)))),
+        h('tbody',null,...scorecards.map(({p,s})=>h('tr',{key:p.playerId},
+          h('td',null,p.playerName||'Player '+p.playerId),h('td',null,p.tagger?'Tag':p.teamNo??'—'),h('td',null,p.courseHandicap??'—'),
+          ...s.cells.slice(nine*9,nine*9+9).map((v,i)=>{
+            const d=details.get(nine*9+i+1),g=d?.grossWinner?.playerId===p.playerId,n=d?.netWinner?.playerId===p.playerId;
+            return h('td',{key:i,className:g&&n?'both-skins':g?'gross-skin':n?'net-skin':'',title:g&&n?'Both skins':g?'Gross skin':n?'Net skin':undefined},v??'—',g||n?h('sup',null,g&&n?'GN':g?'G':'N'):null);
+          }),
+          h('td',{className:'report-cash'},(nine===0?s.front:s.back)??'—'),nine===1&&h('td',{className:'report-cash'},s.total??'—'))))
+      ))
+    )),
+    h('p',{className:'report-note'},'G = gross skin · N = net skin · GN = both · — = no score or incomplete total.'),
+    draw.length>0&&h('p',{className:'report-note'},'Draw assignments: '+draw.map(d=>{
+      const source=people.find(p=>p.playerId===d.drawnFromPlayerId&&p.type!=='DRAW_PLACEHOLDER');
+      return 'Team '+(d.teamNo??'—')+' '+(d.flight||'')+' ← '+(source?.playerName||d.playerName||'source unavailable');
+    }).join(' · ')+'. The source scorecard is listed once.'));
+}
+
+function ReportCompetition({round}) {
+  return h('div',{className:'report-competition'},h(ArchiveCompetition,{archive:round}),
+    round.gamePayouts&&typeof round.gamePayouts==='object'&&Object.keys(round.gamePayouts).length>0&&h('section',{className:'report-section'},h('h3',null,'Team awards'),
+      h('div',{className:'report-scroll'},h('table',{className:'report-table'},
+        h('thead',null,h('tr',null,...['Team','Front','Back','Total award','Combined'].map(l=>h('th',{key:l,scope:'col'},l)))),
+        h('tbody',null,...Object.entries(round.gamePayouts).map(([id,p])=>h('tr',{key:id},h('td',null,'Team '+id),...['front','back','total','sum'].map(k=>h('td',{key:k},reportMoney(reportNumber(p?.[k])))))))
+      )))
+  );
+}
+function reportCsv(round,rows,archived=false,provisional=false) {
+  const quote=v=>{
+    if(v==null)return '""';
+    let s=String(v);
+    if(typeof v==='string'&&/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  };
+  const matrix=[['Date','Course','Format','Status','Player','Team',...REPORT_COLUMNS.map(([,label])=>label)],
+    ...rows.map(r=>[round.roundDate,round.courseName,round.gameFormat,archived?'Finalized':provisional?'Provisional':'Active',r.name,r.team,...REPORT_COLUMNS.map(([k])=>r[k]===null?null:Math.round(r[k]*100)/100)])];
+  return '\uFEFF'+matrix.map(row=>row.map(quote).join(',')).join('\r\n');
+}
+function downloadReportCsv(round,rows,archived=false,provisional=false) {
+  const blob=new Blob([reportCsv(round,rows,archived,provisional)],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='blitz-payouts-'+String(round.roundDate||'round').replace(/[^\w-]/g,'_')+'.csv';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function copyRoundReport(el) {
+  if(!el)throw Error('Report not available');
+  // Inline common email formatting rather than relying on external stylesheets.
+  const clone=el.cloneNode(true);
+  clone.querySelectorAll('table').forEach(t=>{t.style.cssText+=';border-collapse:collapse;width:100%;font:12px Arial,sans-serif;';});
+  clone.querySelectorAll('th,td').forEach(c=>{c.style.cssText+=';border:1px solid #cbdad4;padding:5px 6px;text-align:'+(c.cellIndex===0?'left':'right')+';';if(c.tagName==='TH')c.style.cssText+=';background:#e1f1e8;color:#0c3640;';});
+  clone.querySelectorAll('.report-cash').forEach(c=>{c.style.cssText+=';background:#e1f1e8;color:#0c3640;font-weight:bold;';});
+  for(const [cls,color] of [['gross-skin','#ffe0a0'],['net-skin','#c0e8ff'],['both-skins','#b8f0d8']])clone.querySelectorAll('.'+cls).forEach(c=>c.style.backgroundColor=color);
+  clone.querySelectorAll('h1,h2,h3').forEach(t=>{t.style.cssText+=';font-family:Arial,sans-serif;color:#0c3640;';});
+  const html='<div style="font:13px Arial,sans-serif;color:#152e33">'+clone.innerHTML+'</div>';
+  if(navigator.clipboard?.write&&typeof ClipboardItem!=='undefined'){
+    try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);return 'Formatted report copied';}catch{}
+  }
+  const sel=window.getSelection(),range=document.createRange();
+  if(sel){range.selectNodeContents(el);sel.removeAllRanges();sel.addRange(range);try{if(document.execCommand('copy'))return 'Report copied';}catch{}finally{sel.removeAllRanges();}}
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(el.innerText);return 'Plain-text report copied';}
+  throw Error('Clipboard not available. Use Print / PDF instead.');
+}
+
+function RoundReportPage() {
+  const {state,page,reportRequest,setPage,notify}=useApp();
+  const req=page==='report'?reportRequest:null;
+  const archived=!!req?.archive,cr=archived?req.archive:state.currentRound;
+  const [mode,setMode]=useState(req?.mode||'daily');
+  const [winnersOnly,setWinnersOnly]=useState(true);
+  const back=req?.back||(archived?'history':'results');
+  if(!cr)return h(Card,null,h('p',null,'No round available for reporting.'),h(Btn,{variant:'secondary',onClick:()=>setPage(back)},'Back'));
+  if(!archived&&validateSkinsFee(cr.skinsFee))return h(InvalidSkinsFee,{setPage});
+  const round=reportRoundData(cr,archived?null:calculateRoundResults(state,cr));
+  const rows=reportPlayerRows(round),provisional=!archived&&resultsAreProvisional(cr);
+  return h('div',{className:'report-page'},
+    h('div',{className:'report-toolbar report-no-print'},
+      h(Btn,{variant:'secondary',onClick:()=>setPage(back)},'← Back'),
+      h('div',{className:'history-tabs',style:{marginBottom:0}},...[
+        ['payout','Payout sheet'],['daily','Daily results']
+      ].map(([id,label])=>h('button',{key:id,className:mode===id?'selected':'','aria-pressed':mode===id,onClick:()=>setMode(id)},label))),
+      h('div',{className:'report-actions'},
+        mode==='payout'&&h('label',{className:'report-toggle'},h('input',{type:'checkbox',checked:winnersOnly,onChange:e=>setWinnersOnly(e.target.checked)}),'Winners only'),
+        h(Btn,{variant:'secondary',onClick:async()=>{try{notify(await copyRoundReport(document.getElementById('round-report-content')),'success');}catch(e){notify(e.message,'error');}}},'Copy for email'),
+        h(Btn,{variant:'secondary',onClick:()=>downloadReportCsv(round,rows,archived,provisional)},'Export all payouts CSV'),
+        h(Btn,{onClick:()=>window.print()},'Print / PDF'),
+        !archived&&h(Btn,{variant:'ghost',onClick:()=>setPage('snapshot')},'Wide scorecard snapshot'))),
+    h('article',{id:'round-report-content',className:'report-paper'},
+      h('header',{className:'report-header'},
+        h('img',{src:LOGO_SRC,alt:'The Blitz'}),
+        h('div',null,h('div',{className:'report-kicker'},'THE BLITZ · WRIGHT-PATT AFB'),h('h1',null,mode==='payout'?'Payout sheet':'Daily results'),h('p',null,round.courseName||'Unknown course',' · ',round.roundDate||'Unknown date'),h('p',null,round.gameFormat||'Unknown format')),
+        h('div',{className:'report-state'},archived?'Finalized':provisional?'PROVISIONAL':'Active round',h('small',null,rows.length+' players · '+(round.teams?.length||0)+' teams'))),
+      provisional&&h('p',{className:'report-warning'},'Provisional results — scorecards are incomplete. Verify final scores and prizes before paying.'),
+      archived&&h('p',{className:'report-note'},'Historical report · saved original results; cash rounding is a suggested breakdown, not a payment record.'),
+      h(ReportCashSummary,{round,rows}),
+      validArchiveLedger(round.payoutReconciliation)&&h('div',{className:'report-section report-scroll'},h(PayoutReconciliation,{ledger:round.payoutReconciliation})),
+      round.skinsPayout&&h('p',{className:'report-note'},skinsPayoutLabel(round.skinsPayout)),
+      h('section',{className:'report-section'},h('h3',null,mode==='payout'?'Cash distribution checklist':'Player results & payouts'),
+        h(ReportPayoutTable,{rows,winnersOnly:mode==='payout'&&winnersOnly,checkoff:mode==='payout'}),
+        mode==='payout'&&h('p',{className:'report-note'},'Mark Paid on the printed sheet after handing out cash. Checkmarks are not stored. '+(winnersOnly?'Non-winners are hidden; totals above cover the entire round.':''))),
+      mode==='daily'&&h(React.Fragment,null,h(ReportCompetition,{round}),h(ReportScorecards,{round})),
+      h('footer',{className:'report-note'},'The Blitz · '+(archived&&round.scoringVersion?'Round scoring v'+round.scoringVersion+' · ':'')+'Report v'+APP_VERSION))
+  );
+}
+
 
 function HistoryPage() {
   const {state,setState,setPage,notify}=useApp();
