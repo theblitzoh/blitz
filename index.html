@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.8.3">
+<link rel="stylesheet" href="./utilities.css?v=2.9.1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -482,6 +482,32 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
  .season-table tbody tr:hover td,.report-table tbody tr:hover td{background:inherit}
 }
 </style>
+
+<style>
+/* v2.9.1 — compact existing screens, no new workflow or navigation. */
+.payout-table-scroll{max-width:100%;overflow-x:auto;margin:8px 0;border-radius:8px}
+.payout-reconciliation-table{width:100%;min-width:420px;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:.9rem}
+.payout-reconciliation-table caption{padding:0 0 8px}
+.payout-reconciliation-table th,.payout-reconciliation-table td{padding:8px 10px;border-bottom:1px solid #d6e3dd;vertical-align:middle}
+.payout-reconciliation-table thead{background:#10363e;color:white}
+.payout-reconciliation-table thead th:first-child{width:40%}
+.payout-reconciliation-table thead th:not(:first-child){width:20%;white-space:nowrap}
+.payout-reconciliation-table tbody tr:nth-child(even){background:#eff6f2}
+.payout-reconciliation-table tbody tr:last-child{background:#d9ebe3;font-weight:700}
+.payout-reconciliation-table td{overflow-wrap:normal}
+.results-compact .results-tabs{flex-wrap:wrap;overflow:visible}
+.results-compact .results-tabs button{min-height:38px;flex:0 0 auto}
+.results-compact .grad-accent{padding:16px 20px}
+.results-compact .grad-accent .text-4xl{font-size:2rem}
+.results-compact .grad-accent .grid{margin-top:10px;padding-top:10px}
+.results-compact .bg-bg-card{min-width:0;max-width:100%;overflow-x:auto}
+.results-compact table:not(.payout-reconciliation-table) th,.results-compact table:not(.payout-reconciliation-table) td{padding-left:8px;padding-right:8px}
+.results-compact table select{max-width:100%}
+.attendance-name:hover,.player-link:hover{background:#d1e9dd;color:#10363e;border-radius:4px}
+.attendance-name:focus-visible,.player-link:focus-visible,.results-tabs button:focus-visible,.payout-table-scroll:focus-visible{outline:2px solid #16785d;outline-offset:2px}
+@media(max-width:760px){.players-toolbar{grid-template-columns:1fr 1fr}.players-toolbar> :first-child{grid-column:1/-1}.results-compact .results-tabs button{flex:1 1 auto}.payout-reconciliation-table{min-width:360px;font-size:.78rem}.payout-reconciliation-table td,.payout-reconciliation-table th{padding:7px 5px}}
+@media print{.payout-table-scroll{overflow:visible}.payout-reconciliation-table{min-width:0}.payout-reconciliation-table thead{background:#eee;color:#111}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -490,7 +516,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.8.3';
+const APP_VERSION = '2.9.1';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -984,7 +1010,7 @@ function RoundWorkflow(){
   const {state,page,setPage}=useApp(); const r=state.currentRound; if(!r)return null;
   const stages=[['round-setup','Setup'],['teams','Teams'],['scores','Scores'],['results','Results'],['finalize','Finalize']];
   const real=r.participants.filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER');
-  const completed=real.reduce((sum,p)=>sum+new Set(r.scores.filter(s=>s.playerId===p.playerId&&Number.isInteger(s.holeNo)&&s.holeNo>=1&&s.holeNo<=18&&s.gross!=null).map(s=>s.holeNo)).size,0);
+  const counts=new Map();for(const s of r.scores){if(s.playerId!==s.playerId||!Number.isInteger(s.holeNo)||s.holeNo<1||s.holeNo>18||s.gross==null)continue;let holes=counts.get(s.playerId);if(!holes){holes=new Set();counts.set(s.playerId,holes);}holes.add(s.holeNo);}const completed=real.reduce((sum,p)=>sum+(counts.get(p.playerId)?.size||0),0);
   const need=real.length*18; const pct=need?Math.round(completed/need*100):0;
   const done=[r.teams.length>0,r.teams.length>0,need>0&&completed===need,r.status==='FINALIZED',r.status==='FINALIZED'];
   return h('div',{className:'round-workflow'},h('div',{className:'workflow-steps'},...stages.map(([id,label],i)=>h('button',{key:id,className:page===id?'current':done[i]?'done':'',disabled:i>1&&!r.teams.length,onClick:()=>setPage(id),'aria-current':page===id?'step':undefined},h('span',null,done[i]?'✓':i+1),label))),h('small',null,`${real.length} players · ${r.teams.length} teams · ${completed}/${need} scores (${pct}%)`));
@@ -1496,7 +1522,7 @@ function Dashboard() {
   const activePlayers = state.players.filter(p => p.active).length;
   const totalRounds = state.handicapRounds.length;
   const cr = state.currentRound;
-  const latestArchive=[...(state.roundArchives||[])].sort((a,b)=>String(b.roundDate||'').localeCompare(String(a.roundDate||''))||String(b.finalizedAt||'').localeCompare(String(a.finalizedAt||'')))[0];
+  const latestArchive=useMemo(()=>[...(state.roundArchives||[])].sort((a,b)=>String(b.roundDate||'').localeCompare(String(a.roundDate||''))||String(b.finalizedAt||'').localeCompare(String(a.finalizedAt||'')))[0],[state.roundArchives]);
 
   return h('div', { className: 'dashboard-compact max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
     // Hero
@@ -1588,8 +1614,26 @@ function Dashboard() {
 // PLAYERS PAGE
 // ═══════════════════════════════════════════════════════════════════
 
+// Derived indexes are keyed by immutable source arrays; nothing is persisted.
+const handicapIndexes=new WeakMap();
+const EMPTY_HISTORY=[];
+function handicapHistoryIndex(records=EMPTY_HISTORY){
+  let indexed=handicapIndexes.get(records);
+  if(indexed)return indexed;
+  const normalized=new Map(),strict=new Map();
+  for(const r of records){
+    const id=String(r.playerId);
+    if(!normalized.has(id))normalized.set(id,[]);
+    normalized.get(id).push(r);
+    // Preserve the strict ID matching used when establishing round participants.
+    if(r.playerId!==r.playerId)continue;
+    if(!strict.has(r.playerId))strict.set(r.playerId,[]);
+    strict.get(r.playerId).push(r);
+  }
+  indexed={normalized,strict};handicapIndexes.set(records,indexed);return indexed;
+}
 function qualification(state, playerId, asOf) {
-  const rounds=(state.handicapRounds||[]).filter(r=>String(r.playerId)===String(playerId));
+  const rounds=handicapHistoryIndex(state.handicapRounds||EMPTY_HISTORY).normalized.get(String(playerId))||EMPTY_HISTORY;
   const {winterStart,winterEnd}=state.settings;
   const date=new Date(asOf);
   const winter=BlitzEngine.isWinterDate(date,winterStart,winterEnd);
@@ -1616,10 +1660,16 @@ function PlayerTrends({detail,state,tab}) {
 
 function useBlitzPref(key,fallback,allowed){const [v,set]=useState(()=>{try{const x=localStorage.getItem(key);return x!==null&&(!allowed||allowed.includes(x))?x:fallback;}catch{return fallback;}});useEffect(()=>{try{localStorage.setItem(key,v);}catch{}},[key,v]);return [v,set];}
 function useBlitzNumberPref(key,fallback,allowed){const [v,set]=useBlitzPref(key,String(fallback),allowed.map(String));return [Number(v),n=>set(String(n))];}
+function useCompactPlayerList(){
+  const query='(max-width:760px)';
+  const [compact,setCompact]=useState(()=>Boolean(window.matchMedia?.(query).matches));
+  useEffect(()=>{const mq=window.matchMedia?.(query);if(!mq)return;const sync=()=>setCompact(mq.matches);sync();mq.addEventListener?.('change',sync);return()=>mq.removeEventListener?.('change',sync);},[]);
+  return compact;
+}
 function PlayersPage(){
- const {state,setState,notify,setProfile}=useApp();const [search,setSearch]=useState(''),[showAdd,setShowAdd]=useState(false);
+ const {state,setState,notify,setProfile}=useApp();const [search,setSearch]=useState(''),[showAdd,setShowAdd]=useState(false);const compact=useCompactPlayerList();
  const [status,setStatus]=useBlitzPref('blitz_players_status','active',['active','all','established','qualifying','review','inactive']);const [sort,setSort]=useBlitzPref('blitz_players_sort','name',['name','rounds','recent','index']);const [layout,setLayout]=useBlitzPref('blitz_players_layout','list',['list','cards']);
- const players=useMemo(()=>{const by=new Map();for(const r of state.handicapRounds||[]){const id=String(r.playerId),a=by.get(id)||[];a.push(r);by.set(id,a);}const asOf=new Date().toISOString();return state.players.map(p=>{const records=by.get(String(p.playerId))||[];return {...p,count:records.length,last:records.reduce((v,r)=>String(r.playDate||'')>v?String(r.playDate):v,''),qual:qualification(state,p.playerId,asOf)};});},[state.players,state.handicapRounds,state.handicapCalcParams,state.settings]);
+ const players=useMemo(()=>{const by=handicapHistoryIndex(state.handicapRounds||EMPTY_HISTORY).normalized;const asOf=new Date().toISOString();return state.players.map(p=>{const records=by.get(String(p.playerId))||[];return {...p,count:records.length,last:records.reduce((v,r)=>String(r.playDate||'')>v?String(r.playDate):v,''),qual:qualification(state,p.playerId,asOf)};});},[state.players,state.handicapRounds,state.handicapCalcParams,state.settings]);
  const filtered=players.filter(p=>(p.displayName||'').toLowerCase().includes(search.toLowerCase())&&(status==='all'||(status==='inactive'?!p.active:p.active&&(status==='active'||(status==='established'?p.qual.index!==null:status==='review'?p.qual.index===null&&!p.qual.remaining:p.qual.index===null&&p.qual.remaining>0))))).sort((a,b)=>(sort==='rounds'?b.count-a.count:sort==='recent'?b.last.localeCompare(a.last):sort==='index'?(a.qual.index??Infinity)-(b.qual.index??Infinity):0)||a.displayName.localeCompare(b.displayName));
    function addPlayer(name) {
     if (!name.trim()) return;
@@ -1647,14 +1697,14 @@ function PlayersPage(){
 
 
  const open=p=>setProfile({id:String(p.playerId),year:'all',course:'all'});const name=p=>h('button',{className:'player-link',onClick:()=>open(p)},p.displayName);const date=p=>p.last?new Date(p.last.slice(0,10)+'T12:00:00').toLocaleDateString('en-US'):'—';
- const actions=p=>h('details',{className:'player-actions'},h('summary',{'aria-label':'Actions for '+p.displayName},'⋯'),h('button',{onClick:()=>open(p)},'Open profile'),h('button',{onClick:e=>{if(!p.active||window.confirm('Deactivate '+p.displayName+'? Historical records will be retained.')){e.currentTarget.closest('details').open=false;toggleActive(p.playerId);}}},p.active?'Deactivate':'Reactivate'));
+ const actions=p=>h('details',{className:'player-actions'},h('summary',{'aria-label':'Actions for '+p.displayName},'⋯'),h('button',{onClick:e=>{if(!p.active||window.confirm('Deactivate '+p.displayName+'? Historical records will be retained.')){e.currentTarget.closest('details').open=false;toggleActive(p.playerId);}}},p.active?'Deactivate':'Reactivate'));
  const badge=p=>!p.active?h('span',{className:'qualification-badge'},'Inactive'):h(QualificationBadge,{info:p.qual});
  const cards=()=>h('div',{className:'player-grid'},...filtered.map(p=>h(Card,{key:p.playerId,className:'player-grid-card'},h('div',{className:'flex justify-between items-center gap-2'},name(p),actions(p)),h('div',{className:'flex justify-between items-center gap-2 mt-2'},h('div',null,h('div',{className:'text-xs text-txt-m'},p.count.toLocaleString()+' records'),h('div',{className:'text-xs text-txt-m'},'Last played: '+date(p))),badge(p)))));
  const metric=(label,n)=>h('div',{className:'analytics-metric'},h('div',{className:'text-xs text-txt-m'},label),h('div',{className:'text-xl font-bold text-acc'},n.toLocaleString()));
  return h('div',{className:'players-compact max-w-[1400px] mx-auto px-6 py-4 space-y-4'},h('div',{className:'flex justify-between items-center gap-2'},h('div',null,h('h2',{className:'text-lg font-bold'},'Player Management'),h('p',{className:'text-sm text-txt-m'},'Manage league members and handicap status.')),h(Btn,{onClick:()=>setShowAdd(true)},'+ Add player')),
  h('div',{className:'players-metrics'},metric('Active',players.filter(p=>p.active).length),metric('Established',players.filter(p=>p.active&&p.qual.index!==null).length),metric('Qualifying / review',players.filter(p=>p.active&&p.qual.index===null).length),metric('Inactive',players.filter(p=>!p.active).length)),
- h(Card,null,h('div',{className:'players-toolbar'},h(Input,{label:'Search',placeholder:'Search players…',value:search,onChange:e=>setSearch(e.target.value)}),h(Select,{label:'Status',value:status,onChange:e=>setStatus(e.target.value),options:[['active','Active players'],['all','All players'],['established','Established'],['qualifying','Qualifying'],['review','Review handicap'],['inactive','Inactive']].map(([value,label])=>({value,label}))}),h(Select,{label:'Sort by',value:sort,onChange:e=>setSort(e.target.value),options:[['name','Name A–Z'],['rounds','Most records'],['recent','Recently played'],['index','Lowest index']].map(([value,label])=>({value,label}))}),h('div',{className:'flex gap-2'},h(Btn,{variant:layout==='list'?'primary':'secondary',onClick:()=>setLayout('list')},'List'),h(Btn,{variant:layout==='cards'?'primary':'secondary',onClick:()=>setLayout('cards')},'Cards'))),h('p',{className:'players-count mt-2'},filtered.length+' matching players')),
- !filtered.length?h(Card,null,h('p',{className:'stats-empty'},'No players match your filters.')):layout==='cards'?cards():h(React.Fragment,null,h('div',{className:'players-desktop-list players-table-wrap bg-bg-card'},h('table',{className:'players-table'},h('thead',null,h('tr',null,...['Player','Records','Last played','Index','Status','Actions'].map(x=>h('th',{key:x,scope:'col'},x)))),h('tbody',null,...filtered.map(p=>h('tr',{key:p.playerId},h('td',null,name(p)),h('td',null,p.count.toLocaleString()),h('td',null,date(p)),h('td',null,p.qual.index===null?'—':p.qual.index.toFixed(1)),h('td',null,badge(p)),h('td',null,actions(p))))))),h('div',{className:'player-mobile-list'},cards())),showAdd&&h(AddPlayerModal,{onAdd:addPlayer,onClose:()=>setShowAdd(false)}));
+ h(Card,null,h('div',{className:'players-toolbar'},h(Input,{label:'Search',placeholder:'Search players…',value:search,onChange:e=>setSearch(e.target.value)}),h(Select,{label:'Status',value:status,onChange:e=>setStatus(e.target.value),options:[['active','Active players'],['all','All players'],['established','Established'],['qualifying','Qualifying'],['review','Review handicap'],['inactive','Inactive']].map(([value,label])=>({value,label}))}),h(Select,{label:'Sort by',value:sort,onChange:e=>setSort(e.target.value),options:[['name','Name A–Z'],['rounds','Most records'],['recent','Recently played'],['index','Lowest index']].map(([value,label])=>({value,label}))}),!compact&&h('div',{className:'flex gap-2'},h(Btn,{variant:layout==='list'?'primary':'secondary',onClick:()=>setLayout('list')},'List'),h(Btn,{variant:layout==='cards'?'primary':'secondary',onClick:()=>setLayout('cards')},'Cards'))),h('p',{className:'players-count mt-2'},filtered.length+' matching players')),
+ !filtered.length?h(Card,null,h('p',{className:'stats-empty'},'No players match your filters.')):(layout==='cards'||compact)?cards():h('div',{className:'players-table-wrap bg-bg-card'},h('table',{className:'players-table'},h('thead',null,h('tr',null,...['Player','Records','Last played','Index','Status','Actions'].map(x=>h('th',{key:x,scope:'col'},x)))),h('tbody',null,...filtered.map(p=>h('tr',{key:p.playerId},h('td',null,name(p)),h('td',null,p.count.toLocaleString()),h('td',null,date(p)),h('td',null,p.qual.index===null?'—':p.qual.index.toFixed(1)),h('td',null,badge(p)),h('td',null,actions(p))))))),showAdd&&h(AddPlayerModal,{onAdd:addPlayer,onClose:()=>setShowAdd(false)}));
 }
 
 function AddPlayerModal({ onAdd, onClose }) {
@@ -1792,7 +1842,7 @@ function RoundSetupForm() {
       const tee = state.tees.find(t => t.courseId === cr.courseId && t.teeName === teeName);
       
       // Get handicap index
-      const rounds = state.handicapRounds.filter(r => r.playerId === playerId);
+      const rounds = handicapHistoryIndex(state.handicapRounds).strict.get(playerId)||EMPTY_HISTORY;
       const playableIndex = BlitzEngine.calculateHandicapIndex(
         rounds, cr.roundDate, state.handicapCalcParams,
         state.settings.winterStart, state.settings.winterEnd
@@ -1838,7 +1888,11 @@ function RoundSetupForm() {
     });
   }
 
-  const activePlayers = state.players.filter(p => p.active).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const activePlayers = useMemo(()=>state.players.filter(p => p.active).sort((a, b) => a.displayName.localeCompare(b.displayName)),[state.players]);
+  const participantById=useMemo(()=>{const map=new Map();for(const p of cr.participants)if(p.playerId===p.playerId&&!map.has(p.playerId))map.set(p.playerId,p);return map;},[cr.participants]);
+  const qualifications=useMemo(()=>new Map(activePlayers.map(p=>[p.playerId,qualification(state,p.playerId,cr.roundDate)])),[activePlayers,state.handicapRounds,state.handicapCalcParams,state.settings.winterStart,state.settings.winterEnd,cr.roundDate]);
+  const courseTees=useMemo(()=>state.tees.filter(t=>t.courseId===cr.courseId),[state.tees,cr.courseId]);
+  const visiblePlayers=useMemo(()=>activePlayers.filter(p=>p.displayName.toLowerCase().includes(search.toLowerCase())&&(filter==='all'||(filter==='present')===participantById.has(p.playerId))),[activePlayers,search,filter,participantById]);
   const presentCount = cr.participants.filter(p => p.present && p.type!=='DRAW_PLACEHOLDER').length;
   const taggerCount = cr.participants.filter(p => p.tagger).length;
   const preselectedCount = cr.participants.filter(p => p.preselectedTeam && !p.tagger).length;
@@ -1915,9 +1969,10 @@ function RoundSetupForm() {
 
     // Player roster
     h('div',{className:'attendance-filters'},h('input',{type:'search',placeholder:'Search players…',value:search,onChange:e=>setSearch(e.target.value),'aria-label':'Search players'}),...['all','present','absent'].map(f=>h(Btn,{key:f,variant:filter===f?'primary':'secondary',onClick:()=>setFilter(f)},f==='all'?'All players':f==='present'?'Present ('+presentCount+')':'Absent'))),
+    !visiblePlayers.length&&h('p',{className:'stats-empty',role:'status'},'No players match your search and attendance filter.'),
     h('div', { className: 'attendance-grid' },
-      activePlayers.filter(p=>p.displayName.toLowerCase().includes(search.toLowerCase())&&(filter==='all'||(filter==='present')===cr.participants.some(x=>x.playerId===p.playerId))).map(p => {
-        const part = cr.participants.find(pp => pp.playerId === p.playerId);
+      visiblePlayers.map(p => {
+        const part = participantById.get(p.playerId);
         const isPresent = !!part;
         return h('div', {
           key: p.playerId,
@@ -1931,7 +1986,7 @@ function RoundSetupForm() {
           }, isPresent && '\u2713'),
           h('div', { className: 'flex-1 min-w-0' },
             h('button', {className:'attendance-name',onClick:()=>togglePresent(p.playerId)}, p.displayName),
-            h(QualificationBadge,{info:qualification(state,p.playerId,cr.roundDate)}),
+            h(QualificationBadge,{info:qualifications.get(p.playerId)}),
             isPresent && h('div', { className: 'flex items-center gap-2 mt-0.5' },
               // Tee selector (override default)
               h('select', {
@@ -1950,7 +2005,7 @@ function RoundSetupForm() {
                 className: 'text-xs py-0.5 px-1 rounded border border-bdr bg-white text-txt w-20',
                 onClick: ev => ev.stopPropagation(),
               },
-                state.tees.filter(t => t.courseId === cr.courseId).map(t =>
+                courseTees.map(t =>
                   h('option', { key: t.teeName, value: t.teeName }, t.teeName)
                 )
               ),
@@ -2192,10 +2247,28 @@ function TeamBuilderPage() {
 
 // Draw scores are references, never independent score records.
 function scoreSourceId(p) { return p.type === 'DRAW_PLACEHOLDER' ? p.drawnFromPlayerId : p.playerId; }
+const scoreIndexes=new WeakMap(),realParticipantIndexes=new WeakMap();
+function indexedScore(scores,id,holeNo){
+  if(id!==id||holeNo!==holeNo)return undefined;
+  let index=scoreIndexes.get(scores);
+  if(!index){
+    index=new Map();
+    for(const score of scores){
+      if(!index.has(score.playerId))index.set(score.playerId,new Map());
+      const holes=index.get(score.playerId);
+      // Keep the original first-match semantics, including duplicate or blank scores.
+      if(!holes.has(score.holeNo))holes.set(score.holeNo,score);
+    }
+    scoreIndexes.set(scores,index);
+  }
+  return index.get(id)?.get(holeNo);
+}
 function linkedGross(round, p, holeNo) {
   const id = scoreSourceId(p);
-  if (id == null || !round.participants.some(x => x.playerId === id && x.present && x.type !== 'DRAW_PLACEHOLDER')) return null;
-  return round.scores.find(s => s.playerId === id && s.holeNo === holeNo)?.gross ?? null;
+  if(id==null||id!==id)return null;
+  let ids=realParticipantIndexes.get(round.participants);
+  if(!ids){ids=new Set(round.participants.filter(x=>x.present&&x.type!=='DRAW_PLACEHOLDER').map(x=>x.playerId));realParticipantIndexes.set(round.participants,ids);}
+  return ids.has(id)?indexedScore(round.scores,id,holeNo)?.gross??null:null;
 }
 function teamHoleContributions(round, teamNo, holeNo, holes, strokes, fmt) {
   const hole = holes.find(h => h.holeNumber === holeNo);
@@ -2586,7 +2659,7 @@ function PayoutReconciliation({ ledger }) {
   const totals = entries.reduce((sum, [, row]) => ({
     pool: sum.pool + row.pool, paid: sum.paid + row.paid, balance: sum.balance + row.balance,
   }), { pool: 0, paid: 0, balance: 0 });
-  return h('table', { style: { width: '100%', textAlign: 'right', borderCollapse: 'collapse', margin: '8px 0' } },
+  return h('div',{className:'payout-table-scroll',role:'region','aria-label':'Payout reconciliation',tabIndex:0},h('table', { className:'payout-reconciliation-table' },
     h('caption', { style: { textAlign: 'left', fontWeight: 'bold' } }, 'Payout reconciliation'),
     h('thead', null, h('tr', null, ['Category', 'Collected', 'Payouts', 'Remaining'].map((label, i) =>
       h('th', { key: label, scope: 'col', style: { textAlign: i ? 'right' : 'left' } }, label)))),
@@ -2594,7 +2667,7 @@ function PayoutReconciliation({ ledger }) {
       h('th', { scope: 'row', style: { textAlign: 'left' } }, categories[key]),
       h('td', null, money(row.pool)),
       h('td', null, money(row.paid)),
-      h('td', null, row.balance < 0 ? money(-row.balance) + ' overpaid' : money(row.balance))))));
+      h('td', null, row.balance < 0 ? money(-row.balance) + ' overpaid' : money(row.balance)))))));
 }
 
 function resultsAreProvisional(cr) {
@@ -2807,6 +2880,7 @@ function ResultsPage() {
   const { state, setState, setPage, notify, openReport } = useApp();
   const cr = state.currentRound;
   const [tab, setTab] = useState('summary');
+  const result=useMemo(()=>cr&&!validateSkinsFee(cr.skinsFee)?calculateRoundResults(state,cr):null,[cr,state.tees,state.courseHoles,state.gameFormats,state.payoutSchedule]);
 
   if (!cr) return h('div', { className: 'p-4 text-center text-txt-m' }, 'No active round');
 
@@ -2815,7 +2889,7 @@ function ResultsPage() {
 
   const { teamScores, payoutMode, gamePayouts, gameEligibleCount, presentCount,
     gamePool, skinsPool, proctoPool, totalPool, skinsDetail, grossSkinsWon, netSkinsWon, totalSkinsWon,
-    skinsPayout, par3Holes, proctoPlayers, proctoResults, proctoPayouts, proctoAwards, playerWinnings, reconciliation } = calculateRoundResults(state, cr);
+    skinsPayout, par3Holes, proctoPlayers, proctoResults, proctoPayouts, proctoAwards, playerWinnings, reconciliation } = result;
 
   function setProctoWinner(holeNo, playerId) {
     setState(s => {
@@ -2836,7 +2910,7 @@ function ResultsPage() {
     { id: 'email', label: 'Reports' },
   ];
 
-  return h('div', { className: 'max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
+  return h('div', { className: 'results-compact max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
     resultsAreProvisional(cr) && h('div', { role: 'status', className: 'text-sm text-wrn' }, 'Provisional results. Some scorecards are incomplete.'),
     // Pools hero
     h('div', { className: 'grad-accent rounded-2xl p-6 text-white shadow-md text-center' },
@@ -2854,9 +2928,9 @@ function ResultsPage() {
     ),
 
     // Result tabs
-    h('div', { className: 'flex gap-1 overflow-x-auto' },
+    h('div', { className: 'results-tabs flex gap-1 overflow-x-auto' },
       tabs.map(t => h('button', {
-        key: t.id, onClick: () => setTab(t.id),
+        key: t.id, onClick: () => setTab(t.id), 'aria-pressed':tab===t.id,
         className: `px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
           tab === t.id ? 'bg-acc text-white' : 'inactive-tab bg-bg-alt text-txt-m border border-bdr'}`
       }, t.label))
@@ -4401,6 +4475,16 @@ function buildLeagueAnalytics(state, year='all', course='all') {
   return {archives:archives.length,players,summary};
 }
 
+// Reuse derived league analytics between Home, Leaderboard and player profiles.
+const leagueAnalyticsCache=[];
+function cachedLeagueAnalytics(state,year='all',course='all'){
+  const i=leagueAnalyticsCache.findIndex(e=>e.players===state.players&&e.records===state.handicapRounds&&e.archives===state.roundArchives&&e.year===year&&e.course===course);
+  if(i>=0){const [hit]=leagueAnalyticsCache.splice(i,1);leagueAnalyticsCache.unshift(hit);return hit.data;}
+  const data=buildLeagueAnalytics(state,year,course);
+  leagueAnalyticsCache.unshift({players:state.players,records:state.handicapRounds,archives:state.roundArchives,year,course,data});
+  if(leagueAnalyticsCache.length>4)leagueAnalyticsCache.pop();
+  return data;
+}
 function analyticsMetricValue(p,k) {
   if(k==='records')return p.records.length;
   if(k==='grossCount')return p.gross.length;
@@ -4469,7 +4553,7 @@ function StatsTable({columns,rows,display,sort,descending,onSort,onPlayer}) {
 }
 function HomeInsights(){
  const {state,setPage,setProfile}=useApp();
- const data=useMemo(()=>buildLeagueAnalytics(state,'all','all'),[state]);
+ const data=useMemo(()=>cachedLeagueAnalytics(state,'all','all'),[state.players,state.handicapRounds,state.roundArchives]);
  const scoring=data.players.filter(p=>p.diff.length>=5&&p.avgDiff!=null).sort((a,b)=>a.avgDiff-b.avgDiff).slice(0,5);
  const money=data.players.filter(p=>p.financial>0).sort((a,b)=>b.net-a.net).slice(0,5);
  const attendance=data.players.filter(p=>p.events>0).sort((a,b)=>b.events-a.events).slice(0,5);
@@ -4498,7 +4582,7 @@ function PlayerProfileDrawer({request,onClose}){
   const [yearPref,setYear]=useState(request.year||'all'),[coursePref,setCourse]=useState(request.course||'all');
   const years=useMemo(()=>analyticsYears(state),[state.handicapRounds,state.roundArchives]),courses=useMemo(()=>analyticsCourseOptions(state),[state.courses,state.handicapRounds,state.roundArchives]);
   const year=years.includes(yearPref)?yearPref:'all',course=courses.some(c=>c.value===coursePref)?coursePref:'all';
-  const detail=useMemo(()=>buildLeagueAnalytics(state,year,course).players.find(p=>p.id===request.id),[state,year,course,request.id]);
+  const detail=useMemo(()=>cachedLeagueAnalytics(state,year,course).players.find(p=>p.id===request.id),[state.players,state.handicapRounds,state.roundArchives,year,course,request.id]);
   useEffect(()=>{const previous=document.activeElement;ref.current?.focus();const key=e=>{if(e.key==='Escape'){e.preventDefault();onClose();}if(e.key==='Tab'&&ref.current){const nodes=[...ref.current.querySelectorAll('button:not([disabled]),[href],input,select,[tabindex="0"]')];if(!nodes.length)return;if(e.shiftKey&&(document.activeElement===nodes[0]||document.activeElement===ref.current)){e.preventDefault();nodes[nodes.length-1].focus();}else if(!e.shiftKey&&document.activeElement===nodes[nodes.length-1]){e.preventDefault();nodes[0].focus();}}};document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);previous?.focus();};},[]);
   if(!detail)return h('div',{className:'profile-overlay'},h('div',{className:'profile-drawer',role:'dialog','aria-modal':true},h('div',{className:'profile-head'},'Player not available',h('button',{onClick:onClose},'Close'))));
   const info=qualification(state,detail.id,new Date().toISOString()),f=(k)=>analyticsFormat(analyticsMetricValue(detail,k),k);
@@ -4775,7 +4859,7 @@ function HoleDataTable({labels,rows,wide=false}){
 }
 function CourseAnalyticsPanel({state,year,course,playerId=null,onCourse}){
   const [minimum,setMinimum]=useBlitzNumberPref('blitz_hole_min',5,[1,3,5,10,20]),[historyHole,setHistoryHole]=useBlitzNumberPref('blitz_history_hole',1,HOLE_NUMBERS);
-  const groups=useMemo(()=>buildCourseAnalytics(state,year,course,playerId),[state,year,course,playerId]);
+  const groups=useMemo(()=>buildCourseAnalytics(state,year,course,playerId),[state.handicapRounds,state.roundArchives,year,course,playerId]);
   const profile=playerId!==null;
   const go=g=>h('button',{className:'player-link',onClick:()=>onCourse(g.key)},g.name);
   if(!groups.length)return h('p',{className:'stats-empty'},'No course scorecards or finalized events match these filters.');
@@ -4998,7 +5082,7 @@ function SeasonReport({data,comparison,awards,milestones,excluded}){
 }
 function SeasonPage(){
   const {state,setProfile}=useApp();
-  const source=useMemo(()=>seasonSource(state),[state]),years=useMemo(()=>analyticsYears(source.state),[source]);
+  const source=useMemo(()=>seasonSource(state),[state.players,state.handicapRounds,state.roundArchives]),years=useMemo(()=>analyticsYears(source.state),[source]);
   const currentYear=String(new Date().getFullYear());
   const [yearPref,setYear]=useBlitzPref('blitz_season_year',currentYear),[comparePref,setCompare]=useBlitzPref('blitz_season_compare','previous'),[mode,setMode]=useBlitzPref('blitz_season_view','overview',['overview','leaders','records','report']);
   const options=[...new Set([currentYear,...years])].sort().reverse(),year=options.includes(yearPref)?yearPref:currentYear;
@@ -5045,7 +5129,7 @@ function LeaderboardPage() {
   const descending=descPref==='1',setDescending=v=>setDesc(v?'1':'0');
   const years=useMemo(()=>analyticsYears(state),[state.handicapRounds,state.roundArchives]),courses=useMemo(()=>analyticsCourseOptions(state),[state.courses,state.handicapRounds,state.roundArchives]);
   const year=years.includes(yearPref)?yearPref:'all',course=courses.some(c=>c.value===coursePref)?coursePref:'all';
-  const data=useMemo(()=>buildLeagueAnalytics(state,year,course),[state,year,course]);
+  const data=useMemo(()=>mode==='courses'?null:cachedLeagueAnalytics(state,year,course),[state.players,state.handicapRounds,state.roundArchives,year,course,mode==='courses']);
   const view=LEAGUE_VIEWS[mode],columns=view?.columns||[],sort=columns.some(([k])=>k===sortPref)?sortPref:view?.sort||'avgDiff';
   const rows=view?analyticsRank(data.players.filter(p=>leaderboardSample(p,mode,sort)>=Number(minimum)&&p.name.toLowerCase().includes(search.trim().toLowerCase())),sort,descending):[];
   const open=p=>setProfile({id:p.id,year,course});
@@ -5188,7 +5272,7 @@ function filterRoundArchives(archives, query, year, course) {
 
 function archivedPlayerScorecard(archive, player) {
   const cells=Array.from({length:18},(_,i)=>{
-    const score=(Array.isArray(archive.scores)?archive.scores:[]).find(s=>s.playerId===player.playerId&&s.holeNo===i+1);
+    const score=indexedScore(Array.isArray(archive.scores)?archive.scores:EMPTY_HISTORY,player.playerId,i+1);
     return typeof score?.gross==='number'&&Number.isFinite(score.gross)&&score.gross>0?score.gross:null;
   });
   const total=items=>items.every(v=>v!==null)?items.reduce((sum,v)=>sum+v,0):null;
