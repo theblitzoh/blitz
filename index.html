@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.7.2">
+<link rel="stylesheet" href="./utilities.css?v=2.8.0">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -261,7 +261,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 }
 </style>
 <style>
-/* v2.7.2 analytics */
+/* v2.8.0 analytics */
 .blitz-main>div.league-analytics{max-width:1200px!important;margin:0 auto!important}
 .league-filter-card{padding:12px!important}
 .league-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr)) repeat(2,minmax(120px,1fr)) auto;gap:10px;align-items:end}
@@ -299,7 +299,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 @media(max-width:900px){.league-filter-grid,.league-filter-grid:has(>div:nth-child(2):last-of-type){grid-template-columns:repeat(2,minmax(0,1fr))}.league-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.league-overview-grid{grid-template-columns:minmax(0,1fr)}.league-kpi strong{font-size:18px}.league-tabs button{padding:8px 10px;min-height:42px}.league-filter-grid input,.league-filter-grid select,.profile-analytics-filter select{font-size:16px!important}.profile-analytics-filter{padding:8px 10px}.league-analytics .stats-table th:nth-child(2),.league-analytics .stats-table td:nth-child(2){width:145px}.league-mini-row{min-height:44px}}
 
-/* v2.7.2 trend and comparison views */
+/* v2.8.0 trend and comparison views */
 .trend-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .trend-controls>div{min-width:0}.trend-controls select{width:100%;min-width:0}
 .trend-chart{margin-top:10px;padding:8px 4px;background:#f5f9f6;border:1px solid #dce8e2;border-radius:8px;min-width:0}
@@ -311,7 +311,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .comparison-table th:first-child{width:42%;text-align:left}.comparison-table thead th{background:#e1f1e8;color:#152e33;vertical-align:top}.comparison-table thead small{display:block;font-size:11px;color:#49656a;font-weight:400}.comparison-table tbody th{font-weight:600;color:#315b57}.comparison-table tbody tr:nth-child(even){background:#f0f5f2}
 @media(max-width:680px){.trend-controls select{font-size:16px!important}.comparison-table{font-size:12px}.comparison-table th,.comparison-table td{padding:8px 5px}.comparison-table th:first-child{width:40%}.trend-legend{gap:8px}}
 
-/* v2.7.2 course and hole analytics */
+/* v2.8.0 course and hole analytics */
 .hole-panel,.hole-panel>*{min-width:0}
 .hole-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hole-heading>div{max-width:180px;min-width:100px}
@@ -331,6 +331,39 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .hole-rank-row span{color:#49656a;font-size:12px}
 .hole-course-summary .hole-data-table th:first-child{width:23%}
 @media(max-width:680px){.hole-heading select{font-size:16px!important}.hole-data-table th,.hole-data-table td{padding:8px 6px}.hole-data-table{font-size:12px}}
+
+/* v2.8.0 season management */
+.blitz-main>div.season-page{max-width:1200px!important;margin:0 auto!important;padding:16px!important;min-width:0}
+.season-page .season-filter{margin-bottom:12px}
+.season-tool-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.season-selects{display:grid;grid-template-columns:repeat(2,minmax(110px,1fr));gap:8px}
+.season-selects select{width:100%;min-width:0}
+.season-awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.season-awards>div{min-width:0}.season-award-value{font-size:24px;line-height:1.25;color:#13795b;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}
+.season-winners>div,.season-holders>div{border-bottom:1px solid #dce8e2;padding:4px 0}
+.season-winners>div:last-of-type,.season-holders>div:last-of-type{border-bottom:0}
+.season-winners small,.season-holders small{display:block;font-size:11px;color:#49656a}
+.season-table-scroll{margin-top:9px}
+.season-table-scroll:focus-visible{outline:2px solid #16a77d;outline-offset:2px}
+.season-table td,.season-table th{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.season-table td:first-child{font-weight:600}
+.season-wide{min-width:810px}
+.season-holders{text-align:left}
+.season-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:14px 0}
+.season-bar{display:grid;grid-template-rows:20px 88px 18px;gap:3px;min-width:0;align-items:center;text-align:center;font-size:12px;color:#49656a}
+.season-bar strong{font-size:12px;color:#13795b;overflow:hidden}
+.season-bar-track{display:flex;align-items:flex-end;justify-content:center;height:100%;background:#edf4f0;border-radius:5px;overflow:hidden}
+.season-bar-track>div{width:70%;background:#13795b;border-radius:4px 4px 0 0}
+.season-mobile-entry{display:block}
+@media(min-width:1000px){.season-mobile-entry{display:none!important}}
+@media(max-width:680px){.blitz-main>div.season-page{padding:10px!important}.season-selects{width:100%}.season-tool-row{align-items:stretch}.season-table{min-width:420px}.season-report-paper .season-table{min-width:620px}.season-bar{font-size:10px;grid-template-rows:18px 64px 16px}.season-bar strong{font-size:10px}.season-bars{gap:2px}}
+@media print{
+ .blitz-main>div.season-page.report-page{max-width:none!important;padding:0!important;margin:0!important}
+ .season-report-paper .league-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;break-inside:avoid}
+ .season-report-paper .league-kpi{padding:5px!important}.season-report-paper .league-kpi strong{font-size:13pt!important}.season-report-paper .league-kpi-label,.season-report-paper .league-kpi small{font-size:8pt}
+ .season-report-paper .season-table-scroll{overflow:visible!important}.season-report-paper .season-table{min-width:0!important;width:100%!important}
+ .season-report-paper .season-table th,.season-report-paper .season-table td{font-size:8.5pt!important}
+}
 </style>
 </head>
 <body>
@@ -340,7 +373,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.8.0';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -799,6 +832,7 @@ function App() {
         page === 'report' && h(RoundReportPage),
         page === 'history' && h(HistoryPage),
         page === 'leaderboard' && h(LeaderboardPage),
+        page === 'season' && h(SeasonPage),
         page === 'settings' && h(SettingsPage),
       ),
       h(BottomNav),
@@ -826,7 +860,7 @@ function Header({online,pending,driveStatus}) {
     handicaps: 'Handicaps', courses: 'Course Management',
     finalize: 'Finalize Round', 'tee-defaults': 'Tee Defaults',
     'payout-schedule': 'Payout Schedule', snapshot: 'Detailed Scorecard', report: 'Round Reports',
-    history: 'Round History', leaderboard: 'Season Leaderboard',
+    history: 'Round History', leaderboard: 'Season Leaderboard', season: 'Season Center',
     settings: 'Settings'
   };
   return h('header',{className:'blitz-topbar'},
@@ -922,7 +956,7 @@ function AppStatus({online,pending,driveStatus}) {
  return h('div',{className:'blitz-status'},h('span',{className:'blitz-version'},'v'+APP_VERSION),update?h('button',{onClick:()=>update.postMessage({type:'SKIP_WAITING'})},'Apply update'):h('button',{onClick:async()=>{try{const reg=await navigator.serviceWorker.getRegistration();if(!reg)throw Error('Offline worker unavailable');await reg.update();if(!reg.waiting&&!reg.installing)alert('No newer app update detected. Running v'+APP_VERSION);}catch(e){alert('Update check failed: '+e.message);}}},'Check update'),h('span',null,online?'● Online':'● Offline'),h('span',null,ready?'Offline ready':'Offline cache preparing'),h('button',{onClick:()=>setPage('settings'),title:'Open backup management'},!GoogleDrive.isConnected()?'Drive disconnected':driveStatus==='saving'?'Backing up…':driveStatus==='error'?'Backup needs attention':pending?'Backup pending':driveStatus==='saved'?'Backed up':'Drive not verified'),!standalone&&h('button',{onClick:async()=>{if(install){await install.prompt();window.blitzInstall=null;setInstall(null);}else alert('Chrome/Edge: open browser menu and select Install app or Add to home screen. iPhone: Safari Share → Add to Home Screen.');}},'Install app'));
 }
 function DesktopNav(){const {page,setPage}=useApp();
- const groups=[['ROUND',[['dashboard','Home'],['round-setup','Round setup'],['teams','Teams'],['scores','Score entry'],['results','Results']]],['LEAGUE',[['players','Players'],['handicaps','Handicaps'],['leaderboard','Leaderboard'],['history','Round history'],['courses','Courses'],['settings','Settings']]]];
+ const groups=[['ROUND',[['dashboard','Home'],['round-setup','Round setup'],['teams','Teams'],['scores','Score entry'],['results','Results']]],['LEAGUE',[['players','Players'],['handicaps','Handicaps'],['leaderboard','Leaderboard'],['season','Season center'],['history','Round history'],['courses','Courses'],['settings','Settings']]]];
  return h('aside',{className:'blitz-sidebar','aria-label':'League navigation'},
  h('button',{className:'blitz-brand',onClick:()=>setPage('dashboard'),'aria-label':'The Blitz home'},h('img',{src:LOGO_SRC,alt:'The Blitz — Wright-Patt AFB'})),
  ...groups.map(([name,items])=>h('section',{key:name},h('div',{className:'blitz-nav-label'},name),...items.map(([id,label])=>h('button',{key:id,className:page===id?'selected':'','aria-current':page===id?'page':undefined,onClick:()=>setPage(id)},label)))),
@@ -1011,6 +1045,7 @@ function Dashboard() {
 
     latestArchive && h(Card,{className:'home-round-empty'},h('div',null,h('h3',{className:'font-semibold'},'Round history'),h('p',{className:'text-sm text-txt-m'},'Review finalized scorecards and payouts.')),h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:'secondary',onClick:()=>openReport(latestArchive,'daily','dashboard')},'Latest report'),h(Btn,{variant:'secondary',onClick:()=>setPage('history')},'View rounds'))),
     h('div',{className:'flex justify-between items-center gap-2'},h('h3',{className:'font-bold'},'League insights'),h(Btn,{variant:'secondary',onClick:()=>setPage('leaderboard')},'View League Analytics')),
+    h('div',{className:'season-mobile-entry'},h(Btn,{variant:'secondary',className:'w-full',onClick:()=>setPage('season')},'Season center')),
     h(HomeInsights),
   );
 }
@@ -4239,6 +4274,216 @@ function CourseAnalyticsPanel({state,year,course,playerId=null,onCourse}){
         h(HoleDataTable,{labels:['Date','Gross skin','Net skin','Procto','Procto award'],rows:history.slice(0,30).map(r=>[r.date,r.gross,r.net,r.procto,analyticsFormat(r.award,'won')])})):h('p',{className:'stats-empty'},'No recorded prize history for this hole.')));
 }
 
+// Calendar-year reporting over a read-only, explicitly deduplicated historical view.
+const SEASON_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function seasonDate(value){
+  const d=String(value||'').slice(0,10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d?d:null;
+}
+function seasonSource(state){
+  const seenRounds=new Set(),seenScores=new Set();let invalidDates=0,duplicates=0;
+  const clean=(rows,isScore)=>rows.filter(r=>{
+    if(!r||!seasonDate(isScore?r.playDate:r.roundDate)){invalidDates++;return false;}
+    if(isScore&&r.playerId==null)return false;
+    const rid=r.roundId==null||!String(r.roundId).trim()?null:String(r.roundId);
+    const key=rid===null?null:isScore?JSON.stringify([rid,String(r.playerId)]):rid;
+    const seen=isScore?seenScores:seenRounds;
+    if(key!==null&&seen.has(key)){duplicates++;return false;}
+    if(key!==null)seen.add(key);
+    return true;
+  });
+  const roundArchives=clean(state.roundArchives||[],false),handicapRounds=clean(state.handicapRounds||[],true);
+  return {state:{...state,roundArchives,handicapRounds},invalidDates,duplicates};
+}
+function seasonSummary(state,year){
+  const data=buildLeagueAnalytics(state,year,'all'),s=data.summary;
+  const active=data.players.filter(p=>p.events||p.records.length);
+  const months=SEASON_MONTHS.map(label=>({label,rounds:0,appearances:0,grossCount:0,grossSum:0,diffCount:0,diffSum:0,financial:0,net:0}));
+  for(const a of state.roundArchives||[])if(String(a.roundDate).slice(0,4)===year)months[Number(String(a.roundDate).slice(5,7))-1].rounds++;
+  for(const p of active){
+    for(const r of p.records){
+      const m=months[Number(String(r.date).slice(5,7))-1];if(!m)continue;
+      if(r.gross!==null){m.grossCount++;m.grossSum+=r.gross;}
+      if(r.diff!==null){m.diffCount++;m.diffSum+=r.diff;}
+    }
+    for(const e of p.eventHistory){
+      const m=months[Number(String(e.date).slice(5,7))-1];if(!m)continue;
+      m.appearances++;if(e.net!==null){m.financial++;m.net+=e.net;}
+    }
+  }
+  return {...data,year,active,months,hasData:!!(data.archives||s.records)};
+}
+function seasonAwards(current,comparison){
+  const prior=new Map((comparison?.active||[]).map(p=>[p.id,p]));
+  const improved=current.active.filter(p=>p.diff.length>=5&&prior.get(p.id)?.diff.length>=5).map(p=>({...p,change:p.avgDiff-prior.get(p.id).avgDiff,priorCount:prior.get(p.id).diff.length})).filter(p=>p.change< -1e-9);
+  const awards=[
+    ['Scoring leader',current.active,p=>p.avgDiff,p=>p.diff.length>=5,true,'Lowest average differential · minimum 5 scores',p=>p.diff.length+' scores','avgDiff'],
+    ['Consistency leader',current.active,p=>p.sd,p=>p.gross.length>=5,true,'Lowest gross-score standard deviation · minimum 5 scores',p=>p.gross.length+' scores','sd'],
+    ['Lowest gross round',current.active,p=>p.best,p=>p.gross.length>0,true,'Lowest recorded gross',p=>p.gross.length+' scores','best'],
+    ['Skins leader',current.active,p=>p.skins,p=>p.skinCoverage>0&&p.skins>0,false,'Most recorded gross + net skins',p=>p.skinCoverage+' recorded events','skins'],
+    ['Procto leader',current.active,p=>p.proctos,p=>p.proctoCoverage>0&&p.proctos>0,false,'Most winning holes',p=>p.proctoCoverage+' recorded events','proctos'],
+    ['Attendance leader',current.active,p=>p.events,p=>p.events>0,false,'Most finalized appearances',p=>p.events+' appearances','events'],
+    ['Net cash leader',current.active,p=>p.net,p=>p.financial>0,false,'Highest recorded net total',p=>p.financial+' of '+p.events+' events with money records','net'],
+    ['Most improved',improved,p=>p.change,()=>true,true,'Largest decrease in average differential vs '+(comparison?.year||'comparison year')+' · 5 scores in each year',p=>p.diff.length+' / '+p.priorCount+' scores','change']
+  ];
+  return awards.map(([title,rows,value,eligible,lower,note,sample,metric])=>{
+    const sorted=rows.filter(eligible).filter(p=>value(p)!=null).sort((a,b)=>(lower?1:-1)*(value(a)-value(b))||a.name.localeCompare(b.name));
+    const best=sorted.length?value(sorted[0]):null;
+    return {title,note,metric,best,winners:sorted.filter(p=>best!==null&&Math.abs(value(p)-best)<1e-9).map(p=>({id:p.id,name:p.name,sample:sample(p)}))};
+  });
+}
+function seasonRecords(all){
+  const scores=all.players.flatMap(p=>p.records.map(r=>({...r,id:p.id,name:p.name})));
+  const events=all.players.flatMap(p=>p.eventHistory.map(e=>({...e,id:p.id,name:p.name})));
+  const specs=[
+    ['Lowest recorded gross',scores,r=>r.gross,true,'best',r=>r.date+' · '+r.course],
+    ['Lowest differential',scores,r=>r.diff,true,'avgDiff',r=>r.date+' · '+r.course],
+    ['Most skins in one event',events,r=>r.grossSkins===null||r.netSkins===null||r.grossSkins+r.netSkins===0?null:r.grossSkins+r.netSkins,false,'skins',r=>r.date+' · '+r.course],
+    ['Most Proctos in one event',events,r=>r.proctos>0?r.proctos:null,false,'proctos',r=>r.date+' · '+r.course],
+    ['Highest recorded event net',events,r=>r.net,false,'net',r=>r.date+' · '+r.course],
+    ['Lifetime appearances',all.players,p=>p.events>0?p.events:null,false,'events',p=>'Recorded career events'],
+    ['Lifetime skins',all.players,p=>p.skins>0?p.skins:null,false,'skins',p=>p.skinCoverage+' recorded events'],
+    ['Lifetime Proctos',all.players,p=>p.proctos>0?p.proctos:null,false,'proctos',p=>p.proctoCoverage+' recorded events'],
+    ['Lifetime net cash',all.players,p=>p.net,false,'net',p=>p.financial+' of '+p.events+' financially recorded events']
+  ];
+  return specs.map(([title,rows,value,lower,metric,description])=>{
+    const eligible=rows.filter(r=>value(r)!=null);
+    const best=eligible.reduce((b,r)=>b===null?value(r):lower?Math.min(b,value(r)):Math.max(b,value(r)),null);
+    return {title,metric,best,holders:eligible.filter(r=>Math.abs(value(r)-best)<1e-9).map(r=>({id:r.id,name:r.name,description:description(r)})).sort((a,b)=>a.name.localeCompare(b.name)||a.description.localeCompare(b.description))};
+  });
+}
+function seasonMilestones(current,prior){
+  const by=new Map(prior.players.map(p=>[p.id,p]));
+  const rows=[];
+  for(const p of current.active){
+    const old=by.get(p.id);
+    const pastEvents=old?.events||0,career=pastEvents+p.events;
+    const thresholds=[10,25,50,100,200,300,500,750,1000];
+    for(const n of thresholds)if(pastEvents<n&&career>=n)rows.push({id:p.id,name:p.name,label:n+' career appearances',value:String(career)+' through '+current.year});
+    for(const [label,metric,list] of [['gross round','best','gross'],['differential','avgDiff','diff']]){
+      if(!p[list].length)continue;
+      const best=Math.min(...p[list]),past=old?.[list]?.length?Math.min(...old[list]):null;
+      if(past===null||best<=past)rows.push({id:p.id,name:p.name,label:(past===null?'First recorded ':best<past?'New personal best · ':'Tied personal best · ')+label,value:analyticsFormat(best,metric)+(past!==null?' (prior '+analyticsFormat(past,metric)+')':'')});
+    }
+  }
+  return rows.sort((a,b)=>a.name.localeCompare(b.name)||a.label.localeCompare(b.label));
+}
+const seasonMoney=(value,coverage)=>coverage?analyticsFormat(value,'net'):'—';
+const seasonAwardValue=a=>a.metric==='change'?trendDelta(a.best):analyticsFormat(a.best,a.metric);
+function seasonMetricRows(a,b){
+  const descriptor=[
+    ['Finalized rounds',x=>x.archives,'events'],['Unique participants',x=>x.summary.attendanceEvents?x.summary.participantCount:null,'events'],
+    ['Appearances',x=>x.summary.attendanceEvents?x.summary.appearances:null,'events'],['Average field size',x=>x.summary.avgField,'avgField'],
+    ['Gross scores',x=>x.summary.grossCount,'events'],['Average gross',x=>x.summary.avgGross,'avg'],['Differential scores',x=>x.summary.diffCount,'events'],['Average differential',x=>x.summary.avgDiff,'avgDiff'],
+    ['Gross skins',x=>x.summary.skinAppearances?x.summary.grossSkins:null,'skins'],['Net skins',x=>x.summary.skinAppearances?x.summary.netSkins:null,'skins'],['Proctos',x=>x.summary.proctoAppearances?x.summary.proctos:null,'proctos'],
+    ['Financial appearances',x=>x.summary.financialAppearances,'events'],['Recorded cash winnings',x=>x.summary.financialAppearances?x.summary.cash:null,'cash'],['Recorded entry fees',x=>x.summary.financialAppearances?x.summary.fees:null,'fees'],['Recorded net cash',x=>x.summary.financialAppearances?x.summary.cash-x.summary.fees:null,'net']
+  ];
+  return descriptor.map(([label,get,k])=>{
+    const x=a.hasData?get(a):null,y=b?.hasData?get(b):null,d=x===null||y===null?null:x-y;
+    const delta=d===null?'—':k==='cash'||k==='fees'||k==='net'?(d>0?'+':'')+analyticsFormat(d,k):k==='avg'||k==='avgDiff'||k==='avgField'?trendDelta(d):(d>0?'+':'')+d.toLocaleString();
+    return [label,analyticsFormat(x,k),analyticsFormat(y,k),delta];
+  });
+}
+function SeasonTable({headers,rows,print=false,wide=false}){
+  return h('div',{className:'report-scroll season-table-scroll',tabIndex:0,role:'region','aria-label':headers.join(', ')},h('table',{className:'report-table season-table'+(wide?' season-wide':'')+(print?' season-print-table':'')},
+    h('thead',null,h('tr',null,...headers.map(s=>h('th',{key:s,scope:'col'},s)))),
+    h('tbody',null,...rows.map((r,i)=>h('tr',{key:i},...r.map((v,j)=>h('td',{key:j},v)))))));
+}
+function SeasonKpis({data}){
+  const s=data.summary,has=data.hasData;
+  return h(AnalyticsTiles,{items:[['Finalized rounds',has?data.archives:'—',s.attendanceEvents+' with attendance'],['Unique players',s.attendanceEvents?s.participantCount:'—'],['Player appearances',s.attendanceEvents?s.appearances:'—'],['Average differential',analyticsFormat(s.avgDiff,'avgDiff'),s.diffCount+' scores'],['Total skins',s.skinAppearances?s.grossSkins+s.netSkins:'—',s.skinAppearances+' eligible recorded appearances'],['Proctos',s.proctoAppearances?s.proctos:'—',s.proctoAppearances+' eligible recorded appearances'],['Recorded cash winnings',seasonMoney(s.cash,s.financialAppearances)],['Recorded net cash',seasonMoney(s.cash-s.fees,s.financialAppearances),s.financialAppearances+' / '+s.appearances+' financial appearances']]});
+}
+function SeasonAwardCards({awards,onPlayer}){
+  return h('div',{className:'season-awards'},...awards.map(a=>h(Card,{key:a.title},h('h3',{className:'font-bold'},a.title),h('p',{className:'audit-note'},a.note),h('div',{className:'season-award-value'},seasonAwardValue(a)),a.winners.length?h('div',{className:'season-winners'},...a.winners.map(w=>h('div',{key:w.id},h('button',{className:'player-link',onClick:()=>onPlayer(w)},w.name),h('small',null,w.sample))),a.winners.length>1&&h('small',{className:'audit-note'},'Shared lead')):h('p',{className:'audit-note'},'No qualifying records'))));
+}
+function SeasonMonthly({data}){
+  const max=Math.max(1,...data.months.map(m=>m.rounds));
+  return h(Card,null,h('h3',{className:'font-bold'},'Monthly activity'),h('div',{className:'season-bars',role:'img','aria-label':'Monthly finalized event totals'},...data.months.map(m=>h('div',{key:m.label,className:'season-bar'},h('strong',null,m.rounds),h('div',{className:'season-bar-track'},h('div',{style:{height:(100*m.rounds/max)+'%'}})),h('small',null,m.label)))),
+    h(SeasonTable,{headers:['Month','Rounds','Appearances','Avg gross','Avg diff','Net cash'],rows:data.months.map(m=>[m.label,m.rounds,m.appearances,analyticsFormat(analyticsRate(m.grossSum,m.grossCount),'avg'),analyticsFormat(analyticsRate(m.diffSum,m.diffCount),'avgDiff'),seasonMoney(m.net,m.financial)])}),
+    h('p',{className:'audit-note'},'Months without records show zero recorded events; scoring and cash remain unavailable when their sample is missing.'));
+}
+function seasonPlayerChanges(data,comparison){
+  const previous=new Map(comparison.active.map(p=>[p.id,p])),current=new Map(data.active.map(p=>[p.id,p]));
+  return [...new Set([...current.keys(),...previous.keys()])].map(id=>{
+    const a=current.get(id),b=previous.get(id),n=a?.diff.length||0,m=b?.diff.length||0;
+    return {id,name:a?.name||b?.name,n,m,avg:a?.avgDiff??null,prior:b?.avgDiff??null,change:n>=5&&m>=5?a.avgDiff-b.avgDiff:null};
+  }).filter(r=>r.n||r.m).sort((a,b)=>(a.change===null?Infinity:a.change)-(b.change===null?Infinity:b.change)||a.name.localeCompare(b.name));
+}
+function SeasonStandings({data,comparison,onPlayer}){
+  const [search,setSearch]=useState(''),[sort,setSort]=useState('events'),[descending,setDescending]=useState(false),[view,setView]=useState('scoring');
+  const views={
+    scoring:[['events','Events'],['grossCount','Gross scores'],['avg','Avg gross'],['best','Best gross'],['diffCount','Diff scores'],['avgDiff','Avg diff']],
+    prizes:[['events','Events'],['skinCoverage','Skin events'],['grossSkins','Gross skins'],['netSkins','Net skins'],['skins','Total skins'],['proctoCoverage','Procto events'],['proctos','Proctos']],
+    cash:[['events','Events'],['financial','Cash records'],['won','Cash won'],['spent','Fees'],['net','Net'],['netPerEvent','Net / event']]
+  };
+  const rows=analyticsRank(data.active.filter(p=>p.name.toLowerCase().includes(search.trim().toLowerCase())),sort,descending);
+  const changes=seasonPlayerChanges(data,comparison).filter(p=>p.name.toLowerCase().includes(search.trim().toLowerCase()));
+  return h(Card,null,h('div',{className:'season-tool-row'},h('h3',{className:'font-bold'},'Annual player standings'),h(Input,{label:'Find player','aria-label':'Find player',placeholder:'Search players',value:search,onChange:e=>setSearch(e.target.value)})),
+    h('nav',{className:'league-tabs','aria-label':'Annual standings views'},...[['scoring','Scoring'],['prizes','Prizes'],['cash','Cash'],['change','Year over year']].map(([key,label])=>h('button',{key,className:view===key?'selected':'','aria-pressed':view===key,onClick:()=>{setView(key);setSort(key==='prizes'?'skins':key==='cash'?'net':'events');setDescending(false);}},label))),
+    view==='change'?h(React.Fragment,null,h('p',{className:'audit-note'},'Average differential change: '+data.year+' minus '+comparison.year+'. Minimum five scores in both years for a change value. Negative means improvement.'),
+      changes.length?h(SeasonTable,{headers:['Player',data.year+' scores',data.year+' avg',comparison.year+' scores',comparison.year+' avg','Change'],rows:changes.map(r=>[h('button',{className:'player-link',onClick:()=>onPlayer(r)},r.name),r.n,analyticsFormat(r.avg,'avgDiff'),r.m,analyticsFormat(r.prior,'avgDiff'),h('span',{className:trendTone(r.change)},trendDelta(r.change))])}):h('p',{className:'stats-empty'},'No recorded differentials.')):
+      h(React.Fragment,null,h('p',{className:'audit-note'},'Select a column heading to sort. Recorded score counts and event coverage are shown separately.'),
+        rows.length?h(StatsTable,{columns:views[view],rows,sort,descending,onSort:k=>{if(k===sort)setDescending(!descending);else{setSort(k);setDescending(false);}},onPlayer,display:(p,k)=>analyticsFormat(analyticsMetricValue(p,k),k)}):h('p',{className:'stats-empty'},'No matching players.')));
+}
+function SeasonRecordView({records,milestones,onPlayer,onCareer}){
+  return h(React.Fragment,null,h(Card,null,h('h2',{className:'font-bold'},'All-time league records'),h('p',{className:'audit-note'},'From all retained dated history, regardless of selected season. Gross scores are not adjusted for different tees or courses. All tied record holders are listed.'),
+    h(SeasonTable,{headers:['Record','Value','Holder / record detail'],rows:records.map(r=>[r.title,analyticsFormat(r.best,r.metric),r.holders.length?h('div',{className:'season-holders'},...r.holders.map((w,i)=>h('div',{key:w.id+'|'+i},h('button',{className:'player-link',onClick:()=>onCareer(w)},w.name),h('small',null,w.description)))):'—'])})),
+    h(Card,null,h('h2',{className:'font-bold'},'Season personal bests & milestones'),h('p',{className:'audit-note'},'Career appearance thresholds reached this year and gross/differential personal bests compared only with earlier years. First records are marked separately.'),
+      milestones.length?h(SeasonTable,{headers:['Player','Achievement','Value'],rows:milestones.map(m=>[h('button',{className:'player-link',onClick:()=>onPlayer(m)},m.name),m.label,m.value])}):h('p',{className:'stats-empty'},'No recorded milestones for this season.')));
+}
+function seasonCsv(data){
+  const quote=v=>{if(v==null)return '""';let s=String(v);if(typeof v==='string'&&/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+  const cols=[['events','League appearances'],['grossCount','Gross scores'],['avg','Average gross'],['best','Best gross'],['diffCount','Differential scores'],['avgDiff','Average differential'],['skinCoverage','Recorded skins events'],['grossSkins','Gross skins'],['netSkins','Net skins'],['proctoCoverage','Recorded Procto events'],['proctos','Proctos'],['financial','Recorded financial events'],['won','Rounded cash winnings'],['spent','Entry fees'],['net','Net cash']];
+  return '\uFEFF'+[['Season','Player',...cols.map(c=>c[1])],...data.active.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[data.year,p.name,...cols.map(([k])=>{const v=analyticsMetricValue(p,k);return typeof v==='number'?Math.round(v*100)/100:v;})])].map(r=>r.map(quote).join(',')).join('\r\n');
+}
+function downloadSeasonCsv(data){
+  const url=URL.createObjectURL(new Blob([seasonCsv(data)],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=url;a.download='blitz-season-'+data.year+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function SeasonReport({data,comparison,awards,milestones,excluded}){
+  const rows=data.active.slice().sort((a,b)=>a.name.localeCompare(b.name)),s=data.summary;
+  const f=(p,k)=>analyticsFormat(analyticsMetricValue(p,k),k);
+  return h('article',{className:'report-paper season-report-paper'},
+    h('header',{className:'report-header'},h('img',{src:LOGO_SRC,alt:'The Blitz'}),h('div',null,h('div',{className:'report-kicker'},'THE BLITZ · WRIGHT-PATT AFB'),h('h1',null,data.year+' season report'),h('p',null,'Calendar year · recorded results to date')),h('div',{className:'report-state'},data.year===String(new Date().getFullYear())?'Year to date':'Historical season',h('small',null,'Not a locked or audited closeout'))),
+    h('p',{className:'report-note'},'Read-only season snapshot. Current year and incomplete historical years reflect available records, not a completed schedule. Cash is calculated from saved payouts and fees, not proof of payment.'),
+    excluded&&(excluded.invalidDates||excluded.duplicates)?h('p',{className:'report-note'},excluded.invalidDates+' undated/invalid-date records and '+excluded.duplicates+' explicitly identified duplicate records excluded across history.'):null,
+    h('section',{className:'report-section'},h('h3',null,'Season summary'),h(SeasonKpis,{data})),
+    h('section',{className:'report-section'},h('h3',null,'Year comparison'),h(SeasonTable,{print:true,headers:['Metric',data.year,comparison.year,'Change'],rows:seasonMetricRows(data,comparison)})),
+    h('section',{className:'report-section'},h('h3',null,'Season leaders'),h(SeasonTable,{print:true,headers:['Award','Leader(s)','Value','Basis'],rows:awards.map(a=>[a.title,a.winners.map(p=>p.name+' ('+p.sample+')').join('; ')||'—',seasonAwardValue(a),a.note])})),
+    h('section',{className:'report-section'},h('h3',null,'Player scoring and participation'),h(SeasonTable,{print:true,headers:['Player','Events','Gross n','Avg gross','Best gross','Diff n','Avg diff'],rows:rows.map(p=>[p.name,p.events,f(p,'grossCount'),f(p,'avg'),f(p,'best'),f(p,'diffCount'),f(p,'avgDiff')])})),
+    h('section',{className:'report-section'},h('h3',null,'Player differential comparison'),h(SeasonTable,{print:true,headers:['Player',data.year+' n',data.year+' avg',comparison.year+' n',comparison.year+' avg','Change'],rows:seasonPlayerChanges(data,comparison).map(r=>[r.name,r.n,analyticsFormat(r.avg,'avgDiff'),r.m,analyticsFormat(r.prior,'avgDiff'),trendDelta(r.change)])}),h('p',{className:'report-note'},'Change requires five differentials in each year. Negative change is improvement.')),
+    h('section',{className:'report-section'},h('h3',null,'Recorded prizes and cash'),h(SeasonTable,{print:true,headers:['Player','Skin n','Skins','Procto n','Proctos','Cash n','Cash won','Fees','Net'],rows:rows.map(p=>[p.name,p.skinCoverage,f(p,'skins'),p.proctoCoverage,f(p,'proctos'),p.financial,f(p,'won'),f(p,'spent'),f(p,'net')])}),h('p',{className:'report-note'},s.financialAppearances+' of '+s.appearances+' appearances have matched cash and fee data. Skin n and Procto n are eligible recorded events. Dash = unavailable.')),
+    h('section',{className:'report-section'},h('h3',null,'Personal bests and milestones'),milestones.length?h(SeasonTable,{print:true,headers:['Player','Achievement','Value'],rows:milestones.map(m=>[m.name,m.label,m.value])}):h('p',{className:'report-note'},'No recorded milestones.')),
+    h('footer',{className:'report-note'},'The Blitz · report v'+APP_VERSION+' · generated '+new Date().toLocaleDateString()));
+}
+function SeasonPage(){
+  const {state,setProfile}=useApp();
+  const source=useMemo(()=>seasonSource(state),[state]),years=useMemo(()=>analyticsYears(source.state),[source]);
+  const currentYear=String(new Date().getFullYear());
+  const [yearPref,setYear]=useBlitzPref('blitz_season_year',currentYear),[comparePref,setCompare]=useState('previous'),[mode,setMode]=useState('overview');
+  const options=[...new Set([currentYear,...years])].sort().reverse(),year=options.includes(yearPref)?yearPref:currentYear;
+  const compareOptions=[...new Set([String(Number(year)-1),...options])].filter(v=>v!==year).sort().reverse();
+  const compare=compareOptions.includes(comparePref)?comparePref:String(Number(year)-1);
+  const data=useMemo(()=>seasonSummary(source.state,year),[source,year]),comparison=useMemo(()=>seasonSummary(source.state,compare),[source,compare]);
+  const awards=useMemo(()=>seasonAwards(data,comparison),[data,comparison]);
+  const all=useMemo(()=>mode==='records'?buildLeagueAnalytics(source.state,'all','all'):null,[source,mode]);
+  const prior=useMemo(()=>mode==='records'||mode==='report'?buildLeagueAnalytics({...source.state,roundArchives:source.state.roundArchives.filter(a=>String(a.roundDate).slice(0,4)<year),handicapRounds:source.state.handicapRounds.filter(r=>String(r.playDate).slice(0,4)<year)},'all','all'):null,[source,year,mode]);
+  const milestones=useMemo(()=>prior?seasonMilestones(data,prior):[],[data,prior]);
+  const records=useMemo(()=>all?seasonRecords(all):[],[all]);
+  const open=p=>setProfile({id:p.id,year,course:'all'}),career=p=>setProfile({id:p.id,year:'all',course:'all'});
+  return h('div',{className:mode==='report'?'report-page season-page':'season-page space-y-3'},
+    h(Card,{className:'season-filter report-no-print'},h('div',{className:'season-tool-row'},h('div',null,h('h2',{className:'font-bold'},year+' season'),h('p',{className:'audit-note'},year===currentYear?'Year to date · calendar-year records':'Historical calendar year · recorded data only')),h('div',{className:'season-selects'},
+      h(Select,{label:'Season','aria-label':'Season',value:year,onChange:e=>{setYear(e.target.value);setCompare('previous');},options:options.map(value=>({value,label:value}))}),
+      h(Select,{label:'Compare with','aria-label':'Comparison year',value:compare,onChange:e=>setCompare(e.target.value),options:compareOptions.map(value=>({value,label:value}))}))),
+      h('nav',{className:'league-tabs','aria-label':'Season views'},...[['overview','Overview'],['leaders','Leaders & standings'],['records','Records & milestones'],['report','Season report']].map(([key,label])=>h('button',{key,className:mode===key?'selected':'','aria-pressed':mode===key,onClick:()=>setMode(key)},label))),
+      (source.invalidDates>0||source.duplicates>0)&&h('p',{className:'audit-note'},source.invalidDates+' undated/invalid-date records excluded; '+source.duplicates+' duplicate explicitly identified records excluded from season views. Original data retained.')),
+    mode==='overview'&&h(React.Fragment,null,h(SeasonKpis,{data}),!data.hasData&&h(Card,null,h('p',{className:'stats-empty'},'No recorded data for '+year+'. Select another season.')),h(Card,null,h('h3',{className:'font-bold'},'Year-over-year comparison'),h('p',{className:'audit-note'},'Change = '+year+' minus '+compare+'. Totals reflect available records, not equal elapsed periods. Missing years and missing coverage are unavailable.'),h(SeasonTable,{headers:['Metric',year,compare,'Change'],rows:seasonMetricRows(data,comparison)})),
+      h(SeasonMonthly,{data}),h(Card,null,h('h3',{className:'font-bold'},'Recorded data coverage'),h(CoverageBar,{label:'Attendance recorded',known:data.summary.attendanceEvents,total:data.archives}),h(CoverageBar,{label:'Financial appearances',known:data.summary.financialAppearances,total:data.summary.appearances}),h(CoverageBar,{label:'Skins event records',known:data.summary.skinEvents,total:data.archives}),h(CoverageBar,{label:'Procto event records',known:data.summary.proctoEvents,total:data.archives}))),
+    mode==='leaders'&&h(React.Fragment,null,h('p',{className:'audit-note'},'Statistical season leaders, not official league awards. Ties are shared; totals reflect recorded coverage.'),h(SeasonAwardCards,{awards,onPlayer:open}),h(SeasonStandings,{data,comparison,onPlayer:open})),
+    mode==='records'&&h(SeasonRecordView,{records,milestones,onPlayer:open,onCareer:career}),
+    mode==='report'&&h(React.Fragment,null,h('div',{className:'report-toolbar report-no-print'},h(Btn,{variant:'secondary',onClick:()=>downloadSeasonCsv(data)},'Export player summary CSV'),h(Btn,{onClick:()=>window.print()},'Print / PDF')),h(SeasonReport,{data,comparison,awards,milestones,excluded:source})));
+}
+
 const LEAGUE_VIEWS={
   scoring:{label:'Scoring',sort:'avgDiff',columns:[['grossCount','Gross scores'],['avg','Avg gross'],['best','Best gross'],['diffCount','Diff scores'],['avgDiff','Avg diff'],['sd','Score SD']],note:'Handicap records are separate from finalized events. Gross and differential columns have their own sample counts. Lower averages and SD are better.'},
   skins:{label:'Skins',sort:'skins',columns:[['skinCoverage','Recorded events'],['grossSkins','Gross skins'],['netSkins','Net skins'],['skins','Total skins'],['skinsPerEvent','Skins / event'],['skinRoundRate','Win event %']],note:'Only eligible events with recorded skins detail are included. Win event % = events with at least one gross or net skin.'},
@@ -4254,7 +4499,7 @@ function leaderboardSample(player,mode,sort){
   return player.events;
 }
 function LeaderboardPage() {
-  const {state,setProfile}=useApp();
+  const {state,setProfile,setPage}=useApp();
   const [yearPref,setYear]=useBlitzPref('blitz_league_year','all'),[coursePref,setCourse]=useBlitzPref('blitz_league_course','all');
   const [mode,setMode]=useState('overview'),[search,setSearch]=useState(''),[minimum,setMinimum]=useBlitzPref('blitz_league_min','1',['1','3','5','10','20']),[sort,setSort]=useState('avgDiff'),[descending,setDescending]=useState(false);
   const years=useMemo(()=>analyticsYears(state),[state.handicapRounds,state.roundArchives]),courses=useMemo(()=>analyticsCourseOptions(state),[state.courses,state.handicapRounds,state.roundArchives]);
@@ -4271,6 +4516,7 @@ function LeaderboardPage() {
         view&&h(Input,{label:'Search player',type:'search',value:search,onChange:e=>setSearch(e.target.value)}),
         view&&h(Select,{label:'Minimum sample',value:minimum,onChange:e=>setMinimum(e.target.value),options:[1,3,5,10,20].map(n=>({value:String(n),label:String(n)}))}),
         h(Btn,{variant:'secondary',onClick:()=>{setYear('all');setCourse('all');setSearch('');setMinimum('1');}},'Reset filters'))),
+    h('div',{className:'season-mobile-entry'},h(Btn,{variant:'secondary',className:'w-full',onClick:()=>setPage('season')},'Season center')),
     h('nav',{className:'league-tabs','aria-label':'Analytics views'},...[
       ['overview','Overview'],...Object.entries(LEAGUE_VIEWS).map(([id,v])=>[id,v.label]),['trends','Trends'],['compare','Compare'],['courses','Courses & holes']
     ].map(([id,label])=>h('button',{key:id,className:mode===id?'selected':'','aria-pressed':mode===id,onClick:()=>{setMode(id);setSort(LEAGUE_VIEWS[id]?.sort||'avgDiff');setDescending(false);}},label))),
