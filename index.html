@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.9.0">
+<link rel="stylesheet" href="./utilities.css?v=2.8.3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -103,24 +103,6 @@ button.discard-round:hover,button.discard-round.blitz-pointer-hover,button.disca
 .integrity-reason textarea{width:100%;border:1px solid #b9d4ca;border-radius:8px;padding:10px;background:white;color:#14343b;resize:vertical;font-weight:400}
 .record-facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 @media(max-width:760px){.integrity-filters{grid-template-columns:1fr}.integrity-row{padding:9px}.integrity-row>.health-pill{font-size:.7rem}.integrity-editor{padding:10px}.record-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-
-/* v2.9.0 daily operations & cash settlement */
-.daily-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.daily-steps>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#f1f7f4;border:1px solid #d5e5dd;border-radius:10px;padding:11px;min-width:0}
-.daily-step-label{font-size:.78rem;color:#507068;font-weight:600}
-.daily-steps strong{font-size:.95rem;overflow-wrap:anywhere;flex:1}
-.daily-steps button{margin-top:auto;width:100%}
-.cash-count-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.settlement-recipients{display:grid;gap:7px}
-.settlement-recipient{display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,auto) minmax(100px,auto);align-items:center;gap:12px;border:1px solid #dce7e2;border-radius:9px;padding:10px 12px}
-.settlement-recipient.paid{background:#e9f5ed;border-color:#bddbca}
-.settlement-recipient small{display:block;font-size:.77rem;overflow-wrap:anywhere}
-.settlement-recipient strong{overflow-wrap:anywhere}
-.settlement-amount{color:#176b56;font-variant-numeric:tabular-nums;font-size:1.2rem;text-align:right}
-.closeout-checks{display:grid;gap:7px;font-size:.9rem}
-@media(max-width:850px){.daily-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.cash-count-grid{grid-template-columns:1fr}.settlement-recipient{grid-template-columns:minmax(0,1fr) auto;gap:6px}.settlement-recipient button{grid-column:1/-1}.daily-steps>div{padding:9px}}
 
 </style>
 
@@ -508,7 +490,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.8.3';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -851,8 +833,6 @@ function App() {
   const [backupPending,setBackupPending]=useState(()=>localStorage.getItem('blitz_pending')==='1');
   const [page, setPage] = useState('dashboard');
   const [reportRequest,setReportRequest]=useState(null);
-  const [settlementRequest,setSettlementRequest]=useState(null);
-  const openSettlement=useCallback(a=>{setSettlementRequest(settlementIdentity(a));setPage('settlement');},[]);
   const openReport=useCallback((archive=null,mode='daily',back='results')=>{
     setReportRequest({archive,mode,back});
     setPage('report');
@@ -965,7 +945,7 @@ function App() {
     setTimeout(() => setToast(null), 3000);
   }, []);
 
-  const ctx = useMemo(() => ({ state, setState, page, setPage, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport, settlementRequest, openSettlement, backupPending, storageError, lastSnapshot, dailyCheck }), [state, setState, page, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport, settlementRequest, openSettlement, backupPending, storageError, lastSnapshot, dailyCheck]);
+  const ctx = useMemo(() => ({ state, setState, page, setPage, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport, backupPending, storageError, lastSnapshot, dailyCheck }), [state, setState, page, notify, driveStatus, online, setProfile, runBackup, lastBackup, backupError, reportRequest, openReport, backupPending, storageError, lastSnapshot, dailyCheck]);
 
   return h(AppCtx.Provider, { value: ctx },
     h('div', { className: 'blitz-shell flex flex-col h-full' },
@@ -987,7 +967,6 @@ function App() {
         page === 'payout-schedule' && h(PayoutSchedulePage),
         page === 'snapshot' && h(SnapshotPage),
         page === 'report' && h(RoundReportPage),
-        page === 'settlement' && h(SettlementPage,{key:settlementRequest||'none'}),
         page === 'history' && h(HistoryPage),
         page === 'leaderboard' && h(LeaderboardPage),
         page === 'season' && h(SeasonPage),
@@ -1020,7 +999,7 @@ function Header({online,pending,driveStatus}) {
     finalize: 'Finalize Round', 'tee-defaults': 'Tee Defaults',
     'payout-schedule': 'Payout Schedule', snapshot: 'Detailed Scorecard', report: 'Round Reports',
     history: 'Round History', leaderboard: 'Season Leaderboard', season: 'Season Center',
-    settings: 'Settings', 'data-health': 'Data & Backup Health', settlement:'Cash Settlement'
+    settings: 'Settings', 'data-health': 'Data & Backup Health'
   };
   return h('header',{className:'blitz-topbar'},
     h('button',{className:'blitz-mobile-brand',onClick:()=>setPage('dashboard'),'aria-label':'Home'},h('img',{src:LOGO_SRC,alt:'The Blitz'})),
@@ -1512,214 +1491,8 @@ function DataHealthPage(){
     h(Btn,{variant:'secondary',onClick:()=>setPage('dashboard')},'Back to Home'));
 }
 
-// Daily round operations. Setup reuse always creates an independent empty round.
-function recentLeagueArchives(state){return [...(state.roundArchives||[])].filter(a=>a&&a.status==='FINALIZED'||a?.finalizedAt).sort((a,b)=>String(b.roundDate||'').localeCompare(String(a.roundDate||''))||String(b.finalizedAt||'').localeCompare(String(a.finalizedAt||'')));}
-function repeatRoundSource(state){return recentLeagueArchives(state).find(a=>state.courses.some(c=>c.courseId===a.courseId)&&state.gameFormats.some(f=>f.formatCode===a.formatCode))||null;}
-function newDailyRound(state,repeat=null){
-  const course=repeat?state.courses.find(c=>c.courseId===repeat.courseId):state.courses[0];
-  const fmt=repeat?state.gameFormats.find(f=>f.formatCode===repeat.formatCode):state.gameFormats[0];
-  if(!course||!fmt)return null;
-  const fees=repeat&&[repeat.gameFee,repeat.skinsFee,repeat.proctoFee].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0)&&!validateSkinsFee(repeat.skinsFee)?[repeat.gameFee,repeat.skinsFee,repeat.proctoFee]:[state.settings.defaultGameFee,state.settings.defaultSkinsFee,state.settings.defaultProctoFee];
-  return {roundId:uid(),roundDate:backupDate(),courseId:course.courseId,courseName:course.courseName,gameFormat:fmt.formatName,formatCode:fmt.formatCode,playersPerTeam:fmt.teamSizeY||3,flightMode:'ABC',unevenPlayerMode:repeat?.unevenPlayerMode==='Taggers'?'Taggers':'Draw Score',gameFee:fees[0],skinsFee:fees[1],proctoFee:fees[2],status:'DRAFT',participants:[],teams:[],drawAssignments:[],scores:[],proctoResults:[],createdAt:new Date().toISOString()};
-}
-function startDailyRound(state,setState,notify,setPage,repeat=null){
-  if(state.currentRound){setPage('round-setup');return;}
-  const round=newDailyRound(state,repeat);
-  if(!round){notify('Import course and game format data first.','warning');setPage('round-setup');return;}
-  if(setState(s=>s.currentRound?s:{...s,currentRound:round})){notify(repeat?'Previous setup copied. Select today’s players.':'New round created','success');setPage('round-setup');}
-}
-function recentAttendance(state,last=5){return new Set(recentLeagueArchives(state).slice(0,last).flatMap(a=>(a.participants||[]).filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER').map(p=>p.playerId)));}
-function roundSetupLocked(r){return !!(r?.scores?.length||r?.proctoResults?.length||r?.finalizedAt);}
-function setupFeeError(r){
-  if(validateSkinsFee(r.skinsFee))return SKINS_FEE_MESSAGE;
-  if([r.gameFee,r.proctoFee].some(v=>typeof v!=='number'||!Number.isFinite(v)||v<0))return 'Game and Procto fees must be nonnegative numbers.';
-  return '';
-}
-function participantForRound(state,r,playerId,existing=null,keepTee=false){
-  const player=state.players.find(p=>p.playerId===playerId);
-  if(!player)return null;
-  const tees=state.tees.filter(t=>t.courseId===r.courseId);
-  const dflt=state.playerTeeDefaults.find(d=>d.playerId===playerId&&d.courseId===r.courseId);
-  const tee=(keepTee?tees.find(t=>t.teeName===existing?.selectedTee):null)||tees.find(t=>t.teeName===dflt?.teeDefault)||tees[0];
-  const playableIndex=BlitzEngine.calculateHandicapIndex(state.handicapRounds.filter(x=>x.playerId===playerId),r.roundDate,state.handicapCalcParams,state.settings.winterStart,state.settings.winterEnd);
-  const courseHandicap=tee?BlitzEngine.calculateCourseHandicap(playableIndex,tee.slopeRating,tee.courseRating,tee.par):null;
-  return {...(existing||{playerId,playerName:player.displayName||player.playerName||String(playerId),playerRowId:r.roundId+'|'+playerId,type:'REAL_TEAM_PLAYER',present:true,tagger:false,preselectedTeam:null,eligibleForGame:true,eligibleForSkins:true,eligibleForProctos:true}),selectedTee:tee?.teeName||'',playableIndex,courseHandicap,flight:null,teamNo:null,teamSlot:null};
-}
-function setupPatch(state,patch){
-  const r=state.currentRound;if(!r)return {error:'No active round.'};
-  const structural=Object.keys(patch).some(k=>!['gameFee','skinsFee','proctoFee'].includes(k));
-  if(structural&&roundSetupLocked(r))return {error:'Roster, course, date and team options are locked after score or Procto entry. Use score entry / Results to correct play data.'};
-  let next={...r,...patch};
-  if(Object.hasOwn(patch,'roundDate')&&(!/^\d{4}-\d{2}-\d{2}$/.test(next.roundDate)||!seasonDate(next.roundDate)))return {error:'Enter a valid round date.'};
-  if(structural){
-    let people=(next.participants||[]).filter(p=>p.type!=='DRAW_PLACEHOLDER');
-    if(Object.hasOwn(patch,'courseId')||Object.hasOwn(patch,'roundDate')){
-      people=people.map(p=>participantForRound(state,next,p.playerId,p,!Object.hasOwn(patch,'courseId'))||{...p,selectedTee:'',playableIndex:null,courseHandicap:null,flight:null,teamNo:null,teamSlot:null});
-    }
-    next={...next,participants:people.map(p=>({...p,flight:null,teamNo:null,teamSlot:null})),teams:[],drawAssignments:[],status:'DRAFT'};
-  }
-  return {state:{...state,currentRound:next},reset:structural&&r.teams.length>0};
-}
-function roundProgress(r){
-  if(!r)return {count:0,done:0,total:0,percent:0,page:'round-setup'};
-  const people=r.participants.filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER'),done=people.reduce((n,p)=>n+archivedPlayerScorecard(r,p).completed,0),total=people.length*18;
-  return {count:people.length,done,total,percent:total?Math.round(done/total*100):0,page:!r.teams.length?'round-setup':total&&done===total?'results':'scores'};
-}
-
-// Settlement uses the already existing report cash rounding. The archive and its
-// prize ledger are never changed by payment logging. Each finalized revision has its own identity.
-function settlementIdentity(a){return explicitId(a?.roundId)&&a?.finalizedAt?JSON.stringify([String(a.roundId),String(a.finalizedAt)]):null;}
-function settlementRecords(state){return Array.isArray(state.roundSettlements)?state.roundSettlements:[];}
-function settlementFor(state,a){const key=settlementIdentity(a);return key?settlementRecords(state).find(s=>s.key===key)||null:null;}
-function settlementCashCheck(a){
-  if(!settlementIdentity(a))return {error:'This legacy archive lacks a finalized round ID or timestamp.'};
-  const rows=reportPlayerRows(a),check=reportCashCheck(a,rows);
-  if(!check||!rows.length||rows.some(r=>r.cash===null||r.cash<0||!Number.isSafeInteger(r.cash)||r.prize<0))return {error:'The saved payout data is incomplete or invalid. Review the original archive before payment tracking.'};
-  if(Object.keys(a.playerWinnings||{}).some(id=>!rows.some(r=>r.id===id)))return {error:'Some saved payouts cannot be matched to a real player.'};
-  if(Math.abs(check.reportedDelta)>.01||rows.some(r=>['game','skins','procto'].some(k=>r[k]===null||r[k]<0)||Math.abs(r.prize-r.game-r.skins-r.procto)>.011)||['game','skins','procto'].some(k=>{const l=a.payoutReconciliation[k];return l.pool<0||l.paid<0||Math.abs(l.pool-l.paid-l.balance)>.011||Math.abs(rows.reduce((n,r)=>n+r[k],0)-l.paid)>.011;}))return {error:'Saved payouts and reconciliation disagree. Resolve the original records before settlement.'};
-  if(archiveLedgerStatus(a).text==='Skins need review')return {error:'Historical skins payout needs review before settlement.'};
-  return {rows:rows.filter(r=>r.cash>0),check};
-}
-function makeSettlement(a){
-  const model=settlementCashCheck(a);if(model.error)return null;
-  return {key:settlementIdentity(a),roundId:a.roundId,finalizedAt:a.finalizedAt,roundDate:a.roundDate,courseName:a.courseName,createdAt:new Date().toISOString(),expected:model.check.collected,scheduled:model.check.cash,sourceRows:model.rows.map(r=>({id:r.id,name:r.name,cash:r.cash,prize:r.prize,game:r.game,skins:r.skins,procto:r.procto})),paid:[],received:null,counted:null,note:'',events:[],closedAt:null};
-}
-function settlementModel(state,a){
-  const raw=settlementCashCheck(a);
-  if(raw.error)return raw;
-  if((state.roundArchives||[]).filter(r=>explicitId(r.roundId)===explicitId(a.roundId)).length!==1)return {error:'Duplicate archived round ID. Resolve the duplicate before recording cash.'};
-  const record=settlementFor(state,a);
-  if(settlementRecords(state).filter(r=>r.key===settlementIdentity(a)).length>1)return {error:'Duplicate settlement record. Review backup data before making changes.'};
-  if(record){
-    const fresh=makeSettlement(a);
-    if(!sameBackupState(fresh.sourceRows,record.sourceRows)||fresh.expected!==record.expected||fresh.scheduled!==record.scheduled)return {error:'Archived payouts changed after settlement started. Do not reuse the old payment marks. Review the archive and recovery history.'};
-    if(!Array.isArray(record.paid)||!Array.isArray(record.events)||[record.received,record.counted].some(v=>v!==null&&(!Number.isSafeInteger(v)||v<0))||new Set(record.paid).size!==record.paid.length||record.paid.some(id=>!fresh.sourceRows.some(r=>r.id===id)))return {error:'Stored payment marks are invalid. Review backup data before making changes.'};
-  }
-  const paidIds=new Set(record?.paid||[]),paid=raw.rows.filter(r=>paidIds.has(r.id)).reduce((n,r)=>n+r.cash,0);
-  return {...raw,record,paid,remaining:raw.check.cash-paid,paidCount:paidIds.size};
-}
-function moneyCents(v){
-  if(v===null||v===undefined||String(v).trim()==='')return null;
-  if(!/^\d+(\.\d{1,2})?$/.test(String(v).trim()))return null;
-  const n=Math.round(Number(v)*100);return Number.isSafeInteger(n)&&n>=0?n:null;
-}
-function settlementMutation(state,archive,action,payload={}){
-  const identity=settlementIdentity(archive);
-  const current=identity&&(state.roundArchives||[]).find(a=>settlementIdentity(a)===identity);
-  if(!current||current!==archive)return {error:'The archived round has changed. Reopen settlement.'};
-  const m=settlementModel(state,current);if(m.error)return m;
-  const now=new Date().toISOString();let r=m.record;
-  if(action==='start'){
-    if(r)return {error:'Settlement already exists.'};
-    r=makeSettlement(current);if(!r)return {error:'Settlement cannot be created.'};
-  }else{
-    if(!r)return {error:'Start settlement first.'};
-    if(r.closedAt&&action!=='reopen')return {error:'Settlement is closed. Reopen it before editing.'};
-    if(action==='pay'||action==='unpay'){
-      const row=m.rows.find(x=>x.id===payload.id);
-      if(!row)return {error:'Recipient not found.'};
-      if(action==='pay'&&r.paid.includes(row.id)||action==='unpay'&&!r.paid.includes(row.id))return {error:'Payment status already changed.'};
-      r={...r,paid:action==='pay'?[...r.paid,row.id]:r.paid.filter(id=>id!==row.id),events:[...r.events,{at:now,type:action,playerId:row.id,amount:row.cash}]};
-    }else if(action==='count'){
-      const received=moneyCents(payload.received),counted=moneyCents(payload.counted);
-      if(received===null||counted===null)return {error:'Enter actual cash received and counted remaining, each to at most two decimal places.'};
-      r={...r,received,counted,note:String(payload.note||'').trim().slice(0,500),events:[...r.events,{at:now,type:'count',received,counted,note:String(payload.note||'').trim().slice(0,500)}]};
-    }else if(action==='close'){
-      if(m.remaining!==0)return {error:'Confirm every scheduled cash payout before closing.'};
-      if(!Number.isSafeInteger(r.received)||!Number.isSafeInteger(r.counted)||r.received<0||r.counted<0)return {error:'Save actual received and counted remaining cash first.'};
-      if(r.received-m.paid*100!==r.counted)return {error:'Cash count does not balance. Recount or correct the recorded cash before closing.'};
-      if((r.counted!==0||r.received!==Math.round(r.expected*100)||Math.abs(m.check.roundingDelta)>.005)&&!r.note?.trim())return {error:'Record a note explaining the remaining cash, receipt difference or rounding adjustment before closing.'};
-      r={...r,closedAt:now,events:[...r.events,{at:now,type:'close'}]};
-    }else if(action==='reopen'){
-      if(!r.closedAt)return {error:'Settlement is already open.'};
-      r={...r,closedAt:null,events:[...r.events,{at:now,type:'reopen'}]};
-    }else return {error:'Unknown settlement action.'};
-  }
-  const records=settlementRecords(state);
-  return {state:{...state,roundSettlements:m.record?records.map(x=>x.key===r.key?r:x):[...records,r]},record:r};
-}
-function settlementHasCashActivity(state,a){
-  const r=settlementFor(state,a);return !!(r&&(r.paid?.length||r.received!==null||r.counted!==null||r.closedAt));
-}
-function settlementLabel(state,a){
-  const r=settlementFor(state,a);
-  return !r?'Not tracked':r.closedAt?'Cash closed':r.paid?.length? (r.paid.length+' / '+(r.sourceRows?.length||0)+' paid'):'Settlement open';
-}
-function SettlementLink({archive,label='Cash settlement'}){
-  const {openSettlement}=useApp();
-  return h(Btn,{variant:'secondary',onClick:()=>openSettlement(archive)},label);
-}
-function DailyDesk({latestArchive}){
-  const {state,setPage,backupPending,online,driveStatus,openSettlement}=useApp();
-  const r=state.currentRound,p=roundProgress(r);
-  const tracked=recentLeagueArchives(state).filter(a=>{const s=settlementFor(state,a);return s&&!s.closedAt;});
-  const waiting=tracked[0];
-  const cashArchive=waiting||latestArchive;
-  return h(Card,{className:'space-y-3 daily-desk'},
-    h('div',{className:'home-round-empty'},h('h3',{className:'font-semibold'},'Daily operations'),h('span',{className:'health-pill '+(backupPending?'health-review':'')},backupPending?'Backup pending':GoogleDrive.isConnected()&&online&&driveStatus==='saved'?'Drive verified':'Check backup')),
-    h('div',{className:'daily-steps'},
-      h('div',null,h('span',{className:'daily-step-label'},'1 · Round'),h('strong',null,r?(r.teams.length?'Teams assigned':p.count+' players selected'):'No active round'),h(Btn,{variant:'secondary',onClick:()=>setPage(r?p.page:'round-setup')},r?'Continue':'Set up')),
-      h('div',null,h('span',{className:'daily-step-label'},'2 · Scores & results'),h('strong',null,r?p.done+' / '+p.total+' scores':latestArchive?'Round finalized':'Not started'),h(Btn,{variant:'secondary',disabled:!r||!r.teams.length,onClick:()=>setPage(p.percent===100?'results':'scores')},'Review')),
-      h('div',null,h('span',{className:'daily-step-label'},'3 · Cash closeout'),h('strong',null,cashArchive?settlementLabel(state,cashArchive):'No finalized round'),h(Btn,{variant:'secondary',disabled:!cashArchive,onClick:()=>openSettlement(cashArchive)},'Settle cash')),
-      h('div',null,h('span',{className:'daily-step-label'},'4 · Backup'),h('strong',null,backupPending?'Local changes pending':GoogleDrive.isConnected()&&online&&driveStatus==='saved'?'Verified':'Not verified'),h(Btn,{variant:'secondary',onClick:()=>setPage('data-health')},'Review'))),
-    tracked.length>1&&h('p',{className:'text-sm text-wrn'},tracked.length+' rounds have open cash settlements. Review from Round History.'),
-    cashArchive&&h('p',{className:'text-sm text-txt-m'},(waiting?'Open settlement: ':'Latest archived round: ')+(cashArchive.courseName||'Round')+' · '+cashArchive.roundDate));
-}
-function SettlementPage(){
-  const {state,setState,setPage,notify,settlementRequest,openReport,backupPending,online,driveStatus,runBackup,lastBackup,backupError}=useApp();
-  const key=settlementRequest;
-  const archive=key&&(state.roundArchives||[]).find(a=>settlementIdentity(a)===key);
-  const m=archive?settlementModel(state,archive):{error:'The selected finalized round is unavailable.'};
-  const record=m.record;
-  const [received,setReceived]=useState(()=>record?.received==null?'':(record.received/100).toFixed(2));
-  const [counted,setCounted]=useState(()=>record?.counted==null?'':(record.counted/100).toFixed(2));
-  const [note,setNote]=useState(()=>record?.note||'');
-  const [error,setError]=useState('');
-  const [showPaid,setShowPaid]=useState(true);
-  const dirty=!!record&&(received!==(record.received==null?'':(record.received/100).toFixed(2))||counted!==(record.counted==null?'':(record.counted/100).toFixed(2))||note!==(record.note||''));
-  function apply(action,payload={}){
-    let failure='';const ok=setState(s=>{const result=settlementMutation(s,archive,action,payload);if(result.error){failure=result.error;return s;}return result.state;});
-    if(ok){setError('');notify(action==='close'?'Cash closeout saved. Back up the league data.':'Cash settlement saved','success');}
-    else setError(failure||'Local save failed. No settlement change was committed.');
-    return ok;
-  }
-  const money=n=>reportMoney(n),cents=n=>n==null?'—':money(n/100);
-  const back=h(Btn,{variant:'secondary',onClick:()=>setPage('dashboard')},'Back to Home');
-  if(m.error)return h('div',{className:'max-w-[1400px] mx-auto px-6 py-4 space-y-3'},h(Card,null,h('h3',{className:'font-semibold'},'Settlement unavailable'),h('p',{className:'health-alert'},m.error),archive&&h(Btn,{variant:'secondary',onClick:()=>openReport(archive,'payout','settlement')},'View saved payout sheet')),back);
-  const closed=!!record?.closedAt;
-  const stat=(label,value)=>h('div',{className:'health-stat'},h('strong',null,value),h('span',null,label));
-  const predicted=record?.received==null?null:record.received-m.paid*100;
-  const difference=predicted===null||record.counted===null?null:record.counted-predicted;
-  return h('div',{className:'max-w-[1400px] mx-auto px-6 py-4 space-y-4 settlement-page'},
-    h(Card,{className:'space-y-3'},h('div',{className:'home-round-empty'},h('div',null,h('h3',{className:'font-semibold'},archive.courseName||'Finalized round'),h('p',{className:'text-sm text-txt-m'},archive.roundDate+' · '+archive.gameFormat)),h('span',{className:'health-pill '+(!closed?'health-review':'')},closed?'Cash closed':record?'Settlement open':'Not tracked')),
-      h('div',{className:'health-metrics'},stat('Expected entry pool',money(m.check.collected)),stat('Scheduled cash payouts',money(m.check.cash)),stat('Recorded paid',record?money(m.paid):'—'),stat('Not yet marked paid',record?money(m.remaining):'—'),stat('Expected remaining',money(m.check.cashBalance))),
-      archive.skippedIncompleteCount>0&&h('p',{className:'health-alert'},archive.skippedIncompleteCount+' incomplete scorecards were skipped during finalization. Confirm the saved results before distributing cash.'),
-      h('p',{className:'text-sm text-txt-m'},'Payment tracking uses the saved round’s existing whole-dollar cash payout amounts. These marks record cash handed out; they do not generate payments or change winnings.'),
-      Math.abs(m.check.roundingDelta)>.005&&h('p',{className:'health-alert'},'Cash rounding differs from calculated prizes by '+money(m.check.roundingDelta)+'. Confirm cash on hand before paying.'),
-      m.check.cashBalance<0&&h('p',{className:'health-alert'},'Scheduled cash exceeds the expected entry pool. Verify additional cash before paying.'),
-      h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:'secondary',onClick:()=>openReport(archive,'payout','settlement')},'Payout sheet'),h(Btn,{variant:'secondary',onClick:()=>openReport(archive,'daily','settlement')},'Daily report'))),
-    !record?h(Card,{className:'space-y-3'},h('p',null,'No payment tracking was recorded for this archive. This does not mean the players are unpaid.'),h(Btn,{onClick:()=>{if(confirm('Start tracking this historical round? Verify which payments were already made. Do not pay anyone twice.'))apply('start');}},'Start settlement tracking')):h(React.Fragment,null,
-      h(Card,{className:'space-y-3'},h('div',{className:'home-round-empty'},h('h3',{className:'font-semibold'},'Distribute cash · '+m.paidCount+' / '+m.rows.length+' marked paid'),h(Btn,{variant:'secondary',onClick:()=>setShowPaid(v=>!v)},showPaid?'Hide paid':'Show paid')),
-        !m.rows.length&&h('p',{className:'text-sm text-txt-m'},'No cash recipients. Review any unawarded pool in cash closeout.'),
-        h('div',{className:'settlement-recipients'},...m.rows.filter(r=>showPaid||!record.paid.includes(r.id)).map(r=>{const paid=record.paid.includes(r.id);return h('div',{key:r.id,className:'settlement-recipient '+(paid?'paid':'')},h('div',null,h('strong',null,r.name),h('small',{className:'text-txt-m'},'Game '+money(r.game)+' · Skins '+money(r.skins)+' · Proctos '+money(r.procto))),h('strong',{className:'settlement-amount'},money(r.cash)),h(Btn,{variant:paid?'secondary':'primary',disabled:closed,onClick:()=>{if(paid&&!confirm('Remove this paid mark only if it was recorded in error or the cash has been returned. Continue?'))return;if(!paid&&!confirm('Confirm '+money(r.cash)+' was handed to '+r.name+'.'))return;apply(paid?'unpay':'pay',{id:r.id});}},paid?'Paid ✓ · Undo':'Mark paid'));}))),
-      h(Card,{className:'space-y-3'},h('h3',{className:'font-semibold'},'Cash count & closeout'),
-        h('div',{className:'cash-count-grid'},h(Input,{label:'Actual cash received ($)',type:'number',min:0,step:'0.01',value:received,disabled:closed,onChange:e=>setReceived(e.target.value)}),h(Input,{label:'Counted cash remaining ($)',type:'number',min:0,step:'0.01',value:counted,disabled:closed,onChange:e=>setCounted(e.target.value)})),
-        h('label',{className:'integrity-reason'},'Cash note (required for remaining cash or discrepancies)',h('textarea',{rows:2,maxLength:500,value:note,disabled:closed,onChange:e=>setNote(e.target.value),placeholder:'Record kitty retained, additional cash received, or rounding adjustment.'})),
-        h('div',{className:'health-metrics'},stat('Saved cash received',cents(record.received)),stat('Expected cash on hand',cents(predicted)),stat('Saved cash count',cents(record.counted)),stat('Count difference',cents(difference))),
-        !closed&&h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:'secondary',onClick:()=>{if(apply('count',{received,counted,note})){setReceived((moneyCents(received)/100).toFixed(2));setCounted((moneyCents(counted)/100).toFixed(2));setNote(note.trim());}}},'Save cash count'),h(Btn,{disabled:dirty||m.remaining!==0||difference!==0,onClick:()=>{if(confirm('Close cash settlement? Confirm the payments, received cash and remaining cash are accurate.'))apply('close');}},'Close cash settlement')),
-        dirty&&!closed&&h('p',{className:'text-sm text-wrn'},'Save the cash count and note before closing.'),
-        closed&&h('div',{className:'home-round-empty'},h('span',{className:'text-sm text-acc'},'Closed '+new Date(record.closedAt).toLocaleString()),h(Btn,{variant:'secondary',onClick:()=>{if(confirm('Reopen cash settlement for correction? Existing paid marks remain.'))apply('reopen');}},'Reopen settlement')),
-        record.events.length>0&&h('details',{className:'integrity-raw'},h('summary',null,'Cash activity ('+record.events.length+')'),h('ul',{className:'space-y-1 text-sm'},...record.events.slice().reverse().map((e,i)=>h('li',{key:i},new Date(e.at).toLocaleString()+' · '+(e.type==='pay'||e.type==='unpay'?(e.type==='pay'?'Paid ':'Paid mark removed: ')+(record.sourceRows.find(r=>r.id===e.playerId)?.name||e.playerId)+' '+money(e.amount):e.type==='count'?'Cash received '+cents(e.received)+' · counted '+cents(e.counted)+(e.note?' · '+e.note:''):e.type==='close'?'Cash closed':'Settlement reopened'))))))),
-    error&&h('div',{className:'health-alert',role:'alert'},error),
-    h(Card,{className:'space-y-3'},h('h3',{className:'font-semibold'},'End-of-day checklist'),
-      h('ul',{className:'closeout-checks'},h('li',null,'✓ Round finalized'),h('li',null,record&&m.remaining===0?'✓ All cash recipients marked paid':'○ Confirm distribution'),h('li',null,closed?'✓ Cash count reconciled and closed':'○ Reconcile and close cash'),h('li',null,!backupPending&&GoogleDrive.isConnected()&&online&&driveStatus==='saved'?'✓ Drive master verified':'○ Verify backup after saving')),
-      h('p',{className:'text-sm text-txt-m'},backupPending?'Local changes awaiting backup.':lastBackup?'Last verified master: '+new Date(lastBackup).toLocaleString():'No master verification recorded on this device.'),
-      backupError&&h('p',{className:'health-alert'},backupError),
-      h('div',{className:'flex flex-wrap gap-2'},h(Btn,{disabled:!online||!GoogleDrive.isConnected()||driveStatus==='saving',onClick:()=>runBackup(true,true)},'Back up now'),h(Btn,{variant:'secondary',onClick:()=>setPage('data-health')},'Backup health'),back)));
-}
-
 function Dashboard() {
-  const { state, setState, setPage, notify, setProfile, openReport } = useApp();
+  const { state, setPage, notify, setProfile, openReport } = useApp();
   const activePlayers = state.players.filter(p => p.active).length;
   const totalRounds = state.handicapRounds.length;
   const cr = state.currentRound;
@@ -1779,7 +1552,7 @@ function Dashboard() {
         h('div', null,
           h('div', { className: 'text-sm font-medium text-txt-m' }, 'Current Round'),
           h('div', { className: 'text-lg font-semibold' }, cr.courseName || 'Round in progress'),
-          h('div', { className: 'text-sm text-txt-m' }, cr.roundDate, ' \u2022 ', cr.gameFormat),
+          h('div', { className: 'text-sm text-txt-m' }, new Date(cr.roundDate).toLocaleDateString(), ' \u2022 ', cr.gameFormat),
         ),
         h('span', {
           className: `text-xs font-medium px-2 py-1 rounded-full ${
@@ -1790,19 +1563,18 @@ function Dashboard() {
       ),
       h('div', { className: 'mt-3 flex flex-wrap gap-2 round-card-actions' },
         h('span', { className: 'text-xs text-txt-m self-center' }, `${cr.participants.filter(p => p.present && p.type !== 'DRAW_PLACEHOLDER').length} players · ${cr.teams.length} teams`),
-        h(Btn, { variant: 'primary', onClick: () => setPage(roundProgress(cr).page) }, 'Resume Round'),
+        h(Btn, { variant: 'primary', onClick: () => setPage(cr.status === 'SCORES_IN_PROGRESS' ? 'scores' : cr.status === 'TEAMS_ASSIGNED' ? 'scores' : cr.status === 'FINALIZED' ? 'results' : 'round-setup') }, 'Resume Round'),
         h(Btn, {variant:'secondary', onClick:()=>openReport(null,'daily','dashboard')}, 'Round reports'),
         h(DiscardRoundButton),
       )
     ) : h(Card, null,
       h('div', { className: 'home-round-empty' },
         h('div', null,h('div',{className:'font-semibold'},'Ready for the next round'),h('div',{className:'text-sm text-txt-m'},'No round in progress')),
-        h('div',{className:'flex flex-wrap gap-2'},h(Btn,{onClick:()=>startDailyRound(state,setState,notify,setPage)},'Start New Round'),repeatRoundSource(state)&&h(Btn,{variant:'secondary',onClick:()=>startDailyRound(state,setState,notify,setPage,repeatRoundSource(state))},'Repeat last setup')),
+        h(Btn, { onClick: () => setPage('round-setup') }, 'Start New Round'),
       ),
       h(RestoreDiscardedRound),
     ),
 
-    h(DailyDesk,{latestArchive}),
     latestArchive && h(Card,{className:'home-round-empty'},h('div',null,h('h3',{className:'font-semibold'},'Round history'),h('p',{className:'text-sm text-txt-m'},'Review finalized scorecards and payouts.')),h('div',{className:'flex flex-wrap gap-2'},h(Btn,{variant:'secondary',onClick:()=>openReport(latestArchive,'daily','dashboard')},'Latest report'),h(Btn,{variant:'secondary',onClick:()=>setPage('history')},'View rounds'))),
     h('div',{className:'flex justify-between items-center gap-2'},h('h3',{className:'font-bold'},'League insights'),h(Btn,{variant:'secondary',onClick:()=>setPage('leaderboard')},'View League Analytics')),
     h('div',{className:'season-mobile-entry'},h(Btn,{variant:'secondary',className:'w-full',onClick:()=>setPage('season')},'Season center')),
@@ -1944,19 +1716,43 @@ function RoundSetupPage() {
   const { state, setState, notify, setPage } = useApp();
   const cr = state.currentRound;
 
-  function createRound(repeat=null){startDailyRound(state,setState,notify,setPage,repeat);}
+  function createRound() {
+    const round = {
+      roundId: uid(),
+      roundDate: new Date().toISOString().split('T')[0],
+      courseId: state.courses[0]?.courseId || '',
+      courseName: state.courses[0]?.courseName || '',
+      gameFormat: state.gameFormats[0]?.formatName || '2 of 3 (Blitz) (Hdcp Net)',
+      formatCode: state.gameFormats[0]?.formatCode || 'B23',
+      playersPerTeam: 3,
+      flightMode: 'ABC',
+      unevenPlayerMode: 'Draw Score',
+      gameFee: state.settings.defaultGameFee,
+      skinsFee: state.settings.defaultSkinsFee,
+      proctoFee: state.settings.defaultProctoFee,
+      status: 'DRAFT',
+      participants: [],
+      teams: [],
+      drawAssignments: [],
+      scores: [],
+      proctoResults: [],
+      createdAt: new Date().toISOString(),
+    };
+    setState(s => ({ ...s, currentRound: round }));
+    notify('New round created', 'success');
+  }
 
   if (!cr) {
     return h('div', { className: 'max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
       h(RoundSetupDrive),
       h(Card, { className: 'text-center py-8' },
         h('div', { className: 'text-txt-m mb-4' }, 'No active round'),
-        state.courses.length === 0 || state.gameFormats.length === 0
+        state.courses.length === 0
           ? h('div', null,
-              h('div', { className: 'text-sm text-wrn mb-3' }, 'Import course and game format data first from Settings'),
+              h('div', { className: 'text-sm text-wrn mb-3' }, 'Import course data first from Settings'),
               h(Btn, { variant: 'secondary', onClick: () => setPage('settings') }, 'Go to Settings'),
             )
-          : h('div',{className:'flex justify-center flex-wrap gap-2'},h(Btn,{onClick:()=>createRound()},'Create New Round'),repeatRoundSource(state)&&h(Btn,{variant:'secondary',onClick:()=>createRound(repeatRoundSource(state))},'Repeat last setup')),
+          : h(Btn, { onClick: createRound }, 'Create New Round'),
       )
     );
   }
@@ -1971,15 +1767,8 @@ function RoundSetupForm() {
   const [filter,setFilter]=useState('all');
   const [configOpen,setConfigOpen]=useState(true);
 
-  const locked=roundSetupLocked(cr);
-  const recent=useMemo(()=>recentAttendance(state),[state.roundArchives]);
   function updateRound(patch) {
-    let failure='',reset=false;
-    const structural=Object.keys(patch).some(k=>!['gameFee','skinsFee','proctoFee'].includes(k));
-    if(structural&&cr.teams.length&&!locked&&!confirm('This change clears existing team assignments. No scores are removed. Regenerate teams afterward. Continue?'))return false;
-    const ok=setState(s=>{if(s.currentRound!==cr){failure='Round changed. Retry.';return s;}const result=setupPatch(s,patch);if(result.error){failure=result.error;return s;}reset=result.reset;return result.state;});
-    if(!ok)notify(failure||'Round change not saved.','warning');else if(reset)notify('Teams cleared. Review attendance and regenerate.','info');
-    return ok;
+    setState(s => ({ ...s, currentRound: { ...s.currentRound, ...patch } }));
   }
 
   function setCourse(courseId) {
@@ -1995,18 +1784,44 @@ function RoundSetupForm() {
     });
   }
 
-  function makeParticipant(playerId){return participantForRound(state,cr,playerId);}
-  function togglePresent(playerId){
-    const exists=cr.participants.some(p=>p.playerId===playerId);
-    const p=exists?null:makeParticipant(playerId);
-    if(!exists&&!p)return;
-    updateRound({participants:exists?cr.participants.filter(p=>p.playerId!==playerId):[...cr.participants,p]});
+  function makeParticipant(playerId) {
+      const player = state.players.find(p => p.playerId === playerId);
+      // Look up default tee + calculate course handicap
+      const dflt = state.playerTeeDefaults.find(d => d.playerId === playerId && d.courseId === cr.courseId);
+      const teeName = dflt?.teeDefault || state.tees.find(t => t.courseId === cr.courseId)?.teeName || '';
+      const tee = state.tees.find(t => t.courseId === cr.courseId && t.teeName === teeName);
+      
+      // Get handicap index
+      const rounds = state.handicapRounds.filter(r => r.playerId === playerId);
+      const playableIndex = BlitzEngine.calculateHandicapIndex(
+        rounds, cr.roundDate, state.handicapCalcParams,
+        state.settings.winterStart, state.settings.winterEnd
+      );
+      const courseHdcp = tee ? BlitzEngine.calculateCourseHandicap(
+        playableIndex, tee.slopeRating, tee.courseRating, tee.par
+      ) : null;
+
+    return {
+          playerId,
+          playerName: player.displayName,
+          playerRowId: `${cr.roundId}|${playerId}`,
+          type: 'REAL_TEAM_PLAYER',
+          present: true,
+          tagger: false,
+          preselectedTeam: null,
+          selectedTee: teeName,
+          playableIndex,
+          courseHandicap: courseHdcp,
+          flight: null,
+          teamNo: null,
+          teamSlot: null,
+          eligibleForGame: true,
+          eligibleForSkins: true,
+          eligibleForProctos: true,
+    };
   }
-  function addAttendance(ids,label){
-    const added=[...new Set(ids)].filter(id=>state.players.some(p=>p.playerId===id&&p.active)&&!cr.participants.some(p=>p.playerId===id)).map(makeParticipant).filter(Boolean);
-    if(!added.length){notify('No additional players to add.','info');return;}
-    if(!confirm('Add '+added.length+' active players '+label+'? Existing selections are retained.'))return;
-    if(updateRound({participants:[...cr.participants,...added]}))notify(added.length+' players added','success');
+  function togglePresent(playerId) {
+    setState(s=>{const r=s.currentRound; const exists=r.participants.some(p=>p.playerId===playerId); return {...s,currentRound:{...r,participants:exists?r.participants.filter(p=>p.playerId!==playerId):[...r.participants,makeParticipant(playerId)]}};});
   }
 
   function toggleTagger(playerId) {
@@ -2023,37 +1838,33 @@ function RoundSetupForm() {
     });
   }
 
-  const activePlayers = state.players.filter(p => p.active).sort((a, b) => String(a.displayName||a.playerName||'').localeCompare(String(b.displayName||b.playerName||'')));
+  const activePlayers = state.players.filter(p => p.active).sort((a, b) => a.displayName.localeCompare(b.displayName));
   const presentCount = cr.participants.filter(p => p.present && p.type!=='DRAW_PLACEHOLDER').length;
   const taggerCount = cr.participants.filter(p => p.tagger).length;
   const preselectedCount = cr.participants.filter(p => p.preselectedTeam && !p.tagger).length;
   const teamPlayerCount = presentCount - taggerCount;
-  const teamReady=cr.participants.filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER'&&!p.tagger&&p.courseHandicap!=null&&Number.isFinite(Number(p.courseHandicap))).length;
-  const visiblePlayers=activePlayers.filter(p=>String(p.displayName||p.playerName||'').toLowerCase().includes(search.trim().toLowerCase())&&(filter==='all'||filter==='recent'&&recent.has(p.playerId)||filter==='present'&&cr.participants.some(x=>x.playerId===p.playerId)||filter==='absent'&&!cr.participants.some(x=>x.playerId===p.playerId)));
-  const visibleAbsent=visiblePlayers.filter(p=>!cr.participants.some(x=>x.playerId===p.playerId));
 
   return h('div', { className: 'max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
-    locked&&h('div',{className:'health-alert'},'Round structure is locked because scores or Proctos have been recorded. Fees may still be adjusted before finalizing. Use Score Entry / Results for play corrections.'),
     // Round config
     h(Btn,{variant:'secondary',onClick:()=>setConfigOpen(v=>!v),'aria-expanded':configOpen},configOpen?'Hide round configuration':'Show round configuration'),
     configOpen && h(Card, { className: 'space-y-3' },
       h('div', { className: 'grid grid-cols-2 gap-3' },
-        h(Input, { label: 'Date', type: 'date', value: cr.roundDate, disabled:locked,
+        h(Input, { label: 'Date', type: 'date', value: cr.roundDate,
           onChange: e => updateRound({ roundDate: e.target.value }) }),
         state.courses.length > 0 && h(Select, {
-          label: 'Course', value: cr.courseId, disabled:locked,
+          label: 'Course', value: cr.courseId,
           onChange: e => setCourse(e.target.value),
           options: state.courses.map(c => ({ value: c.courseId, label: c.courseName }))
         }),
       ),
       h('div', { className: 'grid grid-cols-2 gap-3' },
         state.gameFormats.length > 0 && h(Select, {
-          label: 'Format', value: cr.formatCode, disabled:locked,
+          label: 'Format', value: cr.formatCode,
           onChange: e => setFormat(e.target.value),
           options: state.gameFormats.map(f => ({ value: f.formatCode, label: f.formatName }))
         }),
         h(Select, {
-          label: 'Uneven Players', value: cr.unevenPlayerMode, disabled:locked,
+          label: 'Uneven Players', value: cr.unevenPlayerMode,
           onChange: e => updateRound({ unevenPlayerMode: e.target.value }),
           options: [{ value: 'Draw Score', label: 'Draw Score' }, { value: 'Taggers', label: 'Taggers' }]
         }),
@@ -2070,30 +1881,42 @@ function RoundSetupForm() {
     ),
 
     // Attendance tools
-    h('div',{className:'flex flex-wrap gap-2'},
-      recentLeagueArchives(state).length>0&&h(Btn,{variant:'secondary',disabled:locked,onClick:()=>{const last=recentLeagueArchives(state)[0];addAttendance((last.participants||[]).filter(p=>p.present&&p.type!=='DRAW_PLACEHOLDER').map(p=>p.playerId),'from the last round');}},'Repeat Last Attendance'),
-      (filter==='recent'||search.trim().length>0)&&h(Btn,{variant:'secondary',disabled:locked||!visibleAbsent.length,onClick:()=>addAttendance(visibleAbsent.map(p=>p.playerId),'matching the current filter')},'Add '+visibleAbsent.length+' visible players')),
-    setupFeeError(cr)&&h('p',{role:'alert',className:'text-sm text-wrn'},setupFeeError(cr)),
+    h('div', { className: 'flex gap-2 mb-2' },
+      (state.roundArchives || []).length > 0 && h(Btn, {
+        variant: 'secondary', className: 'text-xs',
+        onClick: () => {
+          const lastRound = [...(state.roundArchives || [])].sort((a, b) => new Date(b.roundDate) - new Date(a.roundDate))[0];
+          if (!lastRound?.participants) { notify('No previous round found', 'error'); return; }
+          const lastPlayerIds = lastRound.participants.filter(p => p.present && p.type !== 'DRAW_PLACEHOLDER').map(p => p.playerId);
+          const ids=[...new Set(lastPlayerIds)].filter(pid=>!cr.participants.some(p=>p.playerId===pid)&&state.players.some(p=>p.playerId===pid&&p.active));
+          const added=ids.length;
+          setState(s=>({...s,currentRound:{...s.currentRound,participants:[...s.currentRound.participants,...ids.filter(id=>!s.currentRound.participants.some(p=>p.playerId===id)).map(makeParticipant)]}}));
+          notify(added > 0 ? added + ' players added from last round' : 'All last-round players already present', added > 0 ? 'success' : 'info');
+        }
+      }, '\u21BB Repeat Last Attendance'),
+    ),
+
+    validateSkinsFee(cr.skinsFee) && h('p', { role: 'alert', className: 'text-sm text-wrn' }, SKINS_FEE_MESSAGE),
 
     // Attendance summary
     h('div', { className: 'attendance-toolbar' },
       h('div', { className: 'text-sm font-medium' },
-        h('span', { className: 'text-acc' }, presentCount), ' present · '+teamReady+' team-ready',
+        h('span', { className: 'text-acc' }, presentCount), ' present',
         h('span', { className: 'text-txt-m' }, ` · ${teamPlayerCount} non-taggers · ${taggerCount} taggers · ${activePlayers.length} available`),
         preselectedCount > 0 && h('span', { className: 'text-inf' }, ` \u2022 ${preselectedCount} pre-assigned`),
       ),
       presentCount > 0 && h(Btn, {
         variant: 'primary',
-        disabled: !!setupFeeError(cr)||(!cr.teams.length&&teamReady<(cr.playersPerTeam||3)),
+        disabled: Boolean(validateSkinsFee(cr.skinsFee)),
         onClick: () => setPage('teams'),
         className: 'text-sm',
       }, 'Build Teams \u2192'),
     ),
 
     // Player roster
-    h('div',{className:'attendance-filters'},h('input',{type:'search',placeholder:'Search players…',value:search,onChange:e=>setSearch(e.target.value),'aria-label':'Search players'}),...['all','recent','present','absent'].map(f=>h(Btn,{key:f,variant:filter===f?'primary':'secondary',onClick:()=>setFilter(f)},f==='all'?'All players':f==='recent'?'Recent (last 5)':f==='present'?'Present ('+presentCount+')':'Absent'))),
+    h('div',{className:'attendance-filters'},h('input',{type:'search',placeholder:'Search players…',value:search,onChange:e=>setSearch(e.target.value),'aria-label':'Search players'}),...['all','present','absent'].map(f=>h(Btn,{key:f,variant:filter===f?'primary':'secondary',onClick:()=>setFilter(f)},f==='all'?'All players':f==='present'?'Present ('+presentCount+')':'Absent'))),
     h('div', { className: 'attendance-grid' },
-      visiblePlayers.map(p => {
+      activePlayers.filter(p=>p.displayName.toLowerCase().includes(search.toLowerCase())&&(filter==='all'||(filter==='present')===cr.participants.some(x=>x.playerId===p.playerId))).map(p => {
         const part = cr.participants.find(pp => pp.playerId === p.playerId);
         const isPresent = !!part;
         return h('div', {
@@ -2101,19 +1924,19 @@ function RoundSetupForm() {
           className: `attendance-card ${isPresent ? part.tagger?'is-tagger':'is-present' : ''}`
         },
           h('button', {
-            'aria-label': 'Attendance: '+p.displayName, 'aria-pressed':isPresent, disabled:locked,
+            'aria-label': 'Attendance: '+p.displayName, 'aria-pressed':isPresent,
             onClick: () => togglePresent(p.playerId),
             className: `w-7 h-7 rounded-md border-2 mr-3 flex items-center justify-center text-sm font-bold transition-all ${
               isPresent ? 'bg-green-600 border-green-600 text-white shadow-sm' : 'border-gray-400 bg-white'}`
           }, isPresent && '\u2713'),
           h('div', { className: 'flex-1 min-w-0' },
-            h('button', {className:'attendance-name',disabled:locked,onClick:()=>togglePresent(p.playerId)}, p.displayName),
+            h('button', {className:'attendance-name',onClick:()=>togglePresent(p.playerId)}, p.displayName),
             h(QualificationBadge,{info:qualification(state,p.playerId,cr.roundDate)}),
             isPresent && h('div', { className: 'flex items-center gap-2 mt-0.5' },
               // Tee selector (override default)
               h('select', {
                 value: part.selectedTee || '',
-                'aria-label':'Tee for '+p.displayName,disabled:locked,
+                'aria-label':'Tee for '+p.displayName,
                 onChange: ev => {
                   const teeName = ev.target.value;
                   const tee = state.tees.find(t => t.courseId === cr.courseId && t.teeName === teeName);
@@ -2138,7 +1961,7 @@ function RoundSetupForm() {
           isPresent && h('div', { className: 'attendance-controls' },
             // Preselected team
             h('select', {
-              disabled:locked||part.tagger, 'aria-label':'Team assignment for '+p.displayName,
+              disabled:part.tagger, 'aria-label':'Team assignment for '+p.displayName,
               value: part.preselectedTeam || '',
               onChange: e => {
                 const val = e.target.value ? parseInt(e.target.value) : null;
@@ -2152,7 +1975,7 @@ function RoundSetupForm() {
               Array.from({ length: 10 }, (_, i) => h('option', { key: i + 1, value: i + 1 }, `Team ${i + 1}`)),
             ),
             h('button', {
-              disabled:locked,onClick: () => toggleTagger(p.playerId),
+              onClick: () => toggleTagger(p.playerId),
               className: `text-xs px-2 py-0.5 rounded-full border ${
                 part.tagger ? 'bg-wrn-l text-wrn border-wrn' : 'inactive-tab border-bdr text-txt-m hover:border-wrn'}`
             }, part.tagger ? '✓ Tagger' : 'Tagger'),
@@ -2225,8 +2048,6 @@ function TeamBuilderPage() {
   const leftovers = realPlayers.length - (teamCount * ppt);
 
   function generateTeams() {
-    if(roundSetupLocked(cr)){notify('Team assignments are locked after score or Procto entry.','warning');return;}
-    if(setupFeeError(cr)){notify(setupFeeError(cr),'warning');return;}
     let teams, drawAssignments;
     try { ({teams,drawAssignments}=buildFlightTeams(realPlayers,ppt,cr.unevenPlayerMode)); }
     catch(e){notify(e.message,'error');return;}
@@ -2267,7 +2088,7 @@ function TeamBuilderPage() {
       });
     });
 
-    if(!setState(s => s.currentRound!==cr?s:({
+    setState(s => ({
       ...s,
       currentRound: {
         ...s.currentRound,
@@ -2276,7 +2097,7 @@ function TeamBuilderPage() {
         drawAssignments,
         status: 'TEAMS_ASSIGNED',
       }
-    })))return;
+    }));
     const drawMsg = drawAssignments.length > 0 ? `, ${drawAssignments.length} draw(s)` : '';
     notify(`${teamCount} teams generated${drawMsg}`, 'success');
   }
@@ -2303,7 +2124,7 @@ function TeamBuilderPage() {
         ),
       ),
       h('div', { className: 'flex gap-2' },
-        h(Btn, { variant: 'secondary', disabled:roundSetupLocked(cr)||!!setupFeeError(cr), onClick: () => {
+        h(Btn, { variant: 'secondary', onClick: () => {
           if (cr.teams.length > 0 && !confirm('This will replace existing team assignments. Continue?')) return;
           generateTeams();
         } },
@@ -2313,7 +2134,6 @@ function TeamBuilderPage() {
       ),
     ),
 
-    roundSetupLocked(cr)&&h('p',{className:'text-sm text-txt-m'},'Teams are locked after scores or Procto selections are recorded.'),
     teamIssues && h(Card,{className:'border-wrn'},'Review team assignments before scoring. Missing, duplicate or mismatched flights, invalid draw sources or unassigned players detected. Regenerate after reviewing Round Setup.'),
     // Team cards
     h('div',{className:'team-grid'},Object.keys(teamGroups).sort((a, b) => a - b).map(teamNo =>
@@ -3229,7 +3049,6 @@ function ResultsPage() {
     tab === 'payouts' && h(Card, null,
       h('div',{className:'audit-summary'},h('h3',{className:'font-semibold'},'Player payouts'),
         h(Btn,{onClick:()=>openReport(null,'payout','results')},'Open payout sheet')),
-      h('p',{className:'audit-note'},'Finalize the round first to track actual cash payments and closeout. This preview is not a payment record.'),
       h(ReportCashSummary,{round:{...cr,payoutReconciliation:reconciliation,skinsPayout,skinsDetail},rows:reportPlayerRows({...cr,playerWinnings})}),
       h(ReportPayoutTable,{rows:reportPlayerRows({...cr,playerWinnings})}),
       h(PayoutReconciliation,{ledger:reconciliation}),
@@ -3571,7 +3390,7 @@ function SettingsPage() {
 // ═══════════════════════════════════════════════════════════════════
 
 function FinalizePage() {
-  const { state, setState, notify, setPage, openReport, openSettlement } = useApp();
+  const { state, setState, notify, setPage, openReport } = useApp();
   const cr = state.currentRound;
   const [confirmed, setConfirmed] = useState(false);
   const [finalizing, setFinalizing] = useState(false);
@@ -3596,7 +3415,7 @@ function FinalizePage() {
 
   async function finalizeRound() {
     if (finalizeLock.current || !confirmed || !completePlayers.length) return;
-    if (setupFeeError(cr)) { notify(setupFeeError(cr), 'error'); return; }
+    if (skinsFeeError) { notify(skinsFeeError, 'error'); return; }
     if(drawIncomplete(cr)){notify("Complete all draw-source scores before finalizing.","error");return;}
     finalizeLock.current = true;
     setFinalizing(true);
@@ -3668,13 +3487,11 @@ function FinalizePage() {
       });
 
       const archives = [...(s.roundArchives || []), archivedRound];
-      const tracker=makeSettlement(archivedRound);
 
       return {
         ...s,
         handicapRounds: updatedRounds,
         roundArchives: archives,
-        ...(tracker?{roundSettlements:[...settlementRecords(s),tracker]}:{}),
         currentRound: null, // Clear the round
       };
     });
@@ -3694,7 +3511,7 @@ function FinalizePage() {
     }
 
     notify(`Round finalized: ${newHandicapRounds.length} scores archived, ${incompletePlayers.length} skipped`, 'success');
-    openSettlement(archivedRound);
+    setPage('dashboard');
   }
 
   return h('div', { className: 'finalize-page max-w-[1400px] mx-auto px-6 py-4 space-y-4' },
@@ -3735,7 +3552,6 @@ function FinalizePage() {
     // Archive action
     h(Card, { className: 'space-y-3' },
       h('h3', { className: 'font-semibold' }, 'What Finalize Does'),
-      setupFeeError(cr)&&h('p',{className:'health-alert'},setupFeeError(cr)),
       h('div', { className: 'text-sm text-txt-m space-y-1' },
         h('div', null, '\u2022 Archives each complete player\u2019s 18-hole scores into handicap history'),
         h('div', null, '\u2022 Calculates and stores the handicap differential for each round'),
@@ -3750,7 +3566,7 @@ function FinalizePage() {
         h(Btn, { variant: 'secondary', onClick: () => setPage('results') }, '\u2190 Back to Results'),
         h(Btn, {
           variant: 'primary',
-          disabled: finalizing || Boolean(setupFeeError(cr)) || drawIncomplete(cr) || !confirmed || completePlayers.length === 0,
+          disabled: finalizing || Boolean(skinsFeeError) || drawIncomplete(cr) || !confirmed || completePlayers.length === 0,
           onClick: finalizeRound,
         }, `Finalize (${completePlayers.length} players)`),
       ),
@@ -5455,12 +5271,11 @@ function ArchiveCompetition({archive}) {
 }
 
 function ArchiveRoundDetail({archive,allowReopen,onReopen,onDelete}) {
-  const {openReport,state}=useApp();
-  const cashProtected=settlementHasCashActivity(state,archive);
+  const {openReport}=useApp();
   const [tab,setTab]=useState('payouts');
   const review=archiveLedgerStatus(archive);
   return h('div',{className:'history-detail'},
-    h('div',{className:'flex flex-wrap gap-2 mb-3'},h(Btn,{onClick:()=>openReport(archive,'daily','history')},'Daily report'),h(Btn,{variant:'secondary',onClick:()=>openReport(archive,'payout','history')},'Payout sheet'),h(SettlementLink,{archive})),
+    h('div',{className:'flex flex-wrap gap-2 mb-3'},h(Btn,{onClick:()=>openReport(archive,'daily','history')},'Daily report'),h(Btn,{variant:'secondary',onClick:()=>openReport(archive,'payout','history')},'Payout sheet')),
     h('div',{className:'history-tabs','aria-label':'Archived round sections'},...[
       ['payouts','Payouts'],['scorecard','Scorecard'],['competition','Teams & prizes']
     ].map(([id,label])=>h('button',{key:id,type:'button',className:tab===id?'selected':'','aria-pressed':tab===id,onClick:()=>setTab(id)},label))),
@@ -5479,9 +5294,8 @@ function ArchiveRoundDetail({archive,allowReopen,onReopen,onDelete}) {
         archive.scoringVersion&&' · v'+archive.scoringVersion,
         archive.finalizedAt&&h('div',null,'Finalized '+new Date(archive.finalizedAt).toLocaleString())),
       h('div',{className:'flex gap-2'},
-        allowReopen&&h(Btn,{variant:'secondary',disabled:cashProtected,onClick:onReopen},'↩ Reopen'),
-        archive.roundId!=null&&h(Btn,{variant:'secondary',disabled:cashProtected,className:'text-dng',onClick:onDelete},'Delete'))),
-    cashProtected&&h('p',{className:'audit-note warning'},'Recorded cash activity protects this round from reopening or deletion. Review settlement before any historical correction.')
+        allowReopen&&h(Btn,{variant:'secondary',onClick:onReopen},'↩ Reopen'),
+        archive.roundId!=null&&h(Btn,{variant:'secondary',className:'text-dng',onClick:onDelete},'Delete')))
   );
 }
 
@@ -5655,7 +5469,6 @@ function RoundReportPage() {
   return h('div',{className:'report-page'},
     h('div',{className:'report-toolbar report-no-print'},
       h(Btn,{variant:'secondary',onClick:()=>setPage(back)},'← Back'),
-      archived&&h(SettlementLink,{archive:req.archive}),
       h('div',{className:'history-tabs',style:{marginBottom:0}},...[
         ['payout','Payout sheet'],['daily','Daily results']
       ].map(([id,label])=>h('button',{key:id,className:mode===id?'selected':'','aria-pressed':mode===id,onClick:()=>setMode(id)},label))),
@@ -5697,14 +5510,12 @@ function HistoryPage() {
   const visible=filterRoundArchives(archives,query,year,course);
   function undoFinalize(ar) {
     if(state.currentRound||ar.roundId==null)return;
-    if(settlementHasCashActivity(state,ar)){notify('Cash activity is recorded. Review settlement before reopening the archived round.','warning');return;}
     if((state.roundArchives||[]).filter(a=>explicitId(a.roundId)===explicitId(ar.roundId)).length!==1){notify('Duplicate round ID. Review Data & Backup Health before reopening.','error');return;}
     if(!confirm('This will reopen the round for editing and remove it from the archives. Its handicap records will be removed until you finalize it again. Continue?'))return;
     if(!setState(s=>s.currentRound?s:({...s,currentRound:{...ar,status:'SCORES_IN_PROGRESS'},roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)})))return;
     notify('Round reopened for editing','success');setPage('results');
   }
   function deleteArchive(ar){
-    if(settlementHasCashActivity(state,ar)){notify('Cash activity is recorded. This archive is protected from deletion.','warning');return;}
     if(ar.roundId!=null&&(state.roundArchives||[]).filter(a=>explicitId(a.roundId)===explicitId(ar.roundId)).length!==1){notify('Duplicate round ID. Review Data & Backup Health before deleting.','error');return;}
     if(ar.roundId==null||!confirm('Delete this archived round ('+ar.courseName+' - '+ar.roundDate+')? This also removes its saved handicap records. This cannot be undone.'))return;
     if(!setState(s=>({...s,roundArchives:(s.roundArchives||[]).filter(a=>a.roundId!==ar.roundId),handicapRounds:s.handicapRounds.filter(r=>r.roundId!==ar.roundId)})))return;
@@ -5725,7 +5536,7 @@ function HistoryPage() {
       return h(Card,{key,className:'history-card'},
         h('button',{type:'button',className:'history-row','aria-expanded':open,onClick:()=>setExpanded(open?null:key)},
           h('div',null,h('div',{className:'history-course'},ar.courseName||'Unknown course'),h('div',{className:'history-meta'},String(ar.roundDate||'Unknown date')+' · '+playerCount+' players · '+(ar.teams?.length||0)+' teams'),h('div',{className:'history-meta'},ar.gameFormat||'Unknown format')),
-          h('div',{className:'space-y-1'},h(ArchiveStatus,{archive:ar}),h('div',{className:'text-xs text-txt-m'},settlementLabel(state,ar))),h('span',{className:'history-chevron text-acc','aria-hidden':true},open?'▲':'▼')),
+          h(ArchiveStatus,{archive:ar}),h('span',{className:'history-chevron text-acc','aria-hidden':true},open?'▲':'▼')),
         open&&h(ArchiveRoundDetail,{key,archive:ar,allowReopen:!state.currentRound&&ar.roundId!=null,onReopen:()=>undoFinalize(ar),onDelete:()=>deleteArchive(ar)}));
     }),
     h(Btn,{variant:'ghost',onClick:()=>setPage('dashboard')},'← Dashboard'));
