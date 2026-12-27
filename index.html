@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
 <title>The Blitz \u2014 Wright-Patt AFB Golf League</title>
-<link rel="stylesheet" href="./utilities.css?v=2.7.1">
+<link rel="stylesheet" href="./utilities.css?v=2.7.2">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 
@@ -261,7 +261,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 }
 </style>
 <style>
-/* v2.7.1 analytics */
+/* v2.7.2 analytics */
 .blitz-main>div.league-analytics{max-width:1200px!important;margin:0 auto!important}
 .league-filter-card{padding:12px!important}
 .league-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr)) repeat(2,minmax(120px,1fr)) auto;gap:10px;align-items:end}
@@ -299,7 +299,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 @media(max-width:900px){.league-filter-grid,.league-filter-grid:has(>div:nth-child(2):last-of-type){grid-template-columns:repeat(2,minmax(0,1fr))}.league-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.league-overview-grid{grid-template-columns:minmax(0,1fr)}.league-kpi strong{font-size:18px}.league-tabs button{padding:8px 10px;min-height:42px}.league-filter-grid input,.league-filter-grid select,.profile-analytics-filter select{font-size:16px!important}.profile-analytics-filter{padding:8px 10px}.league-analytics .stats-table th:nth-child(2),.league-analytics .stats-table td:nth-child(2){width:145px}.league-mini-row{min-height:44px}}
 
-/* v2.7.1 trend and comparison views */
+/* v2.7.2 trend and comparison views */
 .trend-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .trend-controls>div{min-width:0}.trend-controls select{width:100%;min-width:0}
 .trend-chart{margin-top:10px;padding:8px 4px;background:#f5f9f6;border:1px solid #dce8e2;border-radius:8px;min-width:0}
@@ -310,6 +310,27 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 .comparison-table th,.comparison-table td{padding:9px 10px;border-bottom:1px solid #dce8e2;overflow-wrap:anywhere;text-align:right}
 .comparison-table th:first-child{width:42%;text-align:left}.comparison-table thead th{background:#e1f1e8;color:#152e33;vertical-align:top}.comparison-table thead small{display:block;font-size:11px;color:#49656a;font-weight:400}.comparison-table tbody th{font-weight:600;color:#315b57}.comparison-table tbody tr:nth-child(even){background:#f0f5f2}
 @media(max-width:680px){.trend-controls select{font-size:16px!important}.comparison-table{font-size:12px}.comparison-table th,.comparison-table td{padding:8px 5px}.comparison-table th:first-child{width:40%}.trend-legend{gap:8px}}
+
+/* v2.7.2 course and hole analytics */
+.hole-panel,.hole-panel>*{min-width:0}
+.hole-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hole-heading>div{max-width:180px;min-width:100px}
+.hole-table-scroll{overflow:auto;max-width:100%;margin:12px 0 6px;border:1px solid #cbdad4;border-radius:8px}
+.hole-table-scroll:focus-visible{outline:2px solid #16a77d;outline-offset:2px}
+.hole-data-table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.hole-data-table.hole-wide{min-width:690px}
+.hole-data-table th,.hole-data-table td{padding:9px 7px;border-bottom:1px solid #dce8e2;text-align:right;overflow-wrap:anywhere}
+.hole-data-table thead th{background:#0c3640;color:white;font-size:12px;line-height:1.25}
+.hole-data-table thead th:first-child,.hole-data-table tbody th{position:sticky;left:0;text-align:left;z-index:1;background:#0c3640}
+.hole-data-table tbody th{background:#fff;color:#152e33}
+.hole-data-table tbody tr:nth-child(even) th,.hole-data-table tbody tr:nth-child(even) td{background:#edf4f0}
+.hole-data-table tbody tr:hover th,.hole-data-table tbody tr:hover td{background:#e1f1e8}
+.hole-data-table tbody th button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.hole-ranking{min-width:0;padding:12px;background:#f5f9f6;border:1px solid #dce8e2;border-radius:8px}
+.hole-rank-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px;background:#fff;border-radius:6px;font-size:13px}
+.hole-rank-row span{color:#49656a;font-size:12px}
+.hole-course-summary .hole-data-table th:first-child{width:23%}
+@media(max-width:680px){.hole-heading select{font-size:16px!important}.hole-data-table th,.hole-data-table td{padding:8px 6px}.hole-data-table{font-size:12px}}
 </style>
 </head>
 <body>
@@ -319,7 +340,7 @@ input.score-cell::-webkit-inner-spin-button,input.score-cell::-webkit-outer-spin
 const h = React.createElement;
 const { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } = React;
 
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.7.2';
 const LOGO_SRC = './logo.png';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -3917,7 +3938,7 @@ function PlayerProfileDrawer({request,onClose}){
   const info=qualification(state,detail.id,new Date().toISOString()),f=(k)=>analyticsFormat(analyticsMetricValue(detail,k),k);
   const recent=h('section',{className:'trend-panel'},h('h3',null,'Recent handicap records'),detail.records.length?h('div',{className:'analytics-scroll'},h('table',{className:'data-table w-full'},h('thead',null,h('tr',null,...['Date','Course','Gross','Differential'].map(l=>h('th',{key:l},l)))),h('tbody',null,...detail.records.slice(0,30).map((r,i)=>h('tr',{key:i},h('td',null,r.date||'—'),h('td',null,r.course),h('td',null,r.gross??'—'),h('td',null,r.diff??'—')))))):h('p',null,'No matching handicap records.'));
   const tiles=items=>h(AnalyticsTiles,{items});
-  const tabs=['Overview','Scoring','Handicap','Competition','Winnings','Events','Courses'];
+  const tabs=['Overview','Scoring','Handicap','Competition','Winnings','Events','Courses','Holes'];
   return h('div',{className:'profile-overlay',onClick:e=>{if(e.target===e.currentTarget)onClose();}},
     h('section',{className:'profile-drawer',role:'dialog','aria-modal':true,'aria-label':detail.name+' player profile',ref,tabIndex:-1},
       h('div',{className:'profile-head'},h('div',null,h('h2',{className:'text-xl font-bold'},detail.name)),h('button',{onClick:onClose},'Close ×')),
@@ -3932,6 +3953,7 @@ function PlayerProfileDrawer({request,onClose}){
           ['League events',f('events')],['Net winnings',f('net'),detail.financial+' financially recorded events'],['Gross skins',f('grossSkins')],['Net skins',f('netSkins')],['Proctos',f('proctos')]])),
         tab==='Scoring'&&h(React.Fragment,null,tiles([['Gross scores',f('grossCount')],['Average gross',f('avg')],['Best gross',f('best')],['Differential scores',f('diffCount')],['Avg differential',f('avgDiff')],['Score SD',f('sd'),'Lower = more consistent']]),h(PlayerTrendPanel,{detail}),h(PlayerTrends,{detail,state,tab}),recent),
         tab==='Handicap'&&h(React.Fragment,null,h(PlayerTrends,{detail,state,tab}),h('section',{className:'trend-panel'},h('h3',null,'Recorded pre-round handicap index'),h('p',{className:'audit-note'},'Historical saved playable indices only, within the selected filters. No historical index is estimated or recalculated.'),h(TrendPlot,{series:trendSeries(detail,'index'),label:'Recorded index',rolling:false}))),
+        tab==='Holes'&&h(CourseAnalyticsPanel,{state,year,course,playerId:detail.id,onCourse:setCourse}),
         tab==='Courses'&&h(React.Fragment,null,h(PlayerTrends,{detail,state,tab}),!detail.gross.length&&h('p',{className:'stats-empty'},'No matching gross scores.')),
         tab==='Competition'&&h(React.Fragment,null,tiles([
           ['Total skins',f('skins'),detail.skinCoverage+' eligible recorded events'],['Gross skins',f('grossSkins')],['Net skins',f('netSkins')],['Skins / event',f('skinsPerEvent')],['Skins-winning events',f('skinRoundRate')],['Proctos',f('proctos'),detail.proctoCoverage+' eligible recorded events'],['Procto-winning events',f('proctoRoundRate')],['Prize-winning events',f('prizeRate'),detail.prizeCoverage+' payout records']]),
@@ -4045,6 +4067,178 @@ function PlayerComparison({data,onPlayer}){
     h('p',{className:'audit-note'},'Charts have independent vertical scales and round sequences; compare numeric values in the table, not the chart slope.'));
 }
 
+// Course analytics: original scorecards and saved round par only. No writeback.
+const HOLE_NUMBERS=Array.from({length:18},(_,i)=>i+1);
+const holeNum=v=>{const n=analyticsNumber(v);return Number.isInteger(n)&&n>=1&&n<=18?n:null;};
+const holeGross=v=>{const n=analyticsNumber(v);return Number.isInteger(n)&&n>0?n:null;};
+const holePar=v=>{const n=analyticsNumber(v);return Number.isInteger(n)&&n>=3&&n<=6?n:null;};
+const holeId=v=>v==null||!String(v).trim()?null:String(v);
+function buildCourseAnalytics(state,year='all',course='all',playerId=null){
+  const match=(date,row)=>(year==='all'||String(date||'').slice(0,4)===year)&&(course==='all'||analyticsCourseKey(row)===course);
+  const id=playerId==null?null:String(playerId),groups=new Map(),names=new Map(analyticsCourseOptions(state).map(c=>[c.value,c.label]));
+  const newHole=hole=>({hole,pars:new Set(),scores:0,gross:0,relative:0,toPar:0,birdie:0,parCount:0,bogey:0,eagle:0,double:0,best:null,grossEvents:0,netEvents:0,grossSkins:0,netSkins:0,proctoEvents:0,proctos:0,history:[]});
+  function group(row){
+    const key=analyticsCourseKey(row);
+    if(!groups.has(key))groups.set(key,{key,name:names.get(key)||row.courseName||'Unknown course',holes:HOLE_NUMBERS.map(newHole),events:0,cards:0,complete:0,totalGross:0,frontCount:0,frontGross:0,backCount:0,backGross:0});
+    return groups.get(key);
+  }
+  const seenRounds=new Set(),linked=new Map(),knownArchives=new Set(),usedPlayers=new Set();
+  // Explicit IDs identify archive/handicap copies of the same player-round.
+  for(const r of state.handicapRounds||[]){
+    const rid=holeId(r?.roundId),pid=holeId(r?.playerId);
+    if(rid===null||pid===null||!match(r.playDate,r))continue;
+    const key=JSON.stringify([rid,pid]);
+    if(!linked.has(key))linked.set(key,r);
+  }
+  for(const a of state.roundArchives||[]){
+    if(!a)continue;
+    const rid=holeId(a.roundId);
+    if(rid!==null)knownArchives.add(rid);
+    if(!match(a.roundDate,a)||rid!==null&&seenRounds.has(rid))continue;
+    if(rid!==null)seenRounds.add(rid);
+    const real=new Map();
+    for(const p of a.participants||[]){
+      const pid=holeId(p?.playerId);
+      if(pid!==null&&p.present&&p.type!=='DRAW_PLACEHOLDER'&&!real.has(pid))real.set(pid,p);
+    }
+    const targets=[...real].filter(([pid])=>id===null||pid===id);
+    if(!targets.length)continue;
+    const g=group(a);g.events++;
+    const skinRows=new Map(),awardRows=new Map(),legacyRows=new Map();
+    for(const d of Array.isArray(a.skinsDetail)?a.skinsDetail:[]){
+      const n=holeNum(d?.holeNo);if(n!==null&&!skinRows.has(n))skinRows.set(n,d);
+    }
+    for(const d of Array.isArray(a.proctoAwards)?a.proctoAwards:[]){
+      const n=holeNum(d?.holeNo);if(n!==null&&!awardRows.has(n))awardRows.set(n,d);
+    }
+    for(const d of Array.isArray(a.proctoResults)?a.proctoResults:[]){
+      const n=holeNum(d?.holeNo);if(n!==null&&!legacyRows.has(n))legacyRows.set(n,d);
+    }
+    const pars=HOLE_NUMBERS.map(n=>holePar(skinRows.get(n)?.par)??(awardRows.has(n)?3:null));
+    const scores=new Map();
+    for(const sc of Array.isArray(a.scores)?a.scores:[]){
+      const pid=holeId(sc?.playerId),n=holeNum(sc?.holeNo),v=holeGross(sc?.gross);
+      if(!real.has(pid)||n===null||v===null)continue;
+      if(!scores.has(pid))scores.set(pid,new Map());
+      if(!scores.get(pid).has(n))scores.get(pid).set(n,v);
+    }
+    for(const [pid] of targets){
+      const k=rid===null?null:JSON.stringify([rid,pid]),other=k===null?null:linked.get(k);
+      if(k!==null)usedPlayers.add(k);
+      const fallback=other&&analyticsCourseKey(other)===g.key&&Array.isArray(other.holeScores)?other.holeScores:[];
+      const values=HOLE_NUMBERS.map(n=>scores.get(pid)?.get(n)??holeGross(fallback[n-1]));
+      addCard(g,values,pars);
+    }
+    for(const n of HOLE_NUMBERS){
+      const row=g.holes[n-1],d=skinRows.get(n),par=pars[n-1];
+      if(par!==null)row.pars.add(par);
+      const eligibleSkin=targets.some(([,p])=>p.eligibleForSkins!==false);
+      const eligibleProcto=targets.some(([,p])=>p.eligibleForProctos!==false);
+      const valid=(winner,field)=>{const pid=holeId(winner?.playerId),p=real.get(pid);return !!p&&p[field]!==false&&(id===null||pid===id);};
+      if(d&&eligibleSkin){
+        // Missing category fields are unknown; explicit null means no winner.
+        if(d.grossWinner!==undefined){row.grossEvents++;if(valid(d.grossWinner,'eligibleForSkins'))row.grossSkins++;}
+        if(d.netWinner!==undefined){row.netEvents++;if(valid(d.netWinner,'eligibleForSkins'))row.netSkins++;}
+      }
+      // Canonical saved award rows take priority. Legacy selections are only
+      // counted on known par-3s or the explicitly selected winning hole.
+      const canonical=Array.isArray(a.proctoAwards),award=awardRows.get(n),legacy=legacyRows.get(n);
+      const available=canonical?!!award&&award.winner!==undefined:Array.isArray(a.proctoResults)&&(par===3||!!legacy);
+      if(available&&eligibleProcto){
+        row.proctoEvents++;
+        if(valid(canonical?award.winner:legacy,'eligibleForProctos'))row.proctos++;
+      }
+      // Prize history contains archived evidence only; each recorded event once per hole.
+      const observedGross=!!d&&d.grossWinner!==undefined&&eligibleSkin;
+      const observedNet=!!d&&d.netWinner!==undefined&&eligibleSkin;
+      const observedProcto=available&&eligibleProcto;
+      const winnerLabel=(winner,field)=>{
+        if(winner==null)return 'Not won';
+        const pid=holeId(winner.playerId),p=real.get(pid);
+        if(!p||p[field]===false)return 'Unverified';
+        return p.playerName||winner.playerName||'Player '+pid;
+      };
+      if(id===null&&(observedGross||observedNet||observedProcto))row.history.push({
+        date:a.roundDate||'—',gross:observedGross?winnerLabel(d.grossWinner,'eligibleForSkins'):'—',
+        net:observedNet?winnerLabel(d.netWinner,'eligibleForSkins'):'—',
+        procto:observedProcto?winnerLabel(canonical?award.winner:legacy,'eligibleForProctos'):'—',
+        award:observedProcto&&canonical&&award.winner&&valid(award.winner,'eligibleForProctos')?analyticsNonnegative(award.amount):null
+      });
+    }
+  }
+  // Handicap-only records with explicit IDs may supply hole scores for older
+  // rounds; never count an unmatched player from an existing archive.
+  for(const [k,r] of linked){
+    if(usedPlayers.has(k)||knownArchives.has(holeId(r.roundId))||(id!==null&&holeId(r.playerId)!==id)||!Array.isArray(r.holeScores))continue;
+    const values=HOLE_NUMBERS.map(n=>holeGross(r.holeScores[n-1]));
+    if(values.some(v=>v!==null))addCard(group(r),values,HOLE_NUMBERS.map(()=>null));
+  }
+  function addCard(g,values,pars){
+    if(!values.some(v=>v!==null))return;
+    g.cards++;
+    const total=a=>a.every(v=>v!==null)?a.reduce((s,v)=>s+v,0):null;
+    const full=total(values),front=total(values.slice(0,9)),back=total(values.slice(9));
+    if(full!==null){g.complete++;g.totalGross+=full;}
+    if(front!==null){g.frontCount++;g.frontGross+=front;}
+    if(back!==null){g.backCount++;g.backGross+=back;}
+    values.forEach((v,i)=>{
+      if(v===null)return;
+      const r=g.holes[i],par=pars[i];r.scores++;r.gross+=v;r.best=r.best===null?v:Math.min(r.best,v);
+      if(par!==null){
+        r.pars.add(par);r.relative++;const d=v-par;r.toPar+=d;
+        if(d<0){r.birdie++;if(d<=-2)r.eagle++;}
+        else if(d===0)r.parCount++;
+        else{r.bogey++;if(d>=2)r.double++;}
+      }
+    });
+  }
+  return [...groups.values()].map(g=>{
+    const sum=k=>g.holes.reduce((n,r)=>n+r[k],0);
+    return {...g,scores:sum('scores'),relative:sum('relative'),toPar:sum('toPar'),birdie:sum('birdie'),parCount:sum('parCount'),bogey:sum('bogey'),grossEvents:sum('grossEvents'),netEvents:sum('netEvents'),grossSkins:sum('grossSkins'),netSkins:sum('netSkins'),proctoEvents:sum('proctoEvents'),proctos:sum('proctos')};
+  }).sort((a,b)=>b.events-a.events||b.scores-a.scores||a.name.localeCompare(b.name));
+}
+const holeAvg=(n,d)=>d? (n/d).toFixed(2):'—';
+const holeDelta=(n,d)=>d?trendDelta(n/d):'—';
+const holePct=(n,d)=>d?Math.round(n/d*100)+'%':'—';
+const holeKnown=(n,d)=>d?n:'—';
+const holeParLabel=r=>r.pars.size===1?[...r.pars][0]:r.pars.size>1?'Mixed':'—';
+function HoleDataTable({labels,rows,wide=false}){
+  return h('div',{className:'hole-table-scroll',tabIndex:0,role:'region','aria-label':labels.join(', ')},h('table',{className:'hole-data-table'+(wide?' hole-wide':'')},
+    h('thead',null,h('tr',null,...labels.map(l=>h('th',{key:l,scope:'col'},l)))),
+    h('tbody',null,...rows.map((row,i)=>h('tr',{key:i},h('th',{scope:'row'},row[0]),...row.slice(1).map((v,j)=>h('td',{key:j},v)))))));
+}
+function CourseAnalyticsPanel({state,year,course,playerId=null,onCourse}){
+  const [minimum,setMinimum]=useState(5),[historyHole,setHistoryHole]=useState(1);
+  const groups=useMemo(()=>buildCourseAnalytics(state,year,course,playerId),[state,year,course,playerId]);
+  const profile=playerId!==null;
+  const go=g=>h('button',{className:'player-link',onClick:()=>onCourse(g.key)},g.name);
+  if(!groups.length)return h('p',{className:'stats-empty'},'No course scorecards or finalized events match these filters.');
+  if(course==='all')return h(Card,{className:'hole-panel hole-course-summary'},h('h2',{className:'font-bold'},profile?'Course scorecards':'Course performance'),
+    h('p',{className:'audit-note'},'Select a course to explore all 18 holes. Gross averages use complete scorecards only; scoring relative to par uses saved round par.'),
+    h(HoleDataTable,{wide:true,labels:['Course','Events','Scorecards','Full 18','Avg gross','Avg / par hole','Gross skins','Net skins','Proctos'],rows:groups.map(g=>[go(g),g.events,g.cards,g.complete,holeAvg(g.totalGross,g.complete),holeDelta(g.toPar,g.relative),holeKnown(g.grossSkins,g.grossEvents),holeKnown(g.netSkins,g.netEvents),holeKnown(g.proctos,g.proctoEvents)])}));
+  const g=groups[0],history=g.holes[historyHole-1].history.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))),eligible=g.holes.filter(r=>r.relative>=minimum).sort((a,b)=>b.toPar/b.relative-a.toPar/a.relative||a.hole-b.hole);
+  const list=(title,rows)=>h('section',{className:'hole-ranking'},h('h3',{className:'font-bold'},title),rows.length?h('div',{className:'league-mini-list'},...rows.slice(0,3).map(r=>h('div',{key:r.hole,className:'hole-rank-row'},h('strong',null,'Hole '+r.hole),h('span',null,r.relative+' scores'),h('strong',{className:r.toPar>0?'trend-worse':r.toPar<0?'trend-good':'trend-neutral'},holeDelta(r.toPar,r.relative))))):h('p',{className:'stats-empty'},'Not enough scores with recorded par.'));
+  const rankable=eligible.length>=2;
+  return h('div',{className:'hole-panel space-y-3'},
+    h(Card,null,h('div',{className:'hole-heading'},h('h2',{className:'font-bold'},g.name+' · hole analytics'),h(Btn,{variant:'secondary',onClick:()=>onCourse('all')},'All courses')),
+      h(AnalyticsTiles,{items:[['Finalized events',g.events],['Scorecards with scores',g.cards],['Avg 18 holes',holeAvg(g.totalGross,g.complete),g.complete+' complete cards'],['Avg front 9',holeAvg(g.frontGross,g.frontCount),g.frontCount+' complete nines'],['Avg back 9',holeAvg(g.backGross,g.backCount),g.backCount+' complete nines'],['Avg vs par / hole',holeDelta(g.toPar,g.relative),g.relative+' of '+g.scores+' scores have par']]}),
+      h('p',{className:'audit-note'},'Scorecards include valid partial scores and explicitly identified legacy handicap scorecards; draw placeholders are excluded. Par comes from the original round, not current course settings.')),
+    h(Card,null,h('div',{className:'hole-heading'},h('h2',{className:'font-bold'},'Hole difficulty'),h(Select,{label:'Min par-known scores','aria-label':'Minimum scores for hole ranking',value:String(minimum),onChange:e=>setMinimum(Number(e.target.value)),options:[1,3,5,10,20].map(n=>({value:String(n),label:String(n)}))})),
+      h('p',{className:'audit-note'},'Ranked by average strokes relative to archived par, not official stroke index. Higher is harder. '+eligible.length+' qualifying holes.'),
+      h('div',{className:'league-overview-grid'},list('Hardest holes',rankable?eligible.slice(0,Math.min(3,Math.floor(eligible.length/2))):eligible),list('Easiest holes',rankable?[...eligible].sort((a,b)=>a.toPar/a.relative-b.toPar/b.relative||b.hole-a.hole).slice(0,Math.min(3,Math.floor(eligible.length/2))):[]))),
+    h(Card,null,h('h2',{className:'font-bold'},'Hole-by-hole scoring'),
+      h(AnalyticsTiles,{items:[['Birdie or better',holePct(g.birdie,g.relative)],['Par',holePct(g.parCount,g.relative)],['Bogey or worse',holePct(g.bogey,g.relative)],['Par coverage',holePct(g.relative,g.scores)]]}),
+      h(HoleDataTable,{wide:true,labels:['Hole','Par','Scores','Par known','Avg gross','Avg vs par','Best','Birdie+ %','Par %','Bogey+ %'],rows:g.holes.map(r=>[r.hole,holeParLabel(r),r.scores,r.relative,holeAvg(r.gross,r.scores),h('span',{className:r.toPar>0?'trend-worse':r.toPar<0?'trend-good':'trend-neutral'},holeDelta(r.toPar,r.relative)),r.best??'—',holePct(r.birdie,r.relative),holePct(r.parCount,r.relative),holePct(r.bogey,r.relative)])}),
+      h('p',{className:'audit-note'},'Birdie+ includes all scores below par; bogey+ includes all scores above par. Percentages exclude scores without saved par. Mixed indicates different archived pars.')),
+    h(Card,null,h('h2',{className:'font-bold'},'Skins and Proctos by hole'),
+      h(HoleDataTable,{wide:true,labels:['Hole','Gross events','Gross skins','Gross win %','Net events','Net skins','Net win %','Procto events','Proctos','Procto win %'],rows:g.holes.map(r=>[r.hole,r.grossEvents,holeKnown(r.grossSkins,r.grossEvents),holePct(r.grossSkins,r.grossEvents),r.netEvents,holeKnown(r.netSkins,r.netEvents),holePct(r.netSkins,r.netEvents),r.proctoEvents,holeKnown(r.proctos,r.proctoEvents),holePct(r.proctos,r.proctoEvents)])}),
+      h('p',{className:'audit-note'},profile?'Win % = wins divided by eligible appearances with recorded prize detail for that hole.':'Win % = events with an identified winner divided by recorded eligible events for that hole.'),
+      h('p',{className:'audit-note'},'Gross and net skins are separate awards. Procto carry money is not another win. A dash means no known prize opportunities; an identified win is not proof of cash paid.')),
+    !profile&&h(Card,null,h('div',{className:'hole-heading'},h('h2',{className:'font-bold'},'Hole prize history'),h(Select,{label:'Hole','aria-label':'Select hole for prize history',value:String(historyHole),onChange:e=>setHistoryHole(Number(e.target.value)),options:HOLE_NUMBERS.map(n=>({value:String(n),label:'Hole '+n}))})),
+      history.length?h(React.Fragment,null,h('p',{className:'audit-note'},'Latest '+Math.min(30,history.length)+' of '+history.length+' events with saved prizes. Procto amount is the saved award including any carry, not payment confirmation.'),
+        h(HoleDataTable,{labels:['Date','Gross skin','Net skin','Procto','Procto award'],rows:history.slice(0,30).map(r=>[r.date,r.gross,r.net,r.procto,analyticsFormat(r.award,'won')])})):h('p',{className:'stats-empty'},'No recorded prize history for this hole.')));
+}
+
 const LEAGUE_VIEWS={
   scoring:{label:'Scoring',sort:'avgDiff',columns:[['grossCount','Gross scores'],['avg','Avg gross'],['best','Best gross'],['diffCount','Diff scores'],['avgDiff','Avg diff'],['sd','Score SD']],note:'Handicap records are separate from finalized events. Gross and differential columns have their own sample counts. Lower averages and SD are better.'},
   skins:{label:'Skins',sort:'skins',columns:[['skinCoverage','Recorded events'],['grossSkins','Gross skins'],['netSkins','Net skins'],['skins','Total skins'],['skinsPerEvent','Skins / event'],['skinRoundRate','Win event %']],note:'Only eligible events with recorded skins detail are included. Win event % = events with at least one gross or net skin.'},
@@ -4078,9 +4272,9 @@ function LeaderboardPage() {
         view&&h(Select,{label:'Minimum sample',value:minimum,onChange:e=>setMinimum(e.target.value),options:[1,3,5,10,20].map(n=>({value:String(n),label:String(n)}))}),
         h(Btn,{variant:'secondary',onClick:()=>{setYear('all');setCourse('all');setSearch('');setMinimum('1');}},'Reset filters'))),
     h('nav',{className:'league-tabs','aria-label':'Analytics views'},...[
-      ['overview','Overview'],...Object.entries(LEAGUE_VIEWS).map(([id,v])=>[id,v.label]),['trends','Trends'],['compare','Compare']
+      ['overview','Overview'],...Object.entries(LEAGUE_VIEWS).map(([id,v])=>[id,v.label]),['trends','Trends'],['compare','Compare'],['courses','Courses & holes']
     ].map(([id,label])=>h('button',{key:id,className:mode===id?'selected':'','aria-pressed':mode===id,onClick:()=>{setMode(id);setSort(LEAGUE_VIEWS[id]?.sort||'avgDiff');setDescending(false);}},label))),
-    mode==='trends'?h(LeagueTrends,{data,onPlayer:open}):mode==='compare'?h(PlayerComparison,{data,onPlayer:open}):!view?h(LeagueOverview,{data,onPlayer:open}):
+    mode==='courses'?h(CourseAnalyticsPanel,{state,year,course,onCourse:setCourse}):mode==='trends'?h(LeagueTrends,{data,onPlayer:open}):mode==='compare'?h(PlayerComparison,{data,onPlayer:open}):!view?h(LeagueOverview,{data,onPlayer:open}):
     h(React.Fragment,null,
       h(AnalyticsTiles,{items:[['Matching players',rows.length],['Finalized rounds',data.archives],['Handicap records',data.summary.records],['Player appearances',data.summary.appearances]]}),
       h(Card,{className:'league-table-card'},h('div',{className:'audit-summary'},h('h2',{className:'font-bold'},view.label+' leaderboard'),h('span',{className:'audit-note'},'Minimum '+minimum+' '+(mode==='scoring'?(['avgDiff','diffCount'].includes(sort)?'differentials':'gross scores'):'recorded events'))),
